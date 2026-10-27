@@ -706,6 +706,69 @@ if cuda_enabled
   )
   test('timeembed', test_timeembed_exe)
 
+  # ----------------------------------------------------------------
+  # Anima A2-1: DiT 部品カーネル群 (各カーネル 1 exe・既存ターゲットのソースには混ぜない)
+  # 合成入力 + CPU 参照 (golden 非依存)。massive activation (2.7e5) 入力を含む。
+  # ----------------------------------------------------------------
+  test_ln_modulate_exe = executable('test_ln_modulate',
+    sources             : files('tests/test_ln_modulate.cu', 'kernels/ln_modulate.cu'),
+    include_directories : src_inc,
+    dependencies        : deps,
+    cpp_args            : cpp_args,
+    cuda_args           : cuda_test_args,
+  )
+  test('ln_modulate', test_ln_modulate_exe)
+
+  test_gated_residual_add_exe = executable('test_gated_residual_add',
+    sources             : files('tests/test_gated_residual_add.cu', 'kernels/gated_residual_add.cu'),
+    include_directories : src_inc,
+    dependencies        : deps,
+    cpp_args            : cpp_args,
+    cuda_args           : cuda_test_args,
+  )
+  test('gated_residual_add', test_gated_residual_add_exe)
+
+  test_rms_norm_rows_exe = executable('test_rms_norm_rows',
+    sources             : files('tests/test_rms_norm_rows.cu', 'kernels/rms_norm_rows.cu'),
+    include_directories : src_inc,
+    dependencies        : deps,
+    cpp_args            : cpp_args,
+    cuda_args           : cuda_test_args,
+  )
+  test('rms_norm_rows', test_rms_norm_rows_exe)
+
+  test_rope_apply_exe = executable('test_rope_apply',
+    sources             : files('tests/test_rope_apply.cu', 'kernels/rope_apply.cu'),
+    include_directories : src_inc,
+    dependencies        : deps,
+    cpp_args            : cpp_args,
+    cuda_args           : cuda_test_args,
+  )
+  test('rope_apply', test_rope_apply_exe)
+
+  # dit_misc: FP16->FP32 / embedding gather / timestep FP32 / split-merge heads。
+  # plain add は既存 launch_add (elementwise.cu) を再確認するため同梱。
+  test_dit_misc_exe = executable('test_dit_misc',
+    sources             : files('tests/test_dit_misc.cu', 'kernels/dit_misc.cu',
+                                'kernels/elementwise.cu'),
+    include_directories : src_inc,
+    dependencies        : deps,
+    cpp_args            : cpp_args,
+    cuda_args           : cuda_test_args,
+  )
+  test('dit_misc', test_dit_misc_exe)
+
+  # launch_gemm_fp16_out_f32 / launch_gemm_f32_pure (gemm.cu 末尾追加分)。
+  # K=8192 の CPU 参照を含むため timeout を延長。
+  test_gemm_f32out_exe = executable('test_gemm_f32out',
+    sources             : files('tests/test_gemm_f32out.cu', 'kernels/gemm.cu'),
+    include_directories : src_inc,
+    dependencies        : deps,
+    cpp_args            : cpp_args,
+    cuda_args           : cuda_test_args,
+  )
+  test('gemm_f32out', test_gemm_f32out_exe, timeout : 300)
+
   # broadcast bias add テスト + ベンチ (Phase 2 マイルストーン 2-5 / UNet)
   # G-4k S2: 融合カーネルの P2 参照 2 パスに launch_add を使うため elementwise.cu も同梱。
   test_bias_add_exe = executable('test_bias_add',

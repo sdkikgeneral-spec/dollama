@@ -814,4 +814,77 @@ void launch_gemm_fp16_batched(const __half*          d_A,
     }
 }
 
+// ================================================================
+// Anima A2-1 追加 (純追加。上の既存関数は 1 行も変更していない)
+// FP16 入力 / FP32 出力 GEMM と、純 FP32 (TF32 不使用) GEMM。
+// row-major → col-major 変換は gemm_cublas と同一 (C^T[N,M] = op(B)^T @ op(A)^T)。
+// ================================================================
+
+void launch_gemm_fp16_out_f32(const __half* d_A,
+                              const __half* d_B,
+                              float*        d_C,
+                              int           M,
+                              int           N,
+                              int           K,
+                              float         alpha,
+                              float         beta,
+                              bool          transB)
+{
+    if (M <= 0 || N <= 0 || K <= 0)
+    {
+        return;
+    }
+    cublasHandle_t h = cublas_handle();
+
+    const cublasOperation_t opB = transB ? CUBLAS_OP_T : CUBLAS_OP_N;
+    const int ldB = transB ? K : N;
+    const int ldA = K;
+    const int ldC = N;
+
+    CUBLAS_CHECK(cublasGemmEx(h,
+                              opB, CUBLAS_OP_N,
+                              N, M, K,
+                              &alpha,
+                              d_B, CUDA_R_16F, ldB,
+                              d_A, CUDA_R_16F, ldA,
+                              &beta,
+                              d_C, CUDA_R_32F, ldC,
+                              CUBLAS_COMPUTE_32F,
+                              CUBLAS_GEMM_DEFAULT_TENSOR_OP));
+}
+
+void launch_gemm_f32_pure(const float* d_A,
+                          const float* d_B,
+                          float*       d_C,
+                          int          M,
+                          int          N,
+                          int          K,
+                          float        alpha,
+                          float        beta,
+                          bool         transB)
+{
+    if (M <= 0 || N <= 0 || K <= 0)
+    {
+        return;
+    }
+    cublasHandle_t h = cublas_handle();
+
+    const cublasOperation_t opB = transB ? CUBLAS_OP_T : CUBLAS_OP_N;
+    const int ldB = transB ? K : N;
+    const int ldA = K;
+    const int ldC = N;
+
+    // CUBLAS_COMPUTE_32F = 純 FP32 (TF32 は _FAST_TF32 指定時のみ)。
+    CUBLAS_CHECK(cublasGemmEx(h,
+                              opB, CUBLAS_OP_N,
+                              N, M, K,
+                              &alpha,
+                              d_B, CUDA_R_32F, ldB,
+                              d_A, CUDA_R_32F, ldA,
+                              &beta,
+                              d_C, CUDA_R_32F, ldC,
+                              CUBLAS_COMPUTE_32F,
+                              CUBLAS_GEMM_DEFAULT));
+}
+
 } // namespace dollama

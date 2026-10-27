@@ -161,9 +161,9 @@ FP16 上限 65504。グループ判定 (meta `fp16_summary_by_group`): **TE / ad
 | 小段 | 内容 | 合格条件 (計画) | 結果 |
 |---|---|---|---|
 | A2-0 | 重みレンジ検査 `scripts/dollma_check_anima_weight_range.py` (on-disk dtype・\|w\|>65504 件数・サブノーマル件数・0 化件数・tensor 種別別 min/max)。出力 `docs/logs/anima-a2/` | pytest 緑 + 実重みの件数表 (inf・0 化 0 件が期待値・サブノーマル件数は記録) | (未実施) |
-| A0' | golden 再ダンプ: 捕捉 block {0,15,25,27} + block27 出力・未測定段の hook・**bf16 実行版**を同 capture で 1 本 (閾値の物差し) | ゲート全 PASS・既存 golden (block0) と bit 一致 | (未実施) |
+| A0' | golden 再ダンプ (`scripts/dollma_dump_anima_golden.py`): 捕捉 block {0,15,25,27} + block27 出力 (`--capture-blocks a2`)・未測定段の hook (`--extra-hooks`)・**bf16 teacher-forcing 物差し** (`--tf-bf16`・閾値の物差し)。tf-bf16 = FP32 run の step0 cond で、各捕捉 block の入力を bf16 化して当該 block の bf16 コピーに**単独で**通し `dit_b{N}_tfbf16_*` で保存 (次 block の入力は FP32 のまま = block 間で誤差が累積しない・rope cos/sin は FP32 のまま渡す)。`--dtype bf16` (full-bf16 run・誤差が累積する) は A3 e2e の物差しで **A2 判定には使わない**。`--determinism` と複数 block 捕捉の同時指定は不可 (validate_args) → 決定性は別プロセス 2 本の `--compare` で見る | ゲート全 PASS・既存 golden (block0) と bit 一致 (`--compare --common` = 共通キーのみ比較・片側のみのキーは FAIL にしない) | (未実施) |
 | A2-1 | 新規カーネル (`src/kernels/` に追加のみ・各 `src/tests/test_<k>.cu`): ln_modulate / gated_residual_add / rms_norm_rows / rope_apply / gemm_fp16_out_f32 / 純 FP32 GEMM の口 / FP16→FP32 変換 / plain add / embedding gather | 研究機 `meson test -C build` で新規 test 緑 + 既存 test 全緑。単体 test は相対/ulp 閾値・massive activation パターン入力必須 | (未実施) |
-| A2-2 | 4 block 部品 parity (block {0,15,25,27})。比較量は delta (= out − in) と枝ごとの gate⊙y。attn2 など小さい段は rms 比 MAE | 閾値 = bf16 実行 vs FP32 golden の乖離 (段別)。それ以下なら合格 | (未実施) |
+| A2-2 | 4 block 部品 parity (block {0,15,25,27})。比較量は delta (= out − in) と枝ごとの gate⊙y。attn2 など小さい段は rms 比 MAE | 閾値 = bf16 teacher-forcing (`dit_b{N}_tfbf16_*`) vs FP32 golden の乖離 (段別)。それ以下なら合格 | (未実施) |
 | A2-3 | 記録: 本書の新設 + CLAUDE.md 計測表 A0/A1 行 | record-auditor の検査 | 本書 (検査前) |
 
 ## 6. 構造の確定値 (diffusers 0.38.0 現物照合・A2-2 の golden 突合で最終確認)
@@ -207,6 +207,8 @@ FP16 上限 65504。グループ判定 (meta `fp16_summary_by_group`): **TE / ad
 - 研究機は実走のみ・commit しない (成果物は scp → 開発機で commit)。GPU 実走は `GPU_BUSY.txt` で排他。`.cu` の文字列リテラルは ASCII。
 
 ## 8. 改訂履歴
+
+- 2026-10-27: A0' 行と A2-2 行の bf16 物差しを実装 (`scripts/dollma_dump_anima_golden.py` の `register_tf_bf16`・`validate_args`・`compare_common`) に合わせて是正。旧記述「bf16 実行版を同 capture で 1 本」は full-bf16 run (`--dtype bf16`) と読め、A2 判定に使うのは teacher-forcing (`--tf-bf16`) のほう。数値は未実走のため無し。
 
 - 2026-10-23: record-auditor 指摘 (重大 1・中 3・軽微 5) の是正。A1 を「完了」から「変換・ベンチ完了 / グルー未着手」へ、A2 承認主体・A3 以降未承認を明記、git status の列挙を削除、ライセンス除外 (b) を追記、TE token0 の記述・変調経路 FP32 の機序を補正。
 - 2026-10-23: 新設 (A2-3 前半・record-writer)。A0/A1 結果・A2 方式 (推奨)・構造確定値・落とし穴を記載。A2-0 / A0' / A2-1 / A2-2 の結果欄は未実施のため空欄。

@@ -28,9 +28,39 @@ VAE 検証 ("vae_check"):
   causal conv3d を T=1 で「時間核の最終スライス (index = 2*pad_t) だけの conv2d」に置換した版と
   元の decode (feat_cache 経路) の max / MAE。upsample3d の time_conv が T=1 では呼ばれないことも確認。
 
+A0' 拡張 (Anima A2 の 4 block 部品 parity 用・既定引数では従来出力の safetensors と bit 一致する設計・研究機で要確認):
+  --capture-blocks 0,15,25,27 (または a2)
+      tensor 捕捉する DiT block を指定 (既定 "0" = 従来どおり block0 のみ。block0 は常に含める =
+      ctx 一致ゲートが dit_b0_in_ctx を使うため)。block N の保存名は block0 と同じ型の dit_b{N}_*
+      (in_hidden / in_ctx / norm{1,2,3}_mod・_gate / attn1_out / attn2_out / ff_out / out)。
+      block27 の出力 = dit_b27_out。
+      容量: 1 block あたり f32 ~270MB (+ f16 版が範囲内なら ~半分) → 3 block 追加で ~+1.3GB。
+  --extra-hooks
+      未測定段の hook を追加 (活性値表と、捕捉 block の tensor 保存):
+        DiT: attn1/attn2 の to_q / to_k / to_v 出力 (norm 前)・norm_q / norm_k 出力 (保存のみ)・
+             P·V 出力 (= to_out[0] の入力)・ff pre-GELU (ff.net[0].proj 出力・8192 幅)・
+             adaLN-LoRA 中間 256 (norm{1,2,3}.linear_1 出力)・norm_out.linear_1 出力
+        adapter: 各 block の self/cross の q/k/v_proj 出力・P·V (o_proj 入力)・pre-GELU (mlp[0] 出力)
+        attention logit: F.scaled_dot_product_attention を一時的に包み、DiT/adapter の各 attention で
+             logit = (q·k^T)*scale の max/min を全 step running で記録 (出力 tensor には触れない)。
+             活性値表 "allsteps/dit/blockNN_attn{1,2}_logit" (max_abs=|logit| の最大) と
+             meta["attn_logit"] (max/min/呼び出し回数)。
+      容量: 捕捉 block 1 つあたり追加 f32 ~450MB (ff pre-GELU 134MB が最大) → 4 block で ~+1.8GB (+ f16 版)。
+      RAM: tensors dict (f32) と build_save_dict の複製で ~2 倍 → ピーク +数 GB を見込む。
+      logit は GPU 上で head 2 本ずつ fp32 matmul する (cuda 推奨・CPU だと attn1 が ~数十秒/回)。
+  --dtype fp32|bf16
+      fp32 (既定) = 従来。bf16 = 重み・活性を bf16 で実行する full-bf16 run を同じ capture で出す
+      (block 間で誤差が累積する = A3 e2e の物差し・A2 判定には使わない)。保存は f32 に上げる (meta に run_dtype)。
+      bf16 では denoised_step0 ref 突合 (限界 1e-5) と VAE conv2d 置換比較は意味が無いので gate から外す
+      (denoised_step0_ref_diff は情報として meta に残す)。出力先 (--out-dir) は fp32 と分けること。
+  --tf-bf16 (--dtype fp32 のみ)
+      A2 の bf16 物差し (teacher-forcing)。step0 cond で各捕捉 block の入力を bf16 化して当該 block の bf16 コピーに
+      単独で通し dit_b{N}_tfbf16_* で保存 (誤差非累積・rope cos/sin は FP32 のまま)。A2-2 の閾値はこちらを使う。
+
 決定性:
-  --determinism = 同一プロセス内で 2 回ダンプして bit 一致を確認。
+  --determinism = 同一プロセス内で 2 回ダンプして bit 一致を確認 (複数 block capture とは併用不可 = RAM 2 倍)。
   --compare A.safetensors B.safetensors = 既存 2 ファイルの bit 一致確認 (プロセス跨ぎ用・重み不要)。
+      --common を付けると共通キーのみ比較 (片側のみのキーは列挙だけ・共通 0 件は FAIL)。
 
 使い方 (研究機・anima venv の python で。重みパスは dollma_probe_anima.py の定数を流用):
   models/anima/.venv/Scripts/python.exe scripts/dollma_dump_anima_golden.py --selftest
@@ -44,7 +74,7 @@ E-4 は sampler=er_sde・seed=1000-1003・bf16 であり、本 golden (Euler・s
 あくまで自作実装 (C++/CUDA) の数値突合用の基準で、E-4 の画質評価とは別物。
 
 メモリ: --device cuda では DiT FP32 重み ~8.4GB + TE 2.4GB に活性 ~8GB で 16GB を超えうるため、
-encode 後に TE を CPU へ、denoise 後に DiT を CPU へ退避して VAE decode する。--device cpu で --determinism
+encode 後に TE を、denoise 後に DiT を (CPU 退避せず) del して解放してから VAE decode する。--device cpu で --determinism
 (同一プロセス 2 回) は RAM ~30GB になるので禁止 (プロセス跨ぎ --compare を使う)。
 
 仕様の出典 (推測でない部分): diffusers_anima の pipeline_anima.py / sampling.py / sigma_schedules.py /
@@ -355,6 +385,85 @@ def sha256_file(path):
     return h.hexdigest()
 
 
+# ---- A0' 拡張の純関数 ----
+N_DIT_LAYERS = 28
+A2_CAPTURE_BLOCKS = (0, 15, 25, 27)
+DTYPES = {"fp32": ("float32", torch.float32), "bf16": ("bfloat16", torch.bfloat16)}
+
+
+def validate_args(args):
+    """引数の組合せ検査。戻り: エラー文字列 or None (main が ap.error へ渡す)。"""
+    blocks = parse_capture_blocks(args.capture_blocks)
+    if getattr(args, "determinism", False) and len(blocks) > 1:
+        return ("--determinism と複数 block capture (a2 等) の同時指定は不可: 同一プロセス 2 回ダンプで"
+                "tensors dict が 2 組 RAM に載り (21〜30GB 問題)・容量も膨らむ。プロセスを分けて --compare を使うこと")
+    if getattr(args, "tf_bf16", False) and getattr(args, "dtype", "fp32") != "fp32":
+        return "--tf-bf16 は --dtype fp32 の run に付ける (teacher-forcing は FP32 golden 上で bf16 block を通す)"
+    return None
+
+
+def parse_capture_blocks(spec, n_layers=N_DIT_LAYERS):
+    """--capture-blocks の文字列 → 昇順・重複なしの block index list。
+
+    "a2" = A2_CAPTURE_BLOCKS。block0 は常に含める (ctx 一致ゲートが dit_b0_in_ctx を使うため)。
+    範囲外・非整数は ValueError。"0" (既定) は従来どおり block0 のみ。
+    """
+    s = str(spec).strip().lower()
+    if s == "a2":
+        idx = list(A2_CAPTURE_BLOCKS)
+    else:
+        try:
+            idx = [int(t) for t in s.split(",") if t.strip() != ""]
+        except ValueError as e:
+            raise ValueError(f"--capture-blocks は整数のカンマ区切りか 'a2': {spec!r}") from e
+    for i in idx:
+        if i < 0 or i >= n_layers:
+            raise ValueError(f"block index {i} が範囲外 (0..{n_layers - 1})")
+    return sorted(set(idx) | {0})
+
+
+def attn_logit_extrema(q, k, scale=None, attn_mask=None, head_chunk=2):
+    """attention logit (q·k^T * scale) の (max, min) を fp32 で返す (0 次元 tensor 2 つ・device 上)。
+
+    q: [B,H,Lq,D] / k: [B,H,Lk,D] (SDPA と同じ配置)。scale=None は 1/sqrt(D) (SDPA 既定)。
+    attn_mask: bool (True=参加) か加算型 float。bool で全 False の行は -inf/+inf 埋めになるので
+    max/min は参加要素だけで取る。head を head_chunk 本ずつ処理してメモリを抑える。
+    """
+    d = q.shape[-1]
+    sc = (1.0 / (d ** 0.5)) if scale is None else float(scale)
+    mx = None
+    mn = None
+    for h0 in range(0, q.shape[1], head_chunk):
+        qh = q[:, h0:h0 + head_chunk].to(torch.float32)
+        kh = k[:, h0:h0 + head_chunk].to(torch.float32)
+        lg = torch.matmul(qh, kh.transpose(-1, -2)) * sc
+        if attn_mask is not None:
+            m = attn_mask
+            if m.dim() == 4 and m.shape[1] > 1:
+                m = m[:, h0:h0 + head_chunk]
+            if m.dtype == torch.bool:
+                cmx = lg.masked_fill(~m, float("-inf")).amax()
+                cmn = lg.masked_fill(~m, float("inf")).amin()
+            else:
+                lg = lg + m.to(torch.float32)
+                cmx, cmn = lg.amax(), lg.amin()
+        else:
+            cmx, cmn = lg.amax(), lg.amin()
+        mx = cmx if mx is None else torch.maximum(mx, cmx)
+        mn = cmn if mn is None else torch.minimum(mn, cmn)
+    return mx, mn
+
+
+def logit_running_to_stats(logit):
+    """Recorder.logit (label → [max_t, min_t, calls]) → (活性値表の running 辞書 label→max|logit|, meta 用)。"""
+    running, info = {}, {}
+    for lab, (mx, mn, calls) in logit.items():
+        mxf, mnf = float(mx), float(mn)
+        running[lab] = max(abs(mxf), abs(mnf))
+        info[lab] = {"max": mxf, "min": mnf, "max_abs": max(abs(mxf), abs(mnf)), "calls": int(calls)}
+    return running, info
+
+
 # ============================================================
 # hook 記録器
 # ============================================================
@@ -382,6 +491,31 @@ class Recorder:
         self.stats = OrderedDict()
         self.handles = []
         self.call_counts = {}
+        self.scope = None            # 実行中 attention の logit ラベル (scope hook が出入りで設定)
+        self.logit = {}              # label -> [max_t, min_t, calls] (--extra-hooks のみ)
+
+    def logit_active(self):
+        """logit を記録すべき時 (全 step running 中か、phase 指定中)。"""
+        return self.scope is not None and (self.running_on or self.phase is not None)
+
+    def hook_sdpa_scope(self, module, label):
+        """attention module の実行中だけ rec.scope=label にする (SdpaLogitProbe がラベルとして使う)。"""
+        def pre(mod, args):
+            self.scope = label
+
+        def post(mod, args, out):
+            self.scope = None
+        self.handles.append(module.register_forward_pre_hook(pre))
+        self.handles.append(module.register_forward_hook(post))
+
+    def add_logit(self, label, mx, mn):
+        cur = self.logit.get(label)
+        if cur is None:
+            self.logit[label] = [mx, mn, 1]
+        else:
+            cur[0] = torch.maximum(cur[0], mx)
+            cur[1] = torch.minimum(cur[1], mn)
+            cur[2] += 1
 
     def _record(self, label, t, split_first):
         if t is None or not t.is_floating_point():
@@ -460,6 +594,182 @@ class Recorder:
         for h in self.handles:
             h.remove()
         self.handles = []
+
+
+class SdpaLogitProbe:
+    """--extra-hooks 用: F.scaled_dot_product_attention を包んで attention logit の max/min を記録する。
+
+    出力は元の関数をそのまま返すので数値に影響しない (副作用は rec.logit への記録のみ)。
+    rec.logit_active() が False (scope 外・phase/running 外) の呼び出しは素通し。
+    呼び出しが 1 回も捕捉できなかった場合は呼び出し側が警告する (dispatch 経路が SDPA でない場合)。
+    """
+
+    _active = None
+
+    def __init__(self, rec):
+        self.rec = rec
+        self.orig = None
+
+    def install(self):
+        if self.orig is not None:
+            return
+        self.orig = F.scaled_dot_product_attention
+        rec, orig = self.rec, self.orig
+
+        def patched(*args, **kwargs):
+            if rec.logit_active():
+                q = kwargs.get("query", args[0] if len(args) > 0 else None)
+                k = kwargs.get("key", args[1] if len(args) > 1 else None)
+                mask = kwargs.get("attn_mask", args[3] if len(args) > 3 else None)
+                if q is not None and k is not None and q.dim() == 4:
+                    mx, mn = attn_logit_extrema(q.detach(), k.detach(), scale=kwargs.get("scale"), attn_mask=mask)
+                    rec.add_logit(rec.scope, mx, mn)
+            return orig(*args, **kwargs)
+        F.scaled_dot_product_attention = patched
+        SdpaLogitProbe._active = self
+
+    def uninstall(self):
+        if self.orig is not None:
+            F.scaled_dot_product_attention = self.orig
+            self.orig = None
+        if SdpaLogitProbe._active is self:
+            SdpaLogitProbe._active = None
+
+
+def uninstall_sdpa_probe():
+    """異常終了時の後始末 (run_dump の finally から呼ぶ・冪等)。"""
+    if SdpaLogitProbe._active is not None:
+        SdpaLogitProbe._active.uninstall()
+
+
+def register_block_capture(rec, b, bi, extra, prefix=None):
+    """DiT block b (index bi) の tensor 捕捉 hook。bi=0・extra=False は従来の dit_b0_* と同一 (名前・順序)。
+
+    extra=True の追加分: adaLN-LoRA 中間 / to_q,k,v / norm_q,k / P·V / ff pre-GELU。
+    """
+    p = prefix if prefix is not None else f"dit_b{bi}"
+    rec.hook_capture(b, f"{p}_in_hidden", pre_arg=0)
+    rec.hook_capture(b, f"{p}_in_ctx", pre_arg=1)
+    rec.hook_capture(b.norm1, [f"{p}_norm1_mod", f"{p}_norm1_gate"])
+    rec.hook_capture(b.attn1, f"{p}_attn1_out")
+    rec.hook_capture(b.norm2, [f"{p}_norm2_mod", f"{p}_norm2_gate"])
+    rec.hook_capture(b.attn2, f"{p}_attn2_out")
+    rec.hook_capture(b.norm3, [f"{p}_norm3_mod", f"{p}_norm3_gate"])
+    rec.hook_capture(b.ff, f"{p}_ff_out")
+    rec.hook_capture(b, f"{p}_out")
+    if not extra:
+        return
+    for nm in ("norm1", "norm2", "norm3"):
+        rec.hook_capture(getattr(b, nm).linear_1, f"{p}_{nm}_lora_mid")
+    for an in ("attn1", "attn2"):
+        amod = getattr(b, an)
+        rec.hook_capture(amod.to_q, f"{p}_{an}_q")
+        rec.hook_capture(amod.to_k, f"{p}_{an}_k")
+        rec.hook_capture(amod.to_v, f"{p}_{an}_v")
+        rec.hook_capture(amod.norm_q, f"{p}_{an}_q_normed")
+        rec.hook_capture(amod.norm_k, f"{p}_{an}_k_normed")
+        rec.hook_capture(amod.to_out[0], f"{p}_{an}_pv", pre_arg=0)
+    rec.hook_capture(b.ff.net[0].proj, f"{p}_ff_pre_gelu")
+
+
+def cast_floats(obj, dtype):
+    """args / kwargs 内の浮動小数 tensor だけ dtype へキャスト (tuple/list/dict は再帰・他はそのまま)。"""
+    if isinstance(obj, torch.Tensor):
+        return obj.to(dtype) if obj.is_floating_point() else obj
+    if isinstance(obj, tuple):
+        return tuple(cast_floats(o, dtype) for o in obj)
+    if isinstance(obj, list):
+        return [cast_floats(o, dtype) for o in obj]
+    if isinstance(obj, dict):
+        return {k: cast_floats(v, dtype) for k, v in obj.items()}
+    return obj
+
+
+def make_tf_block_copy(block, dtype=torch.bfloat16):
+    """teacher-forcing 用: block の deepcopy を dtype へ変換し、全 submodule の hook を剥がして返す。
+    (deepcopy は hook 辞書も複製するので、元 block の捕捉 hook が複製側で fp32 名を上書きしないよう必ず剥がす)"""
+    import copy
+    c = copy.deepcopy(block)
+    for m in c.modules():
+        m._forward_hooks.clear()
+        m._forward_pre_hooks.clear()
+        m._forward_hooks_with_kwargs.clear()
+        m._forward_pre_hooks_with_kwargs.clear()
+        m._forward_hooks_always_called.clear()
+    return c.to(dtype).eval()
+
+
+# CosmosTransformer3DModel は block を位置引数 (hidden, ctx, embedded_timestep, temb, image_rotary_emb, extra_pos_emb, mask) で呼ぶ
+TF_ROPE_ARG_IDX = 4
+
+
+def register_tf_bf16(rec, blocks, capture_blocks, extra, tf_copies, dtype=torch.bfloat16):
+    """--tf-bf16: bf16 teacher-forcing 物差し (A2 の bf16 閾値用・block 間で誤差が累積しない)。
+
+    FP32 run の各 capture block について、その block の入力 (args/kwargs の浮動小数 tensor) を bf16 にキャストして
+    bf16 コピーの block を単独に通し、出力等を dit_b{N}_tfbf16_* で保存する (fp32 の次 block 入力は fp32 のまま)。
+    捕捉は rec.capture 中 (step0 cond) のみ。tf_copies に bf16 コピーを積む (呼び出し側が解放する)。
+    rope (位置引数 TF_ROPE_ARG_IDX / kwarg image_rotary_emb) の cos/sin は FP32 のまま渡す
+    (diffusers の bf16 実走でも cos/sin は fp32 で x.float()*cos・自作 rope_apply も FP32 表 = 物差しに無い丸めを足さない)。
+    戻り値: tf hook の handle 列 (step0 捕捉後に remove して tf_copies を解放できるように)。
+    """
+    tf_handles = []
+    for bi in capture_blocks:
+        blk = blocks[bi]
+        cp = make_tf_block_copy(blk, dtype)
+        tf_copies.append(cp)
+        register_block_capture(rec, cp, bi, extra, prefix=f"dit_b{bi}_tfbf16")
+
+        def fn(mod, args, kwargs, out, cp=cp):
+            if not rec.capture:
+                return None
+            a = tuple(o if i == TF_ROPE_ARG_IDX else cast_floats(o, dtype) for i, o in enumerate(args))
+            kw = {k: (v if k == "image_rotary_emb" else cast_floats(v, dtype)) for k, v in kwargs.items()}
+            with torch.no_grad():
+                cp(*a, **kw)
+            return None
+        h = blk.register_forward_hook(fn, with_kwargs=True)
+        rec.handles.append(h)
+        tf_handles.append(h)
+    return tf_handles
+
+
+def register_extra_stats(rec, blocks, ad, core):
+    """--extra-hooks: 未測定段の統計 hook + attention logit の scope hook (活性値表へ)。"""
+    for i, b in enumerate(blocks):
+        pre = f"dit/block{i:02d}"
+        for an in ("attn1", "attn2"):
+            amod = getattr(b, an)
+            rec.hook_stats(amod.to_q, f"{pre}_{an}_to_q")
+            rec.hook_stats(amod.to_k, f"{pre}_{an}_to_k")
+            rec.hook_stats(amod.to_v, f"{pre}_{an}_to_v")
+            rec.hook_stats_in(amod.to_out[0], f"{pre}_{an}_pv")          # P·V 出力 (to_out 前)
+            rec.hook_sdpa_scope(amod, f"{pre}_{an}_logit")
+        rec.hook_stats(b.ff.net[0].proj, f"{pre}_ff_pre_gelu")           # GELU 前 8192 幅
+        for nm in ("norm1", "norm2", "norm3"):
+            rec.hook_stats(getattr(b, nm).linear_1, f"{pre}_{nm}_lora_mid")   # AdaLN-LoRA 中間 256
+    rec.hook_stats(core.norm_out.linear_1, "dit/norm_out_lora_mid")
+    for i, b in enumerate(ad.blocks):
+        pre = f"adapter/block{i}"
+        for an, tag in (("self_attn", "self"), ("cross_attn", "cross")):
+            amod = getattr(b, an)
+            rec.hook_stats(amod.q_proj, f"{pre}_{tag}_q")
+            rec.hook_stats(amod.k_proj, f"{pre}_{tag}_k")
+            rec.hook_stats(amod.v_proj, f"{pre}_{tag}_v")
+            rec.hook_stats_in(amod.o_proj, f"{pre}_{tag}_pv")
+            rec.hook_sdpa_scope(amod, f"{pre}_{tag}_logit")
+        rec.hook_stats(b.mlp[0], f"{pre}_mlp_pre_gelu")
+
+
+def register_adapter_capture(rec, ad):
+    """--extra-hooks: adapter 内部の tensor 捕捉 (pos encode のみ capture=True・小さい)。"""
+    for i, b in enumerate(ad.blocks):
+        for an, tag in (("self_attn", "self"), ("cross_attn", "cross")):
+            amod = getattr(b, an)
+            rec.hook_capture(amod.q_proj, f"adapter_pos_b{i}_{tag}_q")
+            rec.hook_capture(amod.k_proj, f"adapter_pos_b{i}_{tag}_k")
+            rec.hook_capture(amod.v_proj, f"adapter_pos_b{i}_{tag}_v")
+        rec.hook_capture(b.mlp[0], f"adapter_pos_b{i}_mlp_pre_gelu")
 
 
 # ============================================================
@@ -637,16 +947,16 @@ def run_dump(args, out_io_path):
     try:
         return _run_dump_impl(args, out_io_path)
     finally:
+        uninstall_sdpa_probe()
         gc.collect()
         if torch.cuda.is_available():
             torch.cuda.empty_cache()
 
 
-def _offload(module, device):
-    """CUDA 時のみ module を CPU へ退避して VRAM を空ける。"""
-    if device.startswith("cuda"):
-        module.to("cpu")
-        gc.collect()
+def _free_memory():
+    """参照を消した後に呼ぶ: gc + CUDA キャッシュ解放。(CPU へ退避すると RAM を食う → 参照削除で解放する)"""
+    gc.collect()
+    if torch.cuda.is_available():
         torch.cuda.empty_cache()
 
 
@@ -673,13 +983,23 @@ def _run_dump_impl(args, out_io_path):
         if not os.path.exists(p):
             raise FileNotFoundError(f"必要資産が無い: {p}")
 
+    dtype_name, model_dtype = DTYPES[getattr(args, "dtype", "fp32")]
+    is_bf16 = model_dtype == torch.bfloat16
+    capture_blocks = parse_capture_blocks(getattr(args, "capture_blocks", "0"))
+    extra = bool(getattr(args, "extra_hooks", False))
+    tf_bf16 = bool(getattr(args, "tf_bf16", False))
+
     t0 = time.time()
-    pipe = P.load_anima_pipe(ckpt, device=device, dtype="float32")
+    pipe = P.load_anima_pipe(ckpt, device=device, dtype=dtype_name)
     tr, te, vae, tok = pipe.transformer, pipe.text_encoder, pipe.vae, pipe.prompt_tokenizer
+    scheduler = pipe.scheduler
+    # pipe 自体が tr/te/vae を保持するので、必要物 (scheduler) を取り出して pipe を手放す (後段の del で実際に解放される)
+    del pipe
     for m in (tr, te, vae):
         m.eval()
     load_sec = time.time() - t0
-    print(f"[golden] ロード {load_sec:.1f}s device={device} dtype=float32")
+    print(f"[golden] ロード {load_sec:.1f}s device={device} dtype={dtype_name} "
+          f"capture_blocks={capture_blocks} extra_hooks={extra}")
 
     rec = Recorder()
     tensors = OrderedDict()
@@ -724,25 +1044,31 @@ def _run_dump_impl(args, out_io_path):
     for i, ub in enumerate(vae.decoder.up_blocks):
         rec.hook_stats(ub, f"vae/up_block{i}")
     rec.hook_stats(vae.decoder.conv_out, "vae/conv_out")
+    # 上の for ループ変数が最後の TE layer / DiT block / adapter block 等を保持して解放を妨げるので手放す
+    layer = b = nmod = amod = ub = m = None
+
+    probe = None
+    if extra:
+        register_extra_stats(rec, blocks, ad, core)
+        register_adapter_capture(rec, ad)
+        probe = SdpaLogitProbe(rec)
+        probe.install()
 
     # ---- 捕捉 hook (step0 cond のときだけ capture=True) ----
-    b0 = blocks[0]
+    # 従来 (capture_blocks=[0]・extra なし) は旧コードと同じ名前・同じ登録順 (出力 bit 不変)。
     rec.hook_capture(core.patch_embed, "dit_patch_embed_in", pre_arg=0)
     rec.hook_capture(core.patch_embed, "dit_patch_embed_out")
     rec.hook_capture(core.rope, ["dit_rope_cos", "dit_rope_sin"])
     rec.hook_capture(core.time_embed.time_proj, "dit_time_proj")
     rec.hook_capture(core.time_embed, ["dit_temb", "dit_embedded_timestep"])
-    rec.hook_capture(b0, "dit_b0_in_hidden", pre_arg=0)
-    rec.hook_capture(b0, "dit_b0_in_ctx", pre_arg=1)
-    rec.hook_capture(b0.norm1, ["dit_b0_norm1_mod", "dit_b0_norm1_gate"])
-    rec.hook_capture(b0.attn1, "dit_b0_attn1_out")
-    rec.hook_capture(b0.norm2, ["dit_b0_norm2_mod", "dit_b0_norm2_gate"])
-    rec.hook_capture(b0.attn2, "dit_b0_attn2_out")
-    rec.hook_capture(b0.norm3, ["dit_b0_norm3_mod", "dit_b0_norm3_gate"])
-    rec.hook_capture(b0.ff, "dit_b0_ff_out")
-    rec.hook_capture(b0, "dit_b0_out")
+    for bi in capture_blocks:
+        register_block_capture(rec, blocks[bi], bi, extra)
     rec.hook_capture(core.norm_out, "dit_norm_out_out")
     rec.hook_capture(core.proj_out, "dit_proj_out_out")
+    tf_copies = []
+    tf_handles = []
+    if tf_bf16:
+        tf_handles = register_tf_bf16(rec, blocks, capture_blocks, extra, tf_copies)
 
     # ---- 1. tokens / TE / adapter ----
     def encode(text, tag, capture):
@@ -754,7 +1080,7 @@ def _run_dump_impl(args, out_io_path):
         rec.phase = f"te_{tag}"
         rec.capture = capture
         h, t5_ids, t5_w = TE.prepare_condition_inputs(
-            tok, te, [text], execution_device=device, model_dtype=torch.float32)
+            tok, te, [text], execution_device=device, model_dtype=model_dtype)
         tensors[f"{tag}_te_last_hidden"] = h.float().cpu()
         tensors[f"{tag}_t5_weights"] = t5_w.float().cpu()
         rec.phase = f"adapter_{tag}"
@@ -777,18 +1103,20 @@ def _run_dump_impl(args, out_io_path):
             tensors[k] = rec.tensors.pop(k)
     neg_cond, n_qwen_neg, n_t5_neg = encode(negative, "neg", False)
     print(f"[golden] tokens: pos qwen={n_qwen_pos} t5={n_t5_pos} / neg qwen={n_qwen_neg} t5={n_t5_neg}")
-    _offload(te, device)    # TE は以後不要 (VRAM 退避)
+    # TE は以後不要: CPU 退避せず参照を消して解放 (encode クロージャ内の te も del で cell が空になる)
+    del te
+    _free_memory()
     ctx_equal = None        # step0 の dit_b0_in_ctx == pos_adapter_out_512 を後で判定
 
     # ---- 2. sigmas / noise ----
     height = width = args.size
     lh, lw = height // VAE_SCALE, width // VAE_SCALE
-    sigmas = build_sampling_sigmas(pipe.scheduler, num_inference_steps=args.steps,
+    sigmas = build_sampling_sigmas(scheduler, num_inference_steps=args.steps,
                                    sigma_schedule=args.sigma_schedule, device="cpu").float()
     sigma_check = None
     if args.sigma_schedule == "simple":
-        mine = simple_sigmas(float(pipe.scheduler.config.shift), args.steps,
-                             int(pipe.scheduler.config.num_train_timesteps))
+        mine = simple_sigmas(float(scheduler.config.shift), args.steps,
+                             int(scheduler.config.num_train_timesteps))
         sigma_check = float((mine - sigmas).abs().max())
         print(f"[golden] sigmas: diffusers_anima と自前 simple_sigmas の max差 = {sigma_check:.2e}")
     tensors["sched_sigmas"] = sigmas
@@ -803,7 +1131,8 @@ def _run_dump_impl(args, out_io_path):
         rec.phase = phase
         rec.capture = capture
         ts = sigma.to(device=device, dtype=torch.float32).reshape(1)
-        out = tr(xin.to(device), ts, encoder_hidden_states=cond.to(device), return_dict=False)[0]
+        out = tr(xin.to(device, dtype=model_dtype), ts,
+                 encoder_hidden_states=cond.to(device, dtype=model_dtype), return_dict=False)[0]
         rec.phase = None
         rec.capture = False
         return out.float()
@@ -825,6 +1154,11 @@ def _run_dump_impl(args, out_io_path):
             for k, v in rec.tensors.items():
                 tensors[k] = v
             rec.tensors.clear()
+            # tf bf16 コピーは step0 cond の捕捉にしか使わない → 以降の step の VRAM を従来どおりに戻す
+            for h in tf_handles:
+                h.remove()
+            tf_copies.clear()
+            _free_memory()
         pu = dit(x, sigma, neg_cond, "step0_uncond" if is_first else ("last_uncond" if is_last else None), False)
         pred = cfg_combine(pu, pc, args.cfg)
         denoised = denoised_from_pred(x.float(), sigma.to(device), pred)
@@ -833,7 +1167,7 @@ def _run_dump_impl(args, out_io_path):
             rec.running_on = False
             ref_den = _predict_denoised_const(
                 tr, x, sigma=sigma.to(device), pos_cond=pos_cond.to(device), neg_cond=neg_cond.to(device),
-                guidance_scale=args.cfg, cfg_batch_mode="split", model_dtype=torch.float32)
+                guidance_scale=args.cfg, cfg_batch_mode="split", model_dtype=model_dtype)
             rec.running_on = True
             denoised_ref_diff = float((ref_den.float() - denoised).abs().max())
             del ref_den
@@ -859,7 +1193,10 @@ def _run_dump_impl(args, out_io_path):
     loop_sec = time.time() - t_loop
     running_max = {k: float(v) for k, v in rec.running.items()}
     del pos_cond, neg_cond
-    _offload(tr, device)    # DiT を CPU へ退避してから VAE decode (FP32 の VRAM 超過回避)
+    # DiT は以後不要: 参照 (hook 登録済みの block・tf bf16 コピー含む) を全て消して解放してから VAE decode
+    tf_copies.clear()
+    del tr, core, blocks, ad
+    _free_memory()
     # first モード: 1 step だけなので「最終 latent」は step0 の x0 予測 (denoised) を使う
     latent_final = x if args.denoise == "full" else denoised
     tensors["latent_final"] = latent_final.float().cpu()
@@ -867,8 +1204,8 @@ def _run_dump_impl(args, out_io_path):
 
     # ---- 4. VAE decode (元 / conv2d 置換) ----
     z = denormalize_latents(latent_final.float(), vae.config.latents_mean, vae.config.latents_std)
-    z = z.to(device=device, dtype=torch.float32)
-    tensors["vae_in_z"] = z.cpu()
+    z = z.to(device=device, dtype=model_dtype)
+    tensors["vae_in_z"] = z.float().cpu()
     rec.phase = "decode"
     for name, m in vae.named_modules():
         if name.startswith("decoder.") and name.endswith("time_conv"):
@@ -880,7 +1217,8 @@ def _run_dump_impl(args, out_io_path):
     out_orig = out_orig.float()
     tensors["vae_out"] = out_orig.cpu()
     t_vae2 = time.time()
-    if args.no_vae_check:
+    skip_vae_check = bool(args.no_vae_check) or is_bf16   # bf16 は conv2d 置換比較の限界 1e-4 が無意味
+    if skip_vae_check:
         out_c2, vae2_sec = out_orig, 0.0
     else:
         with vae_t1_conv2d_patch(vae):
@@ -910,10 +1248,13 @@ def _run_dump_impl(args, out_io_path):
     png_path = os.path.join(args.out_dir, "anima_golden_decode.png")
     Image.fromarray(img_np).save(png_path)
 
+    if probe is not None:
+        probe.uninstall()
     rec.remove()
 
-    gates = evaluate_gates(sigma_check, vae_check, ctx_equal, denoised_ref_diff,
-                           vae_checked=not args.no_vae_check)
+    # bf16 では手書き CFG (fp32) と pipeline (bf16 のまま CFG) が正当に食い違う → ゲートから外す (meta には残す)
+    gates = evaluate_gates(sigma_check, vae_check, ctx_equal, None if is_bf16 else denoised_ref_diff,
+                           vae_checked=not skip_vae_check)
     for gname, gv in gates.items():
         print(f"[golden] GATE {'PASS' if gv['pass'] else 'FAIL'} {gname}: {gv['value']} (limit {gv['limit']})")
 
@@ -931,7 +1272,7 @@ def _run_dump_impl(args, out_io_path):
     meta["sampler"] = "euler (CONST / rectified flow・split CFG)"
     meta["sigma_schedule"] = args.sigma_schedule
     meta["cfg"] = args.cfg
-    meta["scheduler_shift"] = float(pipe.scheduler.config.shift)
+    meta["scheduler_shift"] = float(scheduler.config.shift)
     meta["sigmas"] = [float(s) for s in sigmas]
     meta["sigma_selfcheck_max_diff"] = sigma_check
     meta["token_counts"] = {"pos_qwen": n_qwen_pos, "pos_t5": n_t5_pos, "neg_qwen": n_qwen_neg, "neg_t5": n_t5_neg}
@@ -944,7 +1285,14 @@ def _run_dump_impl(args, out_io_path):
                                   "本 golden (Euler・seed 1234・fp32) とは画像を直接比較できない。")
     meta["denoised_step0_ref_diff"] = denoised_ref_diff
     meta["gates"] = gates
-    meta["env"] = {"device": device, "dtype": "float32", "torch": torch.__version__, "fp32_mode": tf32_mode,
+    meta["run_dtype"] = dtype_name
+    meta["saved_dtype"] = "float32 (bf16 実行でも保存は f32 に上げる)"
+    meta["capture_blocks"] = capture_blocks
+    meta["tf_bf16"] = tf_bf16
+    meta["bf16_ruler"] = ("full_e2e (A3 の e2e 物差し専用・A2 判定に使わない)" if is_bf16 else
+                          ("teacher_forcing (dit_b{N}_tfbf16_*・A2 判定用)" if tf_bf16 else None))
+    meta["extra_hooks"] = extra
+    meta["env"] = {"device": device, "dtype": dtype_name, "torch": torch.__version__, "fp32_mode": tf32_mode,
                    "threads": torch.get_num_threads()}
     try:
         import transformers
@@ -955,6 +1303,14 @@ def _run_dump_impl(args, out_io_path):
         pass
     acts = dict(rec.stats)
     acts.update(running_to_stats(running_max))
+    if extra:
+        logit_running, logit_info = logit_running_to_stats(rec.logit)
+        acts.update(running_to_stats(logit_running))
+        meta["attn_logit"] = logit_info
+        n_calls = sum(v["calls"] for v in logit_info.values())
+        meta["attn_logit_total_calls"] = n_calls
+        if n_calls == 0:
+            print("[golden] WARN: attention logit を 1 回も捕捉できず (SDPA 経路でない?) → attn_logit は空")
     meta["activations"] = acts
     meta["fp16_summary"] = fp16_summary(acts)
     meta["fp16_summary_by_group"] = fp16_summary_grouped(acts)
@@ -973,11 +1329,27 @@ def save_outputs(args, tensors, meta, io_path):
     return io_save
 
 
-def cmd_compare(a_path, b_path):
+def compare_common(da, db):
+    """共通キーだけの bit 一致比較。戻り: (eq, diff, only, n_common)。
+    片側にしかないキーは only に列挙するだけで eq には影響させない。共通キー 0 件は eq=False (空一致を許さない)。"""
+    common = {k: da[k] for k in da if k in db}
+    common_b = {k: db[k] for k in common}
+    only = sorted(set(da) ^ set(db))
+    _, diff, _ = compare_tensor_dicts(common, common_b)
+    return (len(common) > 0 and not diff), diff, only, len(common)
+
+
+def cmd_compare(a_path, b_path, common=False):
     from safetensors.torch import load_file
     da, db = load_file(a_path), load_file(b_path)
-    eq, diff, only = compare_tensor_dicts(da, db)
     print(f"[compare] {a_path} vs {b_path}: {len(da)} / {len(db)} tensors")
+    if common:
+        eq, diff, only, n = compare_common(da, db)
+        print(f"[compare] --common: 共通 {n} キーで比較。片側のみ {len(only)} キー (FAIL にしない): {only[:20]}")
+        print("[compare] BIT-EXACT (共通キー全一致)" if eq else f"[compare] 不一致 (共通キー): diff={diff[:20]}"
+              + (" / 共通キー 0 件" if n == 0 else ""))
+        return eq
+    eq, diff, only = compare_tensor_dicts(da, db)
     if eq:
         print("[compare] BIT-EXACT (全 tensor 一致)")
     else:
@@ -989,6 +1361,9 @@ def main():
     ap = argparse.ArgumentParser(description="Anima A0 golden ダンプ (FP32・研究機 anima venv)")
     ap.add_argument("--selftest", action="store_true", help="重み不要の純関数テスト")
     ap.add_argument("--compare", nargs=2, metavar=("A", "B"), help="2 つの safetensors の bit 一致確認")
+    ap.add_argument("--common", action="store_true",
+                    help="--compare 用: 共通キーだけで bit 比較 (片側のみのキーは列挙のみ・FAIL にしない)。"
+                         "既存 golden と拡張版の既定引数再ダンプの bit 一致確認用")
     ap.add_argument("--out-dir", dest="out_dir", default=None,
                     help="出力先 (研究機 models/anima/golden/・gitignore 下)")
     ap.add_argument("--device", default="cpu", help="cpu / cuda (cuda でも fp32・TF32 無効)")
@@ -1004,15 +1379,32 @@ def main():
     ap.add_argument("--no-vae-check", dest="no_vae_check", action="store_true",
                     help="conv2d 置換 decode の比較を省略 (時間短縮)")
     ap.add_argument("--determinism", action="store_true", help="同一プロセスで 2 回ダンプして bit 一致を確認")
+    ap.add_argument("--capture-blocks", dest="capture_blocks", default="0",
+                    help="tensor 捕捉する DiT block (カンマ区切り or 'a2' = 0,15,25,27)。既定 '0' = 従来どおり。"
+                         "block0 は常に含める")
+    ap.add_argument("--extra-hooks", dest="extra_hooks", action="store_true",
+                    help="A0' 拡張 hook (to_q/k/v・P·V・ff pre-GELU・adaLN-LoRA 中間・adapter 内・attention logit max)")
+    ap.add_argument("--dtype", choices=sorted(DTYPES), default="fp32",
+                    help="fp32 (既定・従来) / bf16 (full-bf16 e2e 実行版 = A3 の e2e 物差し専用・block 間で誤差が累積する"
+                         "ので A2 の判定には使わない。保存は f32・出力先は fp32 と分けること)")
+    ap.add_argument("--tf-bf16", dest="tf_bf16", action="store_true",
+                    help="A2 の bf16 物差し (teacher-forcing): fp32 run のまま、各 capture block 入力を bf16 に"
+                         "キャストして当該 block を bf16 単独で通し dit_b{N}_tfbf16_* で保存 (--dtype fp32 のみ)")
     args = ap.parse_args()
 
     if args.selftest:
         sys.exit(0 if selftest() else 1)
     if args.compare:
-        sys.exit(0 if cmd_compare(*args.compare) else 1)
+        sys.exit(0 if cmd_compare(*args.compare, common=args.common) else 1)
     if not args.out_dir:
         ap.error("--out-dir が必要 (--selftest / --compare を除く)")
 
+    try:
+        err = validate_args(args)
+    except ValueError as e:
+        ap.error(str(e))
+    if err:
+        ap.error(err)
     if args.determinism and not args.device.startswith("cuda"):
         ap.error("--determinism (同一プロセス 2 回) は CPU だと RAM ~30GB になるため禁止。"
                  "プロセスを分けて 2 回実行し --compare A B を使うこと")

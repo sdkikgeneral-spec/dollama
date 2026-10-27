@@ -174,4 +174,41 @@ void launch_gemm_fp16_batched(const __half*          d_A,
                               __half*                d_C,
                               const GemmBatchedDesc& desc);
 
+// ================================================================
+// Anima A2-1 追加 (純追加。上の既存宣言は不変)
+// ================================================================
+
+// ----------------------------------------------------------------
+// FP16 入力 / FP32 出力 GEMM (DiT の枝出力 attn1.to_out / attn2.to_out / ff.net[2] 用)。
+//   C[M,N] (FP32) = alpha * op(A)[M,K] (FP16) @ op(B)[K,N] (FP16) + beta * C
+//   cuBLAS GemmEx: Atype=Btype=R_16F, Ctype=R_32F, CUBLAS_COMPUTE_32F (FP32 蓄積・TF32 不使用)。
+//   レイアウト規約・transB の意味は launch_gemm_fp16 と同一 (row-major 固定)。
+//   transA=true は非対応。cuBLAS 固定 (小形状でも自作 wmma へフォールバックしない)。
+//   FP16 出力丸めが無いので、y の FP16 丸め x gate(最大 4.7e3) の増幅を避けられる。
+// ----------------------------------------------------------------
+void launch_gemm_fp16_out_f32(const __half* d_A,
+                              const __half* d_B,
+                              float*        d_C,
+                              int           M,
+                              int           N,
+                              int           K,
+                              float         alpha,
+                              float         beta,
+                              bool          transB);
+
+// ----------------------------------------------------------------
+// 純 FP32 GEMM (変調経路 M=B の小 GEMM 用)。
+//   launch_gemm_f32 (既定 TF32) とは別口。常に CUBLAS_COMPUTE_32F (TF32 不使用)。
+//   env DOLLAMA_VAE_GEMM には依存しない。レイアウトは launch_gemm_f32 と同一 (transA 非対応)。
+// ----------------------------------------------------------------
+void launch_gemm_f32_pure(const float* d_A,
+                          const float* d_B,
+                          float*       d_C,
+                          int          M,
+                          int          N,
+                          int          K,
+                          float        alpha,
+                          float        beta,
+                          bool         transB);
+
 } // namespace dollama
