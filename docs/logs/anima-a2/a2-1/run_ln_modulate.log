@@ -1,0 +1,8 @@
+[ln_modulate_massive B1 T16 C2048] PASSED (max_abs=0.015185 max diff/allow=0.498808)
+[ln_modulate_massive B2 T4096 C2048 (DiT block)] PASSED (max_abs=0.0156101 max diff/allow=0.499096)
+[ln_modulate_massive B2 T512 C1024 (adapter)] PASSED (max_abs=0.0156218 max diff/allow=0.572189)
+[ln_modulate_massive B2 T7 C64 (small)] PASSED (max_abs=0.00389726 max diff/allow=0.49825)
+[ln_modulate_offset (two-pass)] PASSED (max_abs=0.00909647 max diff/allow=0.453923)
+[ln_modulate_constant_row] PASSED (max_abs=0.0044136 max diff/allow=0.498478)
+[bench_ln_modulate] B=2 T=4096 C=2048 median=0.128288 ms BW=784.666 GB/s (N=20)
+[test_ln_modulate] ALL PASSED

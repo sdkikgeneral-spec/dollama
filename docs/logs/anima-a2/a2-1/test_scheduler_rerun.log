@@ -1,0 +1,9 @@
+ninja: Entering directory `E:\Develop\Projects\dollama\build'
+ninja: no work to do.
+Activating VS 18.11.2
+1/1 dollama:scheduler OK              0.36s
+
+Ok:                1   
+Fail:              0   
+
+Full log written to E:\Develop\Projects\dollama\build\meson-logs\testlog.txt

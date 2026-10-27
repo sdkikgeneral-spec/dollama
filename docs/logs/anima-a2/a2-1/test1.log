@@ -1,0 +1,78 @@
+ninja: Entering directory `E:\Develop\Projects\dollama\build'
+ninja: no work to do.
+Activating VS 18.11.2
+ 1/61 dollama:text_conditioner      OK               0.85s
+ 2/61 dollama:quality_gate          OK               0.75s
+ 3/61 dollama:scoring_postprocess   OK               0.63s
+ 4/61 dollama:fast_config           OK               0.55s
+ 5/61 dollama:affinity              OK               0.53s
+ 6/61 dollama:character             OK               0.46s
+ 7/61 dollama:safetensors           OK               0.27s
+ 8/61 dollama:png                   OK               0.23s
+ 9/61 dollama:png_meta              OK               0.17s
+10/61 dollama:diffusion_backend     OK               0.85s
+11/61 dollama:preset                OK               0.83s
+12/61 dollama:multi_frame_pipeline  OK               0.93s
+13/61 dollama:scorer_runner         OK               2.79s
+14/61 dollama:pipeline_factory      OK               2.66s
+15/61 dollama:tokenizer             OK               2.17s
+16/61 dollama:cpu_topology          OK               2.01s
+17/61 dollama:activation            OK               1.47s
+18/61 dollama:layernorm             OK               0.58s
+19/61 dollama:attention_fast        OK               0.81s
+20/61 dollama:timeembed             OK               0.56s
+21/61 dollama:cuda_smoke            OK               3.13s
+22/61 dollama:geglu                 OK               1.28s
+23/61 dollama:elementwise           OK               1.77s
+24/61 dollama:ln_modulate           OK               1.16s
+25/61 dollama:rms_norm_rows         OK               1.56s
+26/61 dollama:groupnorm             OK               4.08s
+27/61 dollama:gated_residual_add    OK               2.23s
+28/61 dollama:rope_apply            OK               1.59s
+29/61 dollama:dit_misc              OK               1.26s
+30/61 dollama:device_arena_pool_off OK               0.37s
+31/61 dollama:device_arena          OK               1.00s
+32/61 dollama:bias_add              OK               1.68s
+33/61 dollama:tensor                OK              10.04s
+34/61 dollama:attention             OK               7.38s
+35/61 dollama:gemm                  OK               9.10s
+36/61 dollama:spsc_queue            OK              11.79s
+37/61 dollama:gemm_f32out           OK               7.53s
+38/61 dollama:conv2d                OK               9.93s
+39/61 dollama:allocator             OK              12.97s
+40/61 dollama:conv2d_batch_on       OK              10.31s
+41/61 dollama:bitnet_d80m           OK              20.47s
+42/61 dollama:clip                  OK              22.97s
+43/61 dollama:bitnet_int8           OK              22.07s
+44/61 dollama:quality_scorer        OK              27.07s
+成功: PID 26640 のプロセス (PID 24924 の子プロセス) を終了しました。
+dollama:scheduler time out (After 30 seconds)
+45/61 dollama:scheduler             TIMEOUT         30.33s   exit status 1
+>>> MALLOC_PERTURB_=58 MSAN_OPTIONS=halt_on_error=1:abort_on_error=1:print_summary=1:print_stacktrace=1 MESON_TEST_ITERATION=1 PATH=E:\Develop\Projects\dollama\build\src;C:\Users\sdkik\AppData\Local\Python\pythoncore-3.14-64\Lib\site-packages\openvino\libs;C:\Program Files\NVIDIA GPU Computing Toolkit\CUDA\v13.3\bin\x64;C:\Program Files\Microsoft Visual Studio\18\Community\VC\Tools\MSVC\14.51.36231\bin\HostX64\x64;C:\Program Files\Microsoft Visual Studio\18\Community\Common7\IDE\VC\VCPackages;C:\Program Files\Microsoft Visual Studio\18\Community\Common7\IDE\CommonExtensions\Microsoft\TestWindow;C:\Program Files\Microsoft Visual Studio\18\Community\Common7\IDE\CommonExtensions\Microsoft\TeamFoundation\Team Explorer;C:\Program Files\Microsoft Visual Studio\18\Community\MSBuild\Current\bin\Roslyn;C:\Program Files (x86)\Microsoft SDKs\Windows\v10.0A\bin\NETFX 4.8 Tools\x64\;C:\Program Files\Microsoft Visual Studio\18\Community\Common7\IDE\CommonExtensions\Microsoft\FSharp\Tools;C:\Program Files\Microsoft Visual Studio\18\Community\Team Tools\DiagnosticsHub\Collector;C:\Program Files\Microsoft Visual Studio\18\Community\Common7\IDE\Extensions\Microsoft\CodeCoverage.Console;C:\Program Files (x86)\Windows Kits\10\bin\10.0.26100.0\\x64;C:\Program Files (x86)\Windows Kits\10\bin\\x64;C:\Program Files\Microsoft Visual Studio\18\Community\\MSBuild\Current\Bin\amd64;C:\Windows\Microsoft.NET\Framework64\v4.0.30319;C:\Program Files\Microsoft Visual Studio\18\Community\Common7\IDE\;C:\Program Files\Microsoft Visual Studio\18\Community\Common7\Tools\;c:\program files\powershell\7;C:\Program Files\NVIDIA GPU Computing Toolkit\CUDA\v13.3\bin\x64;C:\Program Files\NVIDIA GPU Computing Toolkit\CUDA\v13.3\bin;C:\WINDOWS\system32;C:\WINDOWS;C:\WINDOWS\System32\Wbem;C:\WINDOWS\System32\WindowsPowerShell\v1.0\;C:\WINDOWS\System32\OpenSSH\;C:\Program Files\NVIDIA Corporation\NVIDIA App\NvDLISR;C:\Program Files\Git\cmd;C:\Program Files\dotnet\;C:\Program Files\NVIDIA Corporation\Nsight Compute 2026.2.0\;C:\Program Files\GitHub CLI\;C:\Program Files (x86)\NVIDIA Corporation\PhysX\Common;C:\Program Files\nodejs\;C:\Program Files\PowerShell\7\;C:\Program Files (x86)\Windows Kits\10\Windows Performance Toolkit\;C:\Users\sdkik\.local\bin;C:\Users\sdkik\AppData\Local\Microsoft\WindowsApps;C:\Users\sdkik\AppData\Local\Programs\Microsoft VS Code\bin;C:\Users\sdkik\AppData\Local\Python\bin;C:\Users\sdkik\.dotnet\tools;C:\Users\sdkik\AppData\Local\Unity\bin;C:\Users\sdkik\AppData\Local\Microsoft\WinGet\Packages\Google.PlatformTools_Microsoft.Winget.Source_8wekyb3d8bbwe\platform-tools;C:\Users\sdkik\AppData\Roaming\npm;C:\Program Files\Microsoft Visual Studio\18\Community\Common7\IDE\CommonExtensions\Microsoft\CMake\CMake\bin;C:\Program Files\Microsoft Visual Studio\18\Community\Common7\IDE\CommonExtensions\Microsoft\CMake\Ninja;C:\Program Files\Microsoft Visual Studio\18\Community\Common7\IDE\VC\Linux\bin\ConnectionManagerExe;C:\Program Files\Microsoft Visual Studio\18\Community\VC\vcpkg UBSAN_OPTIONS=halt_on_error=1:abort_on_error=1:print_summary=1:print_stacktrace=1 ASAN_OPTIONS=halt_on_error=1:abort_on_error=1:print_summary=1 E:\Develop\Projects\dollama\build\src\test_scheduler.exe
+
+46/61 dollama:matting               OK              31.20s
+47/61 dollama:pipeline              OK              41.89s
+48/61 dollama:bitnet_infer          OK              44.31s
+49/61 dollama:wd14                  OK              52.57s
+50/61 dollama:bitnet                OK              57.71s
+51/61 dollama:vae_decode            OK              15.19s
+52/61 dollama:unet                  OK              45.15s
+53/61 dollama:unet_fast             OK              13.75s
+54/61 dollama:lora_runtime          OK               0.32s
+55/61 dollama:diffusion             OK              41.50s
+56/61 dollama:diffusion_batch2      OK              66.42s
+57/61 dollama:pipeline_generator    OK               6.72s
+58/61 dollama:bitnet_gpu            OK               6.64s
+59/61 dollama:txt2img               OK               0.20s
+60/61 dollama:http                  OK               0.83s
+61/61 dollama:cli_generate          OK               7.62s
+
+Summary of Failures:
+
+45/61 dollama:scheduler             TIMEOUT         30.33s   exit status 1
+
+Ok:                60  
+Fail:              0   
+Timeout:           1   
+
+Full log written to E:\Develop\Projects\dollama\build\meson-logs\testlog.txt

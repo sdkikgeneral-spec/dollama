@@ -1,0 +1,74 @@
+Anima A2-0 weight range check (BF16 -> FP16)
+weights : E:\Develop\Projects\dollama\models\anima\split_files\diffusion_models\anima-base-v1.0.safetensors
+tensors : 685  numel=2,091,068,928  sec=190.0
+on-disk dtype: BF16=685
+
+[全体]
+  n_nonfinite                 0
+  n_gt_fp16max                0
+  n_cast_inf                  0
+  n_subnormal        15,198,412
+  n_zeroing              14,703
+  n_cast_zero             7,945
+  n_cast_inexact      1,180,042
+  n_exact_zero              376
+  nz_min_abs       2.514e-30   max_abs 123
+
+[種別別]  (inf=n_gt_fp16max  sub=n_subnormal  zero=n_zeroing  inex=n_cast_inexact)
+  category             tensors         numel     inf       sub      zero      inex      nz_min         max
+  adaln_linear_1            84    44,040,192       0   1695003      1751    126251    6.31e-12      0.9922
+  adaln_linear_2            84   132,120,576       0   1385425      1329    110966   5.821e-11      0.7617
+  final_layer                3     1,703,936       0     38162        38      3003   3.492e-09      0.2441
+  qk_norm_weight           112        14,336       0       883       429       675   2.514e-30       4.438
+  time_embed_norm            1         2,048       0         0         0         0     0.01917      0.2852
+  time_embed_linear          2    16,777,216       0    522512       506     41453    3.07e-11       0.625
+  patch_embed                1       139,264       0      1017         0        67   7.311e-08      0.2178
+  adapter_embed              1    32,899,072       0       252         0        25   2.384e-07         123
+  adapter_norm_weight       43        20,992       0         0         0         0   0.0008469       2.422
+  adapter_linear            74   101,743,616       0    209685       216     16662   1.281e-09      0.3477
+  dit_linear_attn          224   822,083,584       0   5548628      5187    433938   1.091e-11      0.6914
+  dit_linear_mlp            56   939,524,096       0   5796845      5247    447002   1.091e-10      0.8906
+
+[要注意 tensor] inf/0化/サブノーマル/非有限のいずれかを持つもの: 557 件 (先頭 40 件)
+  net.blocks.0.adaln_modulation_cross_attn.1.weight  [adaln_linear_1] inf=0 sub=40880 zero=46 nonfinite=0 nz_min=7.203e-10 max=0.0918
+  net.blocks.0.adaln_modulation_cross_attn.2.weight  [adaln_linear_2] inf=0 sub=33573 zero=46 nonfinite=0 nz_min=9.313e-10 max=0.1387
+  net.blocks.0.adaln_modulation_mlp.1.weight  [adaln_linear_1] inf=0 sub=4352 zero=5 nonfinite=0 nz_min=8.382e-09 max=0.08252
+  net.blocks.0.adaln_modulation_mlp.2.weight  [adaln_linear_2] inf=0 sub=19355 zero=14 nonfinite=0 nz_min=1.164e-10 max=0.1387
+  net.blocks.0.adaln_modulation_self_attn.1.weight  [adaln_linear_1] inf=0 sub=1714 zero=0 nonfinite=0 nz_min=1.043e-07 max=0.1143
+  net.blocks.0.adaln_modulation_self_attn.2.weight  [adaln_linear_2] inf=0 sub=21525 zero=16 nonfinite=0 nz_min=6.519e-09 max=0.2451
+  net.blocks.0.cross_attn.k_norm.weight  [qk_norm_weight] inf=0 sub=1 zero=0 nonfinite=0 nz_min=4.792e-05 max=0.4121
+  net.blocks.0.cross_attn.k_proj.weight  [dit_linear_attn] inf=0 sub=24164 zero=10 nonfinite=0 nz_min=1.118e-08 max=0.09131
+  net.blocks.0.cross_attn.output_proj.weight  [dit_linear_attn] inf=0 sub=47017 zero=50 nonfinite=0 nz_min=1.164e-09 max=0.1172
+  net.blocks.0.cross_attn.q_proj.weight  [dit_linear_attn] inf=0 sub=156254 zero=129 nonfinite=0 nz_min=2.328e-10 max=0.1455
+  net.blocks.0.cross_attn.v_proj.weight  [dit_linear_attn] inf=0 sub=11867 zero=11 nonfinite=0 nz_min=4.657e-10 max=0.06006
+  net.blocks.0.mlp.layer1.weight  [dit_linear_mlp] inf=0 sub=609880 zero=576 nonfinite=0 nz_min=2.328e-10 max=0.6953
+  net.blocks.0.mlp.layer2.weight  [dit_linear_mlp] inf=0 sub=490956 zero=460 nonfinite=0 nz_min=1.091e-10 max=0.4902
+  net.blocks.0.self_attn.k_norm.weight  [qk_norm_weight] inf=0 sub=68 zero=56 nonfinite=0 nz_min=3.045e-28 max=0.4258
+  net.blocks.0.self_attn.k_proj.weight  [dit_linear_attn] inf=0 sub=345221 zero=368 nonfinite=0 nz_min=1.637e-10 max=0.3359
+  net.blocks.0.self_attn.output_proj.weight  [dit_linear_attn] inf=0 sub=122317 zero=120 nonfinite=0 nz_min=4.948e-10 max=0.1216
+  net.blocks.0.self_attn.q_norm.weight  [qk_norm_weight] inf=0 sub=69 zero=57 nonfinite=0 nz_min=2.24e-28 max=0.4297
+  net.blocks.0.self_attn.q_proj.weight  [dit_linear_attn] inf=0 sub=150817 zero=140 nonfinite=0 nz_min=1.863e-09 max=0.3242
+  net.blocks.0.self_attn.v_proj.weight  [dit_linear_attn] inf=0 sub=126811 zero=131 nonfinite=0 nz_min=8.877e-10 max=0.1172
+  net.blocks.1.adaln_modulation_cross_attn.1.weight  [adaln_linear_1] inf=0 sub=30174 zero=29 nonfinite=0 nz_min=6.31e-12 max=0.1533
+  net.blocks.1.adaln_modulation_cross_attn.2.weight  [adaln_linear_2] inf=0 sub=24175 zero=26 nonfinite=0 nz_min=9.913e-11 max=0.124
+  net.blocks.1.adaln_modulation_mlp.1.weight  [adaln_linear_1] inf=0 sub=1028 zero=0 nonfinite=0 nz_min=7.311e-08 max=0.207
+  net.blocks.1.adaln_modulation_mlp.2.weight  [adaln_linear_2] inf=0 sub=34271 zero=27 nonfinite=0 nz_min=9.895e-10 max=0.2891
+  net.blocks.1.adaln_modulation_self_attn.1.weight  [adaln_linear_1] inf=0 sub=4210 zero=1 nonfinite=0 nz_min=3.446e-08 max=0.06152
+  net.blocks.1.adaln_modulation_self_attn.2.weight  [adaln_linear_2] inf=0 sub=17509 zero=19 nonfinite=0 nz_min=5.588e-09 max=0.1807
+  net.blocks.1.cross_attn.k_norm.weight  [qk_norm_weight] inf=0 sub=1 zero=0 nonfinite=0 nz_min=1.764e-05 max=0.4375
+  net.blocks.1.cross_attn.k_proj.weight  [dit_linear_attn] inf=0 sub=23705 zero=20 nonfinite=0 nz_min=7.451e-09 max=0.09277
+  net.blocks.1.cross_attn.output_proj.weight  [dit_linear_attn] inf=0 sub=38178 zero=38 nonfinite=0 nz_min=1.863e-09 max=0.08398
+  net.blocks.1.cross_attn.q_norm.weight  [qk_norm_weight] inf=0 sub=2 zero=0 nonfinite=0 nz_min=2.25e-06 max=0.4375
+  net.blocks.1.cross_attn.q_proj.weight  [dit_linear_attn] inf=0 sub=78010 zero=65 nonfinite=0 nz_min=4.657e-10 max=0.2051
+  net.blocks.1.cross_attn.v_proj.weight  [dit_linear_attn] inf=0 sub=9811 zero=7 nonfinite=0 nz_min=1.49e-08 max=0.06885
+  net.blocks.1.mlp.layer1.weight  [dit_linear_mlp] inf=0 sub=353480 zero=321 nonfinite=0 nz_min=2.328e-10 max=0.103
+  net.blocks.1.mlp.layer2.weight  [dit_linear_mlp] inf=0 sub=180941 zero=185 nonfinite=0 nz_min=9.313e-10 max=0.1475
+  net.blocks.1.self_attn.k_norm.weight  [qk_norm_weight] inf=0 sub=52 zero=27 nonfinite=0 nz_min=3.181e-27 max=0.8672
+  net.blocks.1.self_attn.k_proj.weight  [dit_linear_attn] inf=0 sub=96645 zero=102 nonfinite=0 nz_min=2.037e-10 max=0.207
+  net.blocks.1.self_attn.output_proj.weight  [dit_linear_attn] inf=0 sub=59474 zero=46 nonfinite=0 nz_min=1.222e-09 max=0.1084
+  net.blocks.1.self_attn.q_norm.weight  [qk_norm_weight] inf=0 sub=52 zero=28 nonfinite=0 nz_min=3.168e-27 max=0.8828
+  net.blocks.1.self_attn.q_proj.weight  [dit_linear_attn] inf=0 sub=62164 zero=62 nonfinite=0 nz_min=4.657e-10 max=0.167
+  net.blocks.1.self_attn.v_proj.weight  [dit_linear_attn] inf=0 sub=67381 zero=69 nonfinite=0 nz_min=1.63e-09 max=0.1328
+  net.blocks.10.adaln_modulation_cross_attn.1.weight  [adaln_linear_1] inf=0 sub=33605 zero=37 nonfinite=0 nz_min=3.1e-09 max=0.1445
+
+verdict : FP16 範囲外 / 不正確変換あり (上の表を確認)

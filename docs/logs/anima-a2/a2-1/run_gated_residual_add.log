@@ -1,0 +1,6 @@
+[gated_residual_add f16-y B2 T4096 C2048] PASSED (max_abs=0.625 max diff/allow=0.593902)
+[gated_residual_add f32-y B2 T4096 C2048] PASSED (max_abs=0.515625 max diff/allow=0.591759)
+[gated_residual_add f16-y B2 T512 C1024] PASSED (max_abs=0.355835 max diff/allow=0.582372)
+[gated_residual_add f32-y B1 T3 C7 (odd)] PASSED (max_abs=0.06604 max diff/allow=0.424961)
+[bench_gated_residual_add] f16-y B=2 T=4096 C=2048 median=0.20384 ms BW=823.058 GB/s (N=20)
+[test_gated_residual_add] ALL PASSED

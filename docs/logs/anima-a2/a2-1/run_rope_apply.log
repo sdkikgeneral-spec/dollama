@@ -1,0 +1,6 @@
+[rope B2 H16 S4096 Dh128 half64 (DiT)] PASSED (max_abs=16.0029 max diff/allow=0.499034)
+[rope B2 H16 S512 Dh64 half32 (adapter)] PASSED (max_abs=16.0008 max diff/allow=0.499046)
+[rope B1 H2 S8 Dh128 half32 (grouped)] PASSED (max_abs=14.3507 max diff/allow=0.497873)
+[rope identity B1 H4 S64 Dh128 half64] PASSED (bit-identical)
+[bench_rope_apply] B=2 H=16 S=4096 Dh=128 median=0.07872 ms BW=852.501 GB/s (N=20)
+[test_rope_apply] ALL PASSED

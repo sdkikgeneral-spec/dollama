@@ -1,0 +1,7 @@
+redump exit=0 sec=429 peakRAM_MB=4 gpuUsedPeak_MiB=11641
+cmp_redump_vs_golden exit=0
+a2 exit=0 sec=270 peakRAM_MB=4 gpuUsedPeak_MiB=12335
+a2_b exit=0 sec=488 peakRAM_MB=4 gpuUsedPeak_MiB=11549
+cmp_a2_vs_golden_common exit=0
+cmp_a2_vs_a2b exit=0
+done 2026-10-27T22:51:09

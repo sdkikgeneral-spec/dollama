@@ -176,6 +176,7 @@ CLIP-L/G は NPU なので VRAM を食わず、自作 LM 33M は ~66MB。probe10
 |---|---|---|
 | A0 参照 golden (diffusers_anima・FP32・研究機) | ゲート 5 全 PASS・プロセス跨ぎ 166/166 tensor BIT-EXACT / 活性値 max: TE 7014 (token0)・adapter 63・VAE 7.8 = FP16 可・**DiT block12〜21 出力 最大 272,435 = FP16 不可** / VRAM used peak 11653MiB (FP32・hook 付き・GPU 全体 used で他プロセス約 526MiB 含む・見積りの分母にしない) | (dollma_dump_anima_golden) |
 | A1 Qwen3 0.6B TE → OV FP16 IR `[1,128]` | 中央値 (N=100・n=41) **NPU 56.2ms** / iGPU 62.6 / CPU 128.8ms・rel_max NPU 1.1% (cos_min 0.99987) / CPU 7.2e-5・tokenizer E-1 16 本一致・L=64 は未測定 (A5) | (dollma_convert_anima_text_encoder) |
+| A2-0 / A0' / A2-1 (研究機 2026-10-27・HEAD `7c9462e`) | A2-0: 685 tensor 全 BF16・inf 0・FP16 cast で 0 化 **7,945** (期待「0 化 0」**未充足**・方式判断は A2-2 後にユーザー) / A0': 既存 golden と 166/166・プロセス跨ぎ 670/670 BIT-EXACT・tf-bf16 物差し 4 block・追加 hook 段は全て FP16 可 (max 399) / A2-1: 新規 6 test 全 PASS・meson 60/61 OK (うち SKIP 2 本 = tokenizers.dll・exit 0 / scheduler TIMEOUT・単独 OK)・部品ベンチは性能値にしない (台帳 §5.1) | (dollma_check_anima_weight_range / dollma_dump_anima_golden) / 新規 test 6 本 (test_ln_modulate 等) |
 
 ## 次のタスク (現在地・2026-10-20)
 
@@ -183,7 +184,7 @@ CLIP-L/G は NPU なので VRAM を食わず、自作 LM 33M は ~66MB。probe10
 > E-2.5「未 commit」は陳腐化しており、下の記述 (2026-10-20 に git で確認) のほうが新しい (E-4 行は 2026-10-22 に台帳側を更新済)。
 
 - **Anima 研究トラック (2026-10-22 採用・開発機セッションの中心)**: A0 参照 golden → A1 TE を NPU → A2 DiT 部品カーネル → A3 DiT 全段+flow sampler →
-  A4 VAE decoder → A5 backend 結線 (明示選択時のみ・既定 SDXL 不変) → A6 記録。**A0 完了・A1 は変換/ベンチ完了** (C++ グルー `qwen3_encoder.hpp`・test_anima_te は未着手) (スクリプト `b605f2a`・研究機ログ `30a7a61`)・**A2 計画 = 2026-10-23 ユーザー承認** (研究機未実走・結果なし)・**A3 以降は計画未承認** (A2-2 結果を見て再提示する想定)。台帳 `docs/anima-plan.md`。
+  A4 VAE decoder → A5 backend 結線 (明示選択時のみ・既定 SDXL 不変) → A6 記録。**A0 完了・A1 は変換/ベンチ完了** (C++ グルー `qwen3_encoder.hpp`・test_anima_te は未着手) (スクリプト `b605f2a`・研究機ログ `30a7a61`)・**A2 計画 = 2026-10-23 ユーザー承認**・**A2-0 / A0' / A2-1 は研究機実走済 (2026-10-27・A2-0 の 0 化期待は未充足)**・**A2-2 は未着手** (2026-10-27 レビューで物差し・部品の不足を指摘 → **準備段 A2-P 承認済・実装中** → ハーネス設計案をユーザーに提示してから着手・台帳 §5.2/§5.3)・**A3 以降は計画未承認** (A2-2 結果を見て再提示する想定)。台帳 `docs/anima-plan.md`。
 - **速度 — G-14k (attention FA2・`docs/g14k-plan.md`)**: S0 実施中・**S1〜S4 未着手** (2026-09-20 合流時点・以後 commit なし)。resnet ≤0.95s は未達。
 - **画質 — E 系 (`docs/image-quality-plan.md`)**: E-0 ✅ `2d442b3` / E-1 merge 済 (DoD 判定未実施) / E-2 ✅ `4ad8f87` / E-2.5 T1 merge 済 `2fa0c95` (レビュー記録なし・判定なし) /
   E-3・E-5 は発火条件充足 (**着手決裁ではない**) / **E-4 = 評価走行・記録済 (2026-10-22・既定変更なし)**: 旧 v1/v2 比較は VAE scaling 交絡で無効 → scaling 2 値 × SDXL 4 preset 再走。3 軸を通った preset 差 0・DoD 3 未充足・どちらの scaling が正しいかは未確定 (台帳 E-4 節「現況 (2026-10-22)」)。

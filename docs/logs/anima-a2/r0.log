@@ -1,0 +1,17 @@
+# R0 (2026-10-27・研究機 KIK-WIN-RTX58)
+# 注意: 本ファイルは研究機の生出力ではない。開発機セッションが ssh で研究機のソースを確認した結果を、
+#       record-writer が依頼文から転記したもの (研究機側に元ログがあるが未回収)。
+
+対象: 研究機 anima 実行環境の diffusers 0.38.0
+      models/transformers/transformer_cosmos.py  CosmosTransformer3DModel.forward (block ループ・依頼文の表現では「7 節」)
+
+確認内容:
+  block を次の全位置引数で呼んでいる。
+    block(hidden_states, processed_encoder_hidden_states, embedded_timestep, temb,
+          image_rotary_emb, extra_pos_emb, attention_mask, controlnet_residual)
+  -> image_rotary_emb は位置引数 index 4。
+
+照合先: scripts/dollma_dump_anima_golden.py の TF_ROPE_ARG_IDX = 4
+        (--tf-bf16 が rope cos/sin を bf16 化せず FP32 のまま渡すための添字)
+
+判定: 一致 -> PASS
