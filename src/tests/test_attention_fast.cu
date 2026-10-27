@@ -285,6 +285,157 @@ static bool ssim_gate_case(const char* name,
 }
 
 // ----------------------------------------------------------------
+// K1 (Anima A2-P): Dh=128 (DiT) の検証。カーネルは無変更。
+//   - fast 経路に乗ること: attention_fast.cu の shared 見積り式を写し (WF_KV_ROWS=16 / WF_WARP_ROWS=16)、
+//     nwarps=4 で shmem <= 224KB かつデバイスの per-block opt-in 上限以下であることを確認
+//     (= 大 Dh フォールバックに落ちない)。式は launch_attention_fast と同一 (そちらを変えたらここも追従)。
+//   - 許容: 既存の atol_for/rtol_for に加え max|err| / max|ref| <= ratio_tol。
+//     一様乱数入力では出力が小さく (max|ref| ~ 0.03)、K=Dh+Sk が大きいと既存 atol (~0.09) が緩すぎて
+//     何も検出できないため。
+// ----------------------------------------------------------------
+static bool dh128_takes_fast_path(int Dh)
+{
+    const size_t kMaxOptin   = 224u * 1024u;
+    const int    cand        = 4;
+    const int    block_rows  = cand * 16;
+    const size_t half_elems  = static_cast<size_t>(block_rows) * Dh + 4u * 16u * Dh
+                               + static_cast<size_t>(cand) * 16 * 16;
+    const size_t float_elems = static_cast<size_t>(cand) * 16 * 16
+                               + static_cast<size_t>(block_rows) * Dh + 2u * block_rows;
+    const size_t sh          = half_elems * sizeof(__half) + float_elems * sizeof(float);
+    int          dev         = 0;
+    CUDA_CHECK(cudaGetDevice(&dev));
+    int optin = 0;
+    CUDA_CHECK(cudaDeviceGetAttribute(&optin, cudaDevAttrMaxSharedMemoryPerBlockOptin, dev));
+    const bool ok = (Dh % 16 == 0) && sh <= kMaxOptin && sh <= static_cast<size_t>(optin);
+    std::cout << "[dh" << Dh << "_fast_path] nwarps=4 shmem=" << sh << " B (per-block opt-in limit "
+              << optin << " B) -> " << (ok ? "fast kernel (no fallback)" : "WOULD FALL BACK") << "\n";
+    return ok;
+}
+
+static bool ratio_check(const char* name, const std::vector<float>& got,
+                        const std::vector<float>& ref, int K, double ratio_tol)
+{
+    const float atol    = atol_for(K);
+    const float rtol    = rtol_for(K);
+    float       max_ref = 0.0f;
+    float       max_err = 0.0f;
+    for (size_t i = 0; i < got.size(); ++i)
+    {
+        if (!std::isfinite(got[i]))
+        {
+            std::cerr << "[" << name << "] non-finite output at " << i << "\n";
+            return false;
+        }
+        const float diff = std::fabs(got[i] - ref[i]);
+        if (diff > atol + rtol * std::fabs(ref[i]))
+        {
+            std::cerr << "[" << name << "] mismatch at " << i << ": got " << got[i] << " ref "
+                      << ref[i] << "\n";
+            return false;
+        }
+        max_err = std::max(max_err, diff);
+        max_ref = std::max(max_ref, std::fabs(ref[i]));
+    }
+    const double ratio = max_ref > 0.0f ? static_cast<double>(max_err) / max_ref : 0.0;
+    const bool   ok    = ratio <= ratio_tol;
+    std::cout << "[" << name << "] " << (ok ? "PASSED" : "FAILED") << " (max|err|/max|ref|=" << ratio
+              << " tol=" << ratio_tol << " max_err=" << max_err << " max_ref=" << max_ref << ")\n";
+    return ok;
+}
+
+// self / cross Dh128。pad_from >= 0 なら k/v の行 [pad_from, Sk) を全零にする (zero pad 模擬)。
+// ratio_tol 2e-3 = FP16 出力丸め (相対 ~5e-4) の数倍の目安。
+static bool dh128_case(const char* name, int B, int H, int Sq, int Sk, int pad_from, unsigned seed)
+{
+    const int   Dh    = 128;
+    const float scale = 1.0f / std::sqrt(static_cast<float>(Dh));
+    HalfBuffer  q = make_half(B * H * Sq * Dh, seed);
+    HalfBuffer  k = make_half(B * H * Sk * Dh, seed + 1);
+    HalfBuffer  v = make_half(B * H * Sk * Dh, seed + 2);
+    if (pad_from >= 0)
+    {
+        for (int bh = 0; bh < B * H; ++bh)
+        {
+            for (int j = pad_from; j < Sk; ++j)
+            {
+                for (int d = 0; d < Dh; ++d)
+                {
+                    const size_t idx = (static_cast<size_t>(bh) * Sk + j) * Dh + d;
+                    k.h[idx]   = __float2half(0.0f);
+                    k.ref[idx] = 0.0f;
+                    v.h[idx]   = __float2half(0.0f);
+                    v.ref[idx] = 0.0f;
+                }
+            }
+        }
+    }
+    const std::vector<float> got = run_gpu(q.h, k.h, v.h, B, H, Sq, Sk, Dh, scale, true);
+    const std::vector<float> ref = cpu_attention(q.ref, k.ref, v.ref, B, H, Sq, Sk, Dh, scale);
+    return ratio_check(name, got, ref, Dh + Sk, 2e-3);
+}
+
+// 大 logit: 1 key だけ scaled logit ~216・他は -20..-30。online softmax の補正 (max 更新で既存 acc を
+// exp(-236)=0 倍) と exp(216-216) の桁を検査する。
+// q は全行同一の定数ベクトル (全要素 a=4)、k_j は定数ベクトル c_j*ones:
+//   scaled logit = scale * 128 * a * c_j = 11.31 * a * c_j
+//   big key : c = 4.775 -> 216.1 / others : c ~ -0.55 +- 0.1 -> -24.9 +- 4.5 (概ね -20..-30)
+// 期待出力 ~ v[big_key] (softmax がほぼ one-hot)。big_key は先頭タイルより後ろに置く。
+static bool dh128_big_logit_case(const char* name, int Sq, int Sk, int big_key, unsigned seed)
+{
+    const int   B = 1, H = 1, Dh = 128;
+    const float scale = 1.0f / std::sqrt(static_cast<float>(Dh));
+    HalfBuffer  q = make_half(B * H * Sq * Dh, seed);
+    HalfBuffer  k = make_half(B * H * Sk * Dh, seed + 1);
+    HalfBuffer  v = make_half(B * H * Sk * Dh, seed + 2);
+    std::mt19937 rng(seed + 3);
+    std::uniform_real_distribution<float> jit(-0.1f, 0.1f);
+    for (int i = 0; i < Sq * Dh; ++i)
+    {
+        q.h[i]   = __float2half(4.0f);
+        q.ref[i] = 4.0f;
+    }
+    for (int j = 0; j < Sk; ++j)
+    {
+        const float  c  = (j == big_key) ? 4.775f : (-0.55f + jit(rng));
+        const __half ch = __float2half(c);
+        const float  cr = __half2float(ch);
+        for (int d = 0; d < Dh; ++d)
+        {
+            k.h[static_cast<size_t>(j) * Dh + d]   = ch;
+            k.ref[static_cast<size_t>(j) * Dh + d] = cr;
+        }
+    }
+    const float lg = scale * 128.0f * 4.0f * __half2float(__float2half(4.775f));
+    std::cout << "[" << name << "] big-key scaled logit = " << lg << "\n";
+    const std::vector<float> got = run_gpu(q.h, k.h, v.h, B, H, Sq, Sk, Dh, scale, true);
+    const std::vector<float> ref = cpu_attention(q.ref, k.ref, v.ref, B, H, Sq, Sk, Dh, scale);
+    return ratio_check(name, got, ref, Dh + Sk, 2e-3);
+}
+
+// Dh128 の fast vs 既存 launch_attention の SSIM ゲート (参考に max_abs も出す)。
+static bool dh128_ssim_case(const char* name, int B, int H, int Sq, int Sk, unsigned seed)
+{
+    const int   Dh    = 128;
+    const float scale = 1.0f / std::sqrt(static_cast<float>(Dh));
+    HalfBuffer  q = make_half(B * H * Sq * Dh, seed);
+    HalfBuffer  k = make_half(B * H * Sk * Dh, seed + 1);
+    HalfBuffer  v = make_half(B * H * Sk * Dh, seed + 2);
+    const std::vector<float> base = run_gpu(q.h, k.h, v.h, B, H, Sq, Sk, Dh, scale, false);
+    const std::vector<float> fast = run_gpu(q.h, k.h, v.h, B, H, Sq, Sk, Dh, scale, true);
+    const double s       = ssim(fast, base);
+    float        max_abs = 0.0f;
+    for (size_t i = 0; i < fast.size(); ++i)
+    {
+        max_abs = std::max(max_abs, std::fabs(fast[i] - base[i]));
+    }
+    const bool ok = (s >= 0.9999);
+    std::cout << "[" << name << "] SSIM=" << s << " (max_abs=" << max_abs << ") gate>=0.9999 "
+              << (ok ? "PASSED" : "FAILED") << "\n";
+    return ok;
+}
+
+// ----------------------------------------------------------------
 // ベンチ: 既存 vs fast の中央値 ms を比較。warmup3 / N 中央値 / cudaEvent。
 // ----------------------------------------------------------------
 static void bench_pair(int B, int H, int Sq, int Sk, int Dh, const char* label, int iters = 20)
@@ -404,10 +555,29 @@ int main()
         return 1;
     }
 
+    // ---- 2b. K1 (Anima A2-P): Dh=128 (DiT) ----
+    // CPU 参照 (float 直列) のコストを抑えるため self は H=1〜2 (1 head ~数秒)。
+    ok = dh128_takes_fast_path(128) && ok;
+    ok = dh128_case("dh128_self4096_B1_H2", 1, 2, 4096, 4096, -1, 3001) && ok;
+    ok = dh128_case("dh128_self4096_B2_H1", 2, 1, 4096, 4096, -1, 3101) && ok;
+    // cross: Sq=4096, Sk=512 (後半 256 行を全零 pad で模擬)
+    ok = dh128_case("dh128_cross4096x512_zeropad_B2_H2", 2, 2, 4096, 512, 256, 3201) && ok;
+    // 大 logit (one-hot 近傍)
+    ok = dh128_big_logit_case("dh128_big_logit_216", 256, 4096, 3000, 3301) && ok;
+    // 既存経路との SSIM
+    ok = dh128_ssim_case("dh128_gate_self4096_B1", 1, 1, 4096, 4096, 3401) && ok;
+
+    if (!ok)
+    {
+        std::cerr << "[test_attention_fast] FAILED (Dh128)\n";
+        return 1;
+    }
+
     // ---- 3. ベンチ (既存 vs fast) ----
     bench_pair(1, 1, 4096, 4096, 64, "sdxl_self_4096");
     bench_pair(1, 8, 1024, 1024, 64, "sdxl_self_1024_h8");
     bench_pair(1, 8, 4096, 77, 64, "sdxl_cross_4096x77_h8");
+    bench_pair(1, 4, 4096, 4096, 128, "dit_self_4096_dh128_h4");
 
     std::cout << "[test_attention_fast] ALL PASSED\n";
     return 0;

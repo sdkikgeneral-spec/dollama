@@ -18,6 +18,7 @@ static __global__ void ln_modulate_kernel(const float* __restrict__ x,
                                           __half*      __restrict__ out,
                                           int   T,
                                           int   C,
+                                          int   ld,
                                           float eps)
 {
     extern __shared__ float s_row[]; // [C]
@@ -48,8 +49,8 @@ static __global__ void ln_modulate_kernel(const float* __restrict__ x,
     const float inv_std = rsqrtf(var + eps);
 
     // パス 3: 正規化 + 変調 + FP16 化
-    const float* sh = shift + static_cast<long long>(b) * C;
-    const float* sc = scale + static_cast<long long>(b) * C;
+    const float* sh = shift + static_cast<long long>(b) * ld;
+    const float* sc = scale + static_cast<long long>(b) * ld;
     __half* orow = out + row * C;
     for (int c = threadIdx.x; c < C; c += blockDim.x)
     {
@@ -58,6 +59,36 @@ static __global__ void ln_modulate_kernel(const float* __restrict__ x,
     }
 }
 
+void launch_ln_modulate_ld(const float* d_x,
+                           const float* d_shift,
+                           const float* d_scale,
+                           __half*      d_out,
+                           int          B,
+                           int          T,
+                           int          C,
+                           int          ld,
+                           float        eps)
+{
+    if (B <= 0 || T <= 0 || C <= 0)
+    {
+        return;
+    }
+    if (C > LNM_MAX_C)
+    {
+        throw std::invalid_argument("launch_ln_modulate_ld: C too large");
+    }
+    if (ld < C)
+    {
+        throw std::invalid_argument("launch_ln_modulate_ld: ld < C");
+    }
+    const long long rows = static_cast<long long>(B) * T;
+    ln_modulate_kernel<<<static_cast<unsigned>(rows), LNM_THREADS,
+                         static_cast<size_t>(C) * sizeof(float)>>>(
+        d_x, d_shift, d_scale, d_out, T, C, ld, eps);
+    CUDA_CHECK_KERNEL();
+}
+
+// 旧口: ld = C のラッパ (出力は旧実装と bit 不変)
 void launch_ln_modulate(const float* d_x,
                         const float* d_shift,
                         const float* d_scale,
@@ -67,19 +98,7 @@ void launch_ln_modulate(const float* d_x,
                         int          C,
                         float        eps)
 {
-    if (B <= 0 || T <= 0 || C <= 0)
-    {
-        return;
-    }
-    if (C > LNM_MAX_C)
-    {
-        throw std::invalid_argument("launch_ln_modulate: C too large");
-    }
-    const long long rows = static_cast<long long>(B) * T;
-    ln_modulate_kernel<<<static_cast<unsigned>(rows), LNM_THREADS,
-                         static_cast<size_t>(C) * sizeof(float)>>>(
-        d_x, d_shift, d_scale, d_out, T, C, eps);
-    CUDA_CHECK_KERNEL();
+    launch_ln_modulate_ld(d_x, d_shift, d_scale, d_out, B, T, C, C, eps);
 }
 
 } // namespace dollama

@@ -40,4 +40,10 @@ void launch_gelu(const __half* d_in, __half* d_out, int n);
 //   互換用に併設。主経路は erf 版 (launch_gelu)。
 void launch_gelu_tanh(const __half* d_in, __half* d_out, int n);
 
+// SiLU FP32 版 (Anima A2-P K3): 入出力とも FP32 (d_in == d_out 可)。
+//   f(x) = x / (1 + exp(-x))。exp は double で評価する
+//   (fast_math 既定 ON のビルドでも __expf 近似に落ちない・|x| 大でも相対誤差 ~1e-7 以下)。
+//   既存 launch_silu (FP16 版) は不変。
+void launch_silu_f32_exact(const float* d_in, float* d_out, int n);
+
 } // namespace dollama

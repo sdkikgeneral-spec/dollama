@@ -33,4 +33,17 @@ void launch_ln_modulate(const float* d_x,
                         int          C,
                         float        eps = 1e-6f);
 
+// stride 付き口: shift/scale を b*ld で読む ([B,3C] chunk 配置などで
+//   shift = base, scale = base + C, ld = 3C のように渡す)。ld >= C。
+// 旧口 launch_ln_modulate は ld = C のラッパ (出力 bit 不変)。
+void launch_ln_modulate_ld(const float* d_x,
+                           const float* d_shift,
+                           const float* d_scale,
+                           __half*      d_out,
+                           int          B,
+                           int          T,
+                           int          C,
+                           int          ld,
+                           float        eps = 1e-6f);
+
 } // namespace dollama

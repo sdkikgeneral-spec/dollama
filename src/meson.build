@@ -449,6 +449,16 @@ test_scheduler_exe = executable('test_scheduler',
 )
 test('scheduler', test_scheduler_exe)
 
+# Anima RoPE 表生成テスト (純 C++・CUDA 不要・Anima A2-P K6)
+# golden 突合は環境変数 DOLLAMA_ANIMA_GOLDEN (未設定なら SKIP して exit 0)。
+test_anima_rope_exe = executable('test_anima_rope',
+  sources             : files('tests/test_anima_rope.cpp'),
+  include_directories : src_inc,
+  dependencies        : deps,
+  cpp_args            : cpp_args,
+)
+test('anima_rope', test_anima_rope_exe)
+
 # BitNet b1.58 モデル定義テスト + forward ベンチ (純 C++・CUDA 不要、Phase 4 #2)
 # bitnet.hpp は STL のみで自己完結 (量子化 / RMSNorm / 参照 forward)。
 # fixture / -D 埋め込み不要 (固定 seed の決定的テスト)。

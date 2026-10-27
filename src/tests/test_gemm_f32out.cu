@@ -4,7 +4,10 @@
 // 参照: double 蓄積の CPU GEMM (入力は FP16 丸め後のデコード値 = カーネル誤差だけを測る)。
 // 閾値 (出力が FP32 なので FP16 出力用の 1e-2*sqrt(K) ではなく Sum|a*b| に対する相対で測る):
 //   FP16 in / FP32 out : |err| <= 1e-5 * Sum_k |a*b|   (FP32 蓄積の丸めのみ。FP16 出力丸め ~5e-4 とは桁が違う)
-//   純 FP32            : |err| <= 5e-6 * Sum_k |a*b|   (TF32 だと K=2048 で ~1e-5 〜 1e-4 になり FAIL する = TF32 不使用の検出)
+//   純 FP32 (PEDANTIC)  : |err| <= 4e-6 * sqrt(K/2048) * Sum_k |a*b|  (K4 で 5e-6 から締めた。TF32 だと ~1e-5 〜 1e-4 で FAIL する)
+//     根拠: FP32 蓄積誤差の確率的上界 ~ sqrt(K) * 単位丸め(6e-8) * Sum|ab| = K=2048 で ~2.7e-6 (最悪線形上界は K*u = 1.2e-4 だが
+//     実際の丸めは符号がばらつく)。cuBLAS の実測が未確定のため 4e-6 は暫定値 = 研究機で落ちたら実測 max diff/allow を見て
+//     再調整する (締めすぎで落ちた場合は 5e-6 へ戻してよい・TF32 検出力 (1e-5 以上) は保つこと)。
 // 入力: A は massive パターン (FP16 版は 6e4・FP32 版は 2.7e5 を 2 チャネル・他 N(0,100))。
 // 境界: M=B(=2) の小 GEMM (AdaLN-LoRA 形状 K=2048/N=256 等)・大 M (8192, 行サンプリング検査)・transB 両方・beta=1。
 #include <iostream>
@@ -110,9 +113,10 @@ static bool run_f32_case(const char* name, int M, int N, int K, bool transB, flo
     std::vector<float> got;
     std::vector<double> ref, mag;
     cpu_ref_rows(A, Bm, C0, C, M, N, K, alpha, beta, transB, got, ref, mag);
-    // 純 FP32 の cuBLAS は K=2048 で順序依存の丸めが ~1e-6 * Sum|a*b| に達しうる (単位丸め 6e-8 x 蓄積段数)。
-    // 5e-7 は正しい実装でも落ちるため 5e-6 に緩める。TF32 (~1e-5〜1e-4) は引き続き検出できる。
-    return dtu::check_f32_out(name, got, ref, mag, 5e-6);
+    // 閾値は 4e-6 * sqrt(K/2048) (ファイル冒頭の根拠を参照・暫定)。K=2048 で 4e-6、K=8192 で 8e-6。
+    // 一旦 5e-7 は正しい実装でも落ちた (順序依存丸め) ので、それより上かつ旧 5e-6 より下の中間に置く。
+    const double tol = 4e-6 * std::sqrt(static_cast<double>(K) / 2048.0);
+    return dtu::check_f32_out(name, got, ref, mag, tol);
 }
 
 static bool test_gemm_f32out()
@@ -129,6 +133,12 @@ static bool test_gemm_f32out()
     ok = run_f32_case("gemm_f32_pure M2 N256 K2048 transB", 2, 256, 2048, true, 1.0f, 0.0f, 11) && ok;
     ok = run_f32_case("gemm_f32_pure M2 N6144 K256 transB", 2, 6144, 256, true, 1.0f, 0.0f, 12) && ok;
     ok = run_f32_case("gemm_f32_pure M2 N2048 K2048 transB (no-TF32 check)", 2, 2048, 2048, true, 1.0f, 0.0f, 13) && ok;
+    // K4: M=1,2 (DiT の AdaLN 変調 = 1 token 相当) の double 参照ケース。pick_rows が全行を検査する
+    ok = run_f32_case("gemm_f32_pure M1 N256 K2048 transB (M=1)", 1, 256, 2048, true, 1.0f, 0.0f, 16) && ok;
+    ok = run_f32_case("gemm_f32_pure M1 N6144 K256 transB (M=1)", 1, 6144, 256, true, 1.0f, 0.0f, 17) && ok;
+    ok = run_f32_case("gemm_f32_pure M1 N2048 K2048 no-transB (M=1)", 1, 2048, 2048, false, 1.0f, 0.0f, 18) && ok;
+    ok = run_f32_case("gemm_f32_pure M2 N512 K8192 transB (long K)", 2, 512, 8192, true, 1.0f, 0.0f, 19) && ok;
+    ok = run_f32_case("gemm_f32_pure M2 N2048 K2048 no-transB beta1", 2, 2048, 2048, false, 1.0f, 1.0f, 20) && ok;
     ok = run_f32_case("gemm_f32_pure M16 N512 K1024 no-transB", 16, 512, 1024, false, 1.0f, 0.0f, 14) && ok;
     ok = run_f32_case("gemm_f32_pure M16 N512 K1024 transB beta1", 16, 512, 1024, true, 1.0f, 1.0f, 15) && ok;
     return ok;

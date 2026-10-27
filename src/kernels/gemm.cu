@@ -874,7 +874,10 @@ void launch_gemm_f32_pure(const float* d_A,
     const int ldA = K;
     const int ldC = N;
 
-    // CUBLAS_COMPUTE_32F = 純 FP32 (TF32 は _FAST_TF32 指定時のみ)。
+    // CUBLAS_COMPUTE_32F_PEDANTIC = 純 FP32 を強制 (Anima A2-P K4)。
+    //   handle の math mode (CUBLAS_TF32_TENSOR_OP_MATH 等) に依存せず、TF32 / 低精度縮約・
+    //   reduced-precision reduction を使わない。旧 CUBLAS_COMPUTE_32F は handle の math mode
+    //   次第で内部で TF32 に落ち得た。呼び出し元は A2-1 テストのみ (出荷経路への影響なし)。
     CUBLAS_CHECK(cublasGemmEx(h,
                               opB, CUBLAS_OP_N,
                               N, M, K,
@@ -883,7 +886,7 @@ void launch_gemm_f32_pure(const float* d_A,
                               d_A, CUDA_R_32F, ldA,
                               &beta,
                               d_C, CUDA_R_32F, ldC,
-                              CUBLAS_COMPUTE_32F,
+                              CUBLAS_COMPUTE_32F_PEDANTIC,
                               CUBLAS_GEMM_DEFAULT));
 }
 

@@ -30,4 +30,22 @@ void launch_gated_residual_add_f32(float*       d_x,
                                    int          T,
                                    int          C);
 
+// stride 付き口: gate を b*ld で読む ([B,3C] chunk 配置では gate = base + 2C, ld = 3C)。
+// 旧口は ld = C のラッパ (出力 bit 不変)。ld >= C。
+void launch_gated_residual_add_f16_ld(float*        d_x,
+                                      const float*  d_gate,
+                                      const __half* d_y,
+                                      int           B,
+                                      int           T,
+                                      int           C,
+                                      int           ld);
+
+void launch_gated_residual_add_f32_ld(float*       d_x,
+                                      const float* d_gate,
+                                      const float* d_y,
+                                      int          B,
+                                      int          T,
+                                      int          C,
+                                      int          ld);
+
 } // namespace dollama

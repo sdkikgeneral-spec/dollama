@@ -7,6 +7,7 @@
 #include <algorithm>
 #include <cmath>
 #include <cstdint>
+#include <cstring>
 #include <iostream>
 #include <random>
 #include <vector>
@@ -398,6 +399,79 @@ static void bench_one(int n, Act act, const char* label)
     CUDA_CHECK(cudaFree(d_out));
 }
 
+// ----------------------------------------------------------------
+// K3 (Anima A2-P): launch_silu_f32_exact。参照は double の x / (1 + exp(-x))。
+//   rel <= 1e-6 (出力は 1 回丸めの FP32 なので理論上 ~6e-8。__expf 近似 (相対 ~1e-6 超) に落ちると FAIL)。
+//   abs 1e-44: x ~ -100 の出力は FP32 サブノーマル域 (~3.7e-42・分解能 1.4e-45) で相対誤差が桁違いになるため、
+//   サブノーマル数 ulp 分だけ絶対許容を足す。±0 は出力 0 (符号は問わない)。
+// ----------------------------------------------------------------
+static bool test_silu_f32()
+{
+    std::vector<float> in;
+    // |x| <= 100 を一様 + 密な小域 + 境界値
+    {
+        std::mt19937 rng(4242);
+        std::uniform_real_distribution<float> wide(-100.0f, 100.0f);
+        std::uniform_real_distribution<float> narrow(-8.0f, 8.0f);
+        for (int i = 0; i < 200000; ++i)
+        {
+            in.push_back(wide(rng));
+        }
+        for (int i = 0; i < 200000; ++i)
+        {
+            in.push_back(narrow(rng));
+        }
+    }
+    const float special[] = {0.0f, -0.0f, 1.0f, -1.0f, 100.0f, -100.0f, 87.0f, -87.0f, 88.5f, -88.5f,
+                             -30.0f, -50.0f, 1e-8f, -1e-8f, 5e5f, -5e5f};
+    for (float v : special)
+    {
+        in.push_back(v);
+    }
+    const int n = static_cast<int>(in.size());
+    float* d_in  = nullptr;
+    float* d_out = nullptr;
+    CUDA_CHECK(cudaMalloc(&d_in, n * sizeof(float)));
+    CUDA_CHECK(cudaMalloc(&d_out, n * sizeof(float)));
+    CUDA_CHECK(cudaMemcpy(d_in, in.data(), n * sizeof(float), cudaMemcpyHostToDevice));
+    launch_silu_f32_exact(d_in, d_out, n);
+    std::vector<float> got(n);
+    CUDA_CHECK(cudaMemcpy(got.data(), d_out, n * sizeof(float), cudaMemcpyDeviceToHost));
+    // in-place も同値であること
+    launch_silu_f32_exact(d_in, d_in, n);
+    std::vector<float> got2(n);
+    CUDA_CHECK(cudaMemcpy(got2.data(), d_in, n * sizeof(float), cudaMemcpyDeviceToHost));
+    CUDA_CHECK(cudaFree(d_in));
+    CUDA_CHECK(cudaFree(d_out));
+
+    double max_rel = 0.0;
+    bool   ok      = true;
+    for (int i = 0; i < n; ++i)
+    {
+        const double x   = static_cast<double>(in[i]);
+        const double ref = x / (1.0 + std::exp(-x));
+        const double err = std::fabs(static_cast<double>(got[i]) - ref);
+        // abs 項 = FLT_MIN: 既定の --use_fast_math (-ftz) では cvt.f32.f64 のサブノーマル結果が 0 に落ちる (x < 約 -91.85)
+        const double lim = 1e-6 * std::fabs(ref) + 1.18e-38;
+        if (err > lim || !std::isfinite(got[i]) || std::memcmp(&got[i], &got2[i], sizeof(float)) != 0)
+        {
+            std::cerr << "[silu_f32] mismatch at x=" << in[i] << ": got " << got[i] << " in-place " << got2[i]
+                      << " ref " << ref << "\n";
+            ok = false;
+            break;
+        }
+        if (std::fabs(ref) > 1e-30)
+        {
+            max_rel = std::max(max_rel, err / std::fabs(ref));
+        }
+    }
+    if (ok)
+    {
+        std::cout << "[silu_f32] PASSED n=" << n << " max_rel=" << max_rel << " (tol 1e-6)\n";
+    }
+    return ok;
+}
+
 static void bench_activation()
 {
     const int unet_fm = 1280 * 32 * 32; // UNet feature map 相当
@@ -425,6 +499,7 @@ int main()
     ok = dollama::test_gelu_random()      && ok;
     ok = dollama::test_gelu_tanh_random() && ok;
     ok = dollama::test_inplace()          && ok;
+    ok = dollama::test_silu_f32()         && ok;
 
     if (!ok)
     {
