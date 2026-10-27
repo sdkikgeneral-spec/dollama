@@ -1,0 +1,3 @@
+[name_map] 規則被覆: 685/685 件・未対応 0・衝突 0
+[name_map] 685 件 1:1・bf16 bit 一致: 685/685  接頭辞={'core': 'core.', 'llm_adapter': 'llm_adapter.'}  diffusers のみ 0 件
+[name_map] PASS
