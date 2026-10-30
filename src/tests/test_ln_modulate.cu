@@ -9,7 +9,10 @@
 
 #ifdef HAVE_CUDA
 #include "kernels/ln_modulate.cuh"
+#include "kernels/dit_reduce.cuh"
+#include "kernels/utils.cuh"
 #include "tests/dit_test_util.cuh"
+#include <cstring>
 #endif
 
 namespace dollama
@@ -170,34 +173,151 @@ static bool test_ln_modulate_ld_chunk()
                                ref.mag, 1.0f, 2e-6, 0.0);
 }
 
-// 旧口 (ld = C ラッパ) と新口 (ld = C 明示) が B=1 / B=2 とも bit 一致。
-static bool test_ln_modulate_ld_old_vs_new()
+// ----------------------------------------------------------------
+// 凍結コピー: 8b1f92c (K2 stride 化) 以前の旧カーネル本体。
+//   出典: commit 7c9462e の src/kernels/ln_modulate.cu (ln_modulate_kernel と launch_ln_modulate)。
+//   ld 引数追加前の実装をそのまま (名前空間のみ frozen_7c9462e に変更) 写している。編集しないこと。
+//   現行の旧口・_ld 口 (ld = C) との bit 一致検査 (K2 合格基準 B=1 で新旧 bit 一致) の基準になる。
+// ----------------------------------------------------------------
+namespace frozen_7c9462e
 {
-    bool ok = true;
-    for (int B = 1; B <= 2; ++B)
+
+static constexpr int LNM_THREADS = 256;
+
+static __global__ void ln_modulate_kernel(const float* __restrict__ x,
+                                          const float* __restrict__ shift,
+                                          const float* __restrict__ scale,
+                                          __half*      __restrict__ out,
+                                          int   T,
+                                          int   C,
+                                          float eps)
+{
+    extern __shared__ float s_row[]; // [C]
+    __shared__ float s_red[32];
+
+    const long long row = blockIdx.x;
+    const int  b   = static_cast<int>(row / T);
+    const float* xr = x + row * C;
+
+    // パス 1: 平均
+    float sum = 0.0f;
+    for (int c = threadIdx.x; c < C; c += blockDim.x)
     {
-        const int T = 32, C = 2048;
-        const std::vector<float> x     = dtu::make_massive(B * T, C, 2.7e5f, 100.0f, 950 + B);
-        const std::vector<float> shift = dtu::randn(static_cast<size_t>(B) * C, 960 + B, 50.0f);
-        const std::vector<float> scale = dtu::randn(static_cast<size_t>(B) * C, 970 + B, 100.0f);
-        float*  d_x     = dtu::upload(x);
-        float*  d_shift = dtu::upload(shift);
-        float*  d_scale = dtu::upload(scale);
-        __half* d_a     = dtu::alloc_dev<__half>(x.size());
-        __half* d_b     = dtu::alloc_dev<__half>(x.size());
-        launch_ln_modulate(d_x, d_shift, d_scale, d_a, B, T, C, 1e-6f);
-        launch_ln_modulate_ld(d_x, d_shift, d_scale, d_b, B, T, C, C, 1e-6f);
-        const std::vector<__half> ha = dtu::download(d_a, x.size());
-        const std::vector<__half> hb = dtu::download(d_b, x.size());
-        const bool same = std::memcmp(ha.data(), hb.data(), ha.size() * sizeof(__half)) == 0;
-        std::cout << "[ln_modulate_ld old-vs-new bit-exact B=" << B << "] "
-                  << (same ? "PASSED" : "FAILED") << "\n";
+        const float v = xr[c];
+        s_row[c] = v;
+        sum += v;
+    }
+    const float mean = dit_block_sum(sum, s_red) / static_cast<float>(C);
+
+    // パス 2: 分散 (平均からの偏差の 2 乗和)
+    float sq = 0.0f;
+    for (int c = threadIdx.x; c < C; c += blockDim.x)
+    {
+        const float d = s_row[c] - mean;
+        sq += d * d;
+    }
+    const float var     = dit_block_sum(sq, s_red) / static_cast<float>(C);
+    const float inv_std = rsqrtf(var + eps);
+
+    // パス 3: 正規化 + 変調 + FP16 化
+    const float* sh = shift + static_cast<long long>(b) * C;
+    const float* sc = scale + static_cast<long long>(b) * C;
+    __half* orow = out + row * C;
+    for (int c = threadIdx.x; c < C; c += blockDim.x)
+    {
+        const float xhat = (s_row[c] - mean) * inv_std;
+        orow[c] = __float2half(xhat * (1.0f + sc[c]) + sh[c]);
+    }
+}
+
+static void launch_ln_modulate(const float* d_x,
+                               const float* d_shift,
+                               const float* d_scale,
+                               __half*      d_out,
+                               int          B,
+                               int          T,
+                               int          C,
+                               float        eps)
+{
+    const long long rows = static_cast<long long>(B) * T;
+    ln_modulate_kernel<<<static_cast<unsigned>(rows), LNM_THREADS,
+                         static_cast<size_t>(C) * sizeof(float)>>>(
+        d_x, d_shift, d_scale, d_out, T, C, eps);
+    CUDA_CHECK_KERNEL();
+}
+
+} // namespace frozen_7c9462e
+
+// 凍結版 (7c9462e) vs 現行の旧口・_ld 口 (ld = C) を memcmp で bit 一致検査する (自己比較ではない)。
+static bool run_ln_frozen_case(int B, int T, int C, unsigned seed)
+{
+    const std::vector<float> x     = dtu::make_massive(B * T, C, 2.7e5f, 100.0f, seed);
+    const std::vector<float> shift = dtu::randn(static_cast<size_t>(B) * C, seed + 1, 50.0f);
+    const std::vector<float> scale = dtu::randn(static_cast<size_t>(B) * C, seed + 2, 100.0f);
+    float*  d_x     = dtu::upload(x);
+    float*  d_shift = dtu::upload(shift);
+    float*  d_scale = dtu::upload(scale);
+    __half* d_f     = dtu::alloc_dev<__half>(x.size());
+    __half* d_a     = dtu::alloc_dev<__half>(x.size());
+    __half* d_b     = dtu::alloc_dev<__half>(x.size());
+    frozen_7c9462e::launch_ln_modulate(d_x, d_shift, d_scale, d_f, B, T, C, 1e-6f);
+    launch_ln_modulate(d_x, d_shift, d_scale, d_a, B, T, C, 1e-6f);
+    launch_ln_modulate_ld(d_x, d_shift, d_scale, d_b, B, T, C, C, 1e-6f);
+    const std::vector<__half> hf = dtu::download(d_f, x.size());
+    const std::vector<__half> ha = dtu::download(d_a, x.size());
+    const std::vector<__half> hb = dtu::download(d_b, x.size());
+    bool ok = true;
+    for (int k = 0; k < 2; ++k)
+    {
+        const std::vector<__half>& h = (k == 0) ? ha : hb;
+        size_t first = x.size();
+        for (size_t i = 0; i < x.size(); ++i)
+        {
+            if (std::memcmp(&h[i], &hf[i], sizeof(__half)) != 0)
+            {
+                first = i;
+                break;
+            }
+        }
+        const bool same = (first == x.size());
+        std::cout << "[ln_modulate frozen(7c9462e) vs " << (k == 0 ? "old-port" : "ld-port(ld=C)")
+                  << " bit-exact B=" << B << " T=" << T << " C=" << C << "] "
+                  << (same ? "PASSED" : "FAILED");
+        if (!same)
+        {
+            std::cout << " first diff idx=" << first << " frozen=" << __half2float(hf[first])
+                      << " cur=" << __half2float(h[first]);
+        }
+        std::cout << "\n";
         ok = same && ok;
-        dtu::free_dev(d_x);
-        dtu::free_dev(d_shift);
-        dtu::free_dev(d_scale);
-        dtu::free_dev(d_a);
-        dtu::free_dev(d_b);
+    }
+    dtu::free_dev(d_x);
+    dtu::free_dev(d_shift);
+    dtu::free_dev(d_scale);
+    dtu::free_dev(d_f);
+    dtu::free_dev(d_a);
+    dtu::free_dev(d_b);
+    return ok;
+}
+
+static bool test_ln_modulate_frozen_bitexact()
+{
+    struct Cs
+    {
+        int B, T, C;
+    };
+    // C はブロック (256 スレッド) 境界をまたぐ値 (1/33/255/256/257/513/4097) と実形状 2048・上限近傍 12256。
+    const Cs cases[] = {
+        {1, 32, 2048}, {2, 32, 2048}, {3, 17, 2048}, {1, 1, 1},      {1, 5, 33},
+        {2, 3, 255},   {1, 4, 256},   {2, 4, 257},   {1, 7, 513},    {2, 3, 4097},
+        {1, 2, 12256}, {2, 64, 2048}, {1, 4096, 2048},
+    };
+    bool     ok   = true;
+    unsigned seed = 1000;
+    for (const Cs& c : cases)
+    {
+        ok = run_ln_frozen_case(c.B, c.T, c.C, seed) && ok;
+        seed += 10;
     }
     return ok;
 }
@@ -240,7 +360,7 @@ int main()
     ok = dollama::test_ln_modulate_offset() && ok;
     ok = dollama::test_ln_modulate_constant_row() && ok;
     ok = dollama::test_ln_modulate_ld_chunk() && ok;
-    ok = dollama::test_ln_modulate_ld_old_vs_new() && ok;
+    ok = dollama::test_ln_modulate_frozen_bitexact() && ok;
     if (!ok)
     {
         std::cerr << "[test_ln_modulate] FAILED\n";

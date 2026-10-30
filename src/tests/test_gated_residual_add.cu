@@ -9,7 +9,10 @@
 
 #ifdef HAVE_CUDA
 #include "kernels/gated_residual_add.cuh"
+#include "kernels/dit_reduce.cuh"
+#include "kernels/utils.cuh"
 #include "tests/dit_test_util.cuh"
+#include <cstring>
 #endif
 
 namespace dollama
@@ -142,22 +145,63 @@ static bool run_ld_case(const char* name, int B, int T, int C, unsigned seed)
     return dtu::check_f32_out(name, got, ref, mag, 2e-7);
 }
 
-// B=1 で旧口と新口 (ld = C) が bit 一致。
-template <bool Y_IS_HALF>
-static bool run_old_vs_new(const char* name, int T, int C, unsigned seed)
+// ----------------------------------------------------------------
+// 凍結コピー: 8b1f92c (K2 stride 化) 以前の旧カーネル本体。
+//   出典: commit 7c9462e の src/kernels/gated_residual_add.cu (gated_residual_add_kernel と launch_gra)。
+//   ld 引数追加前の実装をそのまま (名前空間のみ frozen_7c9462e に変更) 写している。編集しないこと。
+// ----------------------------------------------------------------
+namespace frozen_7c9462e
 {
-    const int    B = 1;
+
+static constexpr int GRA_THREADS = 256;
+
+template <typename TY>
+static __global__ void gated_residual_add_kernel(float* __restrict__ x,
+                                                 const float* __restrict__ gate,
+                                                 const TY* __restrict__ y,
+                                                 long long total,
+                                                 int  T,
+                                                 int  C)
+{
+    for (long long idx = static_cast<long long>(blockIdx.x) * blockDim.x + threadIdx.x; idx < total;
+         idx += static_cast<long long>(gridDim.x) * blockDim.x)
+    {
+        const long long row = idx / C;
+        const int  c   = static_cast<int>(idx - row * C);
+        const int  b   = static_cast<int>(row / T);
+        x[idx] = fmaf(gate[static_cast<long long>(b) * C + c], dit_to_f(y[idx]), x[idx]);
+    }
+}
+
+template <typename TY>
+static void launch_gra(float* d_x, const float* d_gate, const TY* d_y, int B, int T, int C)
+{
+    const long long total = static_cast<long long>(B) * T * C;
+    long long bl = (total + GRA_THREADS - 1) / GRA_THREADS;
+    const int blocks = static_cast<int>(bl < 65535 ? bl : 65535);
+    gated_residual_add_kernel<TY><<<blocks, GRA_THREADS>>>(d_x, d_gate, d_y, total, T, C);
+    CUDA_CHECK_KERNEL();
+}
+
+} // namespace frozen_7c9462e
+
+// 凍結版 (7c9462e) vs 現行の旧口・_ld 口 (ld = C) を memcmp で bit 一致検査する (自己比較ではない)。
+template <bool Y_IS_HALF>
+static bool run_frozen_case(int B, int T, int C, unsigned seed)
+{
     const size_t n = static_cast<size_t>(B) * T * C;
     const std::vector<float> x    = dtu::make_massive(B * T, C, 2.7e5f, 100.0f, seed);
     const std::vector<float> gate = make_gate(B, C, seed + 1);
     const std::vector<float> y    = dtu::randn(n, seed + 2, 150.0f);
     const std::vector<__half> yh  = dtu::encode_half(y);
+    float* d_f    = dtu::upload(x);
     float* d_a    = dtu::upload(x);
     float* d_b    = dtu::upload(x);
     float* d_gate = dtu::upload(gate);
     if (Y_IS_HALF)
     {
         __half* d_y = dtu::upload(yh);
+        frozen_7c9462e::launch_gra<__half>(d_f, d_gate, d_y, B, T, C);
         launch_gated_residual_add_f16(d_a, d_gate, d_y, B, T, C);
         launch_gated_residual_add_f16_ld(d_b, d_gate, d_y, B, T, C, C);
         dtu::free_dev(d_y);
@@ -165,18 +209,65 @@ static bool run_old_vs_new(const char* name, int T, int C, unsigned seed)
     else
     {
         float* d_y = dtu::upload(y);
+        frozen_7c9462e::launch_gra<float>(d_f, d_gate, d_y, B, T, C);
         launch_gated_residual_add_f32(d_a, d_gate, d_y, B, T, C);
         launch_gated_residual_add_f32_ld(d_b, d_gate, d_y, B, T, C, C);
         dtu::free_dev(d_y);
     }
+    const std::vector<float> hf = dtu::download(d_f, n);
     const std::vector<float> ha = dtu::download(d_a, n);
     const std::vector<float> hb = dtu::download(d_b, n);
-    const bool same = std::memcmp(ha.data(), hb.data(), n * sizeof(float)) == 0;
-    std::cout << "[" << name << "] " << (same ? "PASSED" : "FAILED") << "\n";
+    bool ok = true;
+    for (int k = 0; k < 2; ++k)
+    {
+        const std::vector<float>& h = (k == 0) ? ha : hb;
+        size_t first = n;
+        for (size_t i = 0; i < n; ++i)
+        {
+            if (std::memcmp(&h[i], &hf[i], sizeof(float)) != 0)
+            {
+                first = i;
+                break;
+            }
+        }
+        const bool same = (first == n);
+        std::cout << "[gated_residual_add frozen(7c9462e) vs " << (k == 0 ? "old-port" : "ld-port(ld=C)")
+                  << (Y_IS_HALF ? " f16-y" : " f32-y") << " bit-exact B=" << B << " T=" << T << " C=" << C
+                  << "] " << (same ? "PASSED" : "FAILED");
+        if (!same)
+        {
+            std::cout << " first diff idx=" << first << " frozen=" << hf[first] << " cur=" << h[first];
+        }
+        std::cout << "\n";
+        ok = same && ok;
+    }
+    dtu::free_dev(d_f);
     dtu::free_dev(d_a);
     dtu::free_dev(d_b);
     dtu::free_dev(d_gate);
-    return same;
+    return ok;
+}
+
+template <bool Y_IS_HALF>
+static bool run_frozen_all(unsigned seed)
+{
+    struct Cs
+    {
+        int B, T, C;
+    };
+    // C は 256 スレッド境界をまたぐ値・最後の 1 件は grid-stride (total > 65535*256) を通す。
+    const Cs cases[] = {
+        {1, 64, 2048}, {2, 64, 2048}, {3, 17, 2048}, {1, 1, 1},     {1, 5, 33},
+        {2, 3, 255},   {1, 4, 256},   {2, 4, 257},   {1, 7, 513},   {2, 3, 4097},
+        {2, 4096, 2048},
+    };
+    bool ok = true;
+    for (const Cs& c : cases)
+    {
+        ok = run_frozen_case<Y_IS_HALF>(c.B, c.T, c.C, seed) && ok;
+        seed += 10;
+    }
+    return ok;
 }
 
 static bool test_gated_residual_add_ld()
@@ -184,8 +275,8 @@ static bool test_gated_residual_add_ld()
     bool ok = true;
     ok = run_ld_case<true>("gated_residual_add_ld f16-y B2 T256 C2048 ld=3C", 2, 256, 2048, 21) && ok;
     ok = run_ld_case<false>("gated_residual_add_ld f32-y B2 T256 C2048 ld=3C", 2, 256, 2048, 22) && ok;
-    ok = run_old_vs_new<true>("gated_residual_add old-vs-new bit-exact f16-y B1", 64, 2048, 23) && ok;
-    ok = run_old_vs_new<false>("gated_residual_add old-vs-new bit-exact f32-y B1", 64, 2048, 24) && ok;
+    ok = run_frozen_all<true>(2300) && ok;
+    ok = run_frozen_all<false>(2400) && ok;
     return ok;
 }
 
