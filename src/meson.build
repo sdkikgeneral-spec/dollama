@@ -480,6 +480,28 @@ test_anima_rope_exe = executable('test_anima_rope',
 )
 test('anima_rope', test_anima_rope_exe)
 
+# Anima K5: BF16->FP16 変換・cast 計数 (bf16.hpp) と重み名表 / FP32-FP16 経路分類 (anima_dit_names.hpp)。純 C++。
+# 実重み計数は環境変数 DOLLAMA_ANIMA_WEIGHTS (未設定なら SKIP・設定済みで読めなければ FAIL)。
+test_anima_bf16_exe = executable('test_anima_bf16',
+  sources             : files('tests/test_anima_bf16.cpp'),
+  include_directories : src_inc,
+  dependencies        : deps,
+  cpp_args            : cpp_args,
+)
+test('anima_bf16', test_anima_bf16_exe, timeout : 300)
+
+# 名前表は P2 名対応表 JSON を読んで突合する (nlohmann/json が解決できた場合のみ登録)。
+if json_dep.found()
+  anima_name_map_json = meson.project_source_root() / 'docs' / 'logs' / 'anima-a2' / 'prep' / 'p2' / 'anima_name_map.json'
+  test_anima_dit_names_exe = executable('test_anima_dit_names',
+    sources             : files('tests/test_anima_dit_names.cpp'),
+    include_directories : src_inc,
+    dependencies        : deps + [json_dep],
+    cpp_args            : cpp_args + ['-DANIMA_NAME_MAP_JSON="' + anima_name_map_json + '"'],
+  )
+  test('anima_dit_names', test_anima_dit_names_exe)
+endif
+
 # BitNet b1.58 モデル定義テスト + forward ベンチ (純 C++・CUDA 不要、Phase 4 #2)
 # bitnet.hpp は STL のみで自己完結 (量子化 / RMSNorm / 参照 forward)。
 # fixture / -D 埋め込み不要 (固定 seed の決定的テスト)。
@@ -627,6 +649,18 @@ if cuda_enabled
     cuda_args           : cuda_test_args,
   )
   test('cuda_smoke', test_cuda_smoke_exe)
+
+  # Anima K5 デバイス部: BF16 safetensors -> デバイス FP16 / FP32 (anima_weights.cpp)。
+  # カーネル無し・ホスト API のみで、名前表 (anima_dit_names.hpp) が C++17 機能を使うため .cu ではなく
+  # .cpp (C++20) でビルドし cuda_dep (cudart) をリンクする (test_bitnet_gpu と同じ形)。
+  # 実重みは環境変数 DOLLAMA_ANIMA_WEIGHTS (未設定なら SKIP・設定済みで読めなければ FAIL)。
+  test_anima_weights_exe = executable('test_anima_weights',
+    sources             : files('tests/test_anima_weights.cpp', 'infer/anima_weights.cpp'),
+    include_directories : src_inc,
+    dependencies        : deps,
+    cpp_args            : cpp_args,
+  )
+  test('anima_weights', test_anima_weights_exe, timeout : 600)
 
   # dense FP16 GEMM テスト + ベンチ (Phase 2 マイルストーン 2-2-1)
   # gemm.cu をテストと一緒にビルドして launch_gemm_fp16 をリンクする。
