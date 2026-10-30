@@ -1,0 +1,207 @@
+ninja: Entering directory `E:/Develop/Projects/dollama/build'
+[0/1] Regenerating build files
+The Meson build system
+Version: 1.11.1
+Source dir: E:\Develop\Projects\dollama
+Build dir: E:\Develop\Projects\dollama\build
+Build type: native build
+Project name: dollama
+Project version: 0.1.0
+C++ compiler for the host machine: cl (msvc 19.51.36247 "Microsoft (R) C/C++ Optimizing Compiler Version 19.51.36247 for x64")
+C++ linker for the host machine: link link 14.51.36247.0
+Host machine cpu family: x86_64
+Host machine cpu: x86_64
+Message: host_avx2: /arch:AVX2 (cpp) 有効
+Library openvino found: YES
+Message: OpenVINO: C:\Users\sdkik\AppData\Local\Python\pythoncore-3.14-64\Lib\site-packages\openvino
+Library cudart found: YES
+Library cublas found: YES
+Cuda compiler for the host machine: nvcc (nvcc 13.3.33)
+Cuda linker for the host machine: nvcc nvlink 13.3.33
+Message: fast_math: --use_fast_math (cuda) 有効
+Message: CUDA: C:/Program Files/NVIDIA GPU Computing Toolkit/CUDA/v13.3 (sm_120 有効)
+Did not find pkg-config by name 'pkg-config'
+Found pkg-config: NO
+Found CMake: C:\Program Files\Microsoft Visual Studio\18\Community\Common7\IDE\CommonExtensions\Microsoft\CMake\CMake\bin\cmake.EXE (4.3.1)
+WARNING: Unknown generator expression '$<CONFIG:Debug>'.
+WARNING: Unknown generator expression '$<:Debug>'.
+WARNING: Unknown generator expression '$<CONFIG:Debug,RelWithDebInfo>'.
+WARNING: Unknown generator expression '$<:ProgramDatabase>'.
+WARNING: Unknown generator expression '$<:StackFrameErrorCheck;UninitializedVariable>'.
+Run-time dependency nlohmann_json found: NO  (tried pkg-config and cmake)
+Looking for a fallback subproject for the dependency nlohmann_json
+
+Executing subproject nlohmann_json 
+
+nlohmann_json| Project name: nlohmann_json
+nlohmann_json| Project version: 3.12.0
+nlohmann_json| C++ compiler for the host machine: cl (msvc 19.51.36247 "Microsoft (R) C/C++ Optimizing Compiler Version 19.51.36247 for x64")
+nlohmann_json| C++ linker for the host machine: link link 14.51.36247.0
+nlohmann_json| Build targets in project: 0
+nlohmann_json| Subproject nlohmann_json finished.
+
+Dependency nlohmann_json for host machine from subproject subprojects/nlohmann_json-3.12.0 found: YES 3.12.0
+Run-time dependency cpp-httplib found: NO  (tried pkg-config and cmake)
+Looking for a fallback subproject for the dependency cpp-httplib
+
+Executing subproject cpp-httplib 
+
+cpp-httplib| Project name: cpp-httplib
+cpp-httplib| Project version: undefined
+cpp-httplib| C++ compiler for the host machine: cl (msvc 19.51.36247 "Microsoft (R) C/C++ Optimizing Compiler Version 19.51.36247 for x64")
+cpp-httplib| C++ linker for the host machine: link link 14.51.36247.0
+cpp-httplib| WARNING: msvc does not support C++11; attempting best effort; setting the standard to C++14
+cpp-httplib| Checking for size of "void *" : 8 (cached)
+cpp-httplib| Fetching value of define "CPPHTTPLIB_VERSION" : "0.47.0" (cached)
+cpp-httplib| Dependency threads for host machine found: YES unknown (cached)
+cpp-httplib| Run-time dependency openssl found: NO  (tried pkg-config and system)
+cpp-httplib| Run-time dependency zlib found: NO  (tried pkg-config and system)
+cpp-httplib| Run-time dependency libbrotlicommon found: NO  (tried pkg-config and cmake)
+cpp-httplib| Run-time dependency libbrotlidec found: NO  (tried pkg-config and cmake)
+cpp-httplib| Run-time dependency libbrotlienc found: NO  (tried pkg-config and cmake)
+cpp-httplib| Run-time dependency libzstd found: NO  (tried pkg-config and cmake)
+cpp-httplib| Library ws2_32 found: YES
+cpp-httplib| Did not find pkg-config by name 'pkg-config'
+cpp-httplib| Found pkg-config: NO
+cpp-httplib| Build targets in project: 0
+cpp-httplib| Subproject cpp-httplib finished.
+
+Dependency cpp-httplib for host machine found: YES 0.47.0 (overridden)
+Library ws2_32 found: YES
+Message: HTTP: cpp-httplib + nlohmann/json (有効)
+Message: TOKENIZERS_DLL=C:/Users/sdkik/AppData/Local/Python/pythoncore-3.14-64/Lib/site-packages/openvino_tokenizers/lib/openvino_tokenizers.dll
+Build targets in project: 74
+
+dollama 0.1.0
+
+  Subprojects
+    cpp-httplib  : YES 1 warnings
+    nlohmann_json: YES
+
+  User defined options
+    b_ndebug     : if-release
+    buildtype    : release
+    npu_sdk_root : C:\Users\sdkik\AppData\Local\Python\pythoncore-3.14-64\Lib\site-packages\openvino
+    with_cuda    : true
+    with_openvino: true
+
+Found ninja-1.13.2 at "C:\Program Files\Microsoft Visual Studio\18\Community\Common7\IDE\CommonExtensions\Microsoft\CMake\Ninja\ninja.EXE"
+Cleaning... 0 files.
+[1/16] Compiling C++ object src/test_anima_block_parity.exe.p/infer_anima_block.cpp.obj
+..\src\infer/anima_block_config.hpp(64): warning C4996: 'getenv': This function or variable may be unsafe. Consider using _dupenv_s instead. To disable deprecation, use _CRT_SECURE_NO_WARNINGS. See online help for details.
+[2/16] Compiling C++ object src/test_anima_block_parity.exe.p/infer_anima_weights.cpp.obj
+[3/16] Compiling Cuda object src/test_anima_block_parity.exe.p/kernels_rope_apply.cu.obj
+cl : コマンド ライン warning D9025 : '/std:c++20' より '/std:c++14' が優先されます。
+rope_apply.cu
+cl : コマンド ライン warning D9025 : '/std:c++20' より '/std:c++14' が優先されます。
+rope_apply.cu
+rope_apply.cu
+cl : コマンド ライン warning D9025 : '/std:c++20' より '/std:c++14' が優先されます。
+tmpxft_00006528_00000000-7_rope_apply.cudafe1.cpp
+[4/16] Compiling Cuda object src/test_anima_block_parity.exe.p/kernels_ln_modulate.cu.obj
+cl : コマンド ライン warning D9025 : '/std:c++20' より '/std:c++14' が優先されます。
+ln_modulate.cu
+cl : コマンド ライン warning D9025 : '/std:c++20' より '/std:c++14' が優先されます。
+ln_modulate.cu
+ln_modulate.cu
+cl : コマンド ライン warning D9025 : '/std:c++20' より '/std:c++14' が優先されます。
+tmpxft_000011e0_00000000-7_ln_modulate.cudafe1.cpp
+[5/16] Compiling Cuda object src/test_anima_block_parity.exe.p/kernels_activation.cu.obj
+cl : コマンド ライン warning D9025 : '/std:c++20' より '/std:c++14' が優先されます。
+activation.cu
+cl : コマンド ライン warning D9025 : '/std:c++20' より '/std:c++14' が優先されます。
+activation.cu
+activation.cu
+cl : コマンド ライン warning D9025 : '/std:c++20' より '/std:c++14' が優先されます。
+tmpxft_000059f8_00000000-7_activation.cudafe1.cpp
+[6/16] Compiling Cuda object src/test_anima_block_parity.exe.p/kernels_gated_residual_add.cu.obj
+cl : コマンド ライン warning D9025 : '/std:c++20' より '/std:c++14' が優先されます。
+gated_residual_add.cu
+cl : コマンド ライン warning D9025 : '/std:c++20' より '/std:c++14' が優先されます。
+gated_residual_add.cu
+gated_residual_add.cu
+cl : コマンド ライン warning D9025 : '/std:c++20' より '/std:c++14' が優先されます。
+tmpxft_00007004_00000000-7_gated_residual_add.cudafe1.cpp
+[7/16] Compiling Cuda object src/test_anima_block_parity.exe.p/kernels_dit_misc.cu.obj
+cl : コマンド ライン warning D9025 : '/std:c++20' より '/std:c++14' が優先されます。
+dit_misc.cu
+cl : コマンド ライン warning D9025 : '/std:c++20' より '/std:c++14' が優先されます。
+dit_misc.cu
+dit_misc.cu
+cl : コマンド ライン warning D9025 : '/std:c++20' より '/std:c++14' が優先されます。
+tmpxft_00003bc8_00000000-7_dit_misc.cudafe1.cpp
+[8/16] Compiling Cuda object src/test_anima_block_parity.exe.p/kernels_rms_norm_rows.cu.obj
+cl : コマンド ライン warning D9025 : '/std:c++20' より '/std:c++14' が優先されます。
+rms_norm_rows.cu
+cl : コマンド ライン warning D9025 : '/std:c++20' より '/std:c++14' が優先されます。
+rms_norm_rows.cu
+rms_norm_rows.cu
+cl : コマンド ライン warning D9025 : '/std:c++20' より '/std:c++14' が優先されます。
+tmpxft_00004ee0_00000000-7_rms_norm_rows.cudafe1.cpp
+[9/16] Compiling Cuda object src/test_anima_block_parity.exe.p/kernels_gemm.cu.obj
+cl : コマンド ライン warning D9025 : '/std:c++20' より '/std:c++14' が優先されます。
+gemm.cu
+cl : コマンド ライン warning D9025 : '/std:c++20' より '/std:c++14' が優先されます。
+gemm.cu
+gemm.cu
+cl : コマンド ライン warning D9025 : '/std:c++20' より '/std:c++14' が優先されます。
+tmpxft_00007dc8_00000000-7_gemm.cudafe1.cpp
+[10/16] Compiling Cuda object src/test_anima_block_parity.exe.p/kernels_attention_fast.cu.obj
+cl : コマンド ライン warning D9025 : '/std:c++20' より '/std:c++14' が優先されます。
+attention_fast.cu
+cl : コマンド ライン warning D9025 : '/std:c++20' より '/std:c++14' が優先されます。
+attention_fast.cu
+attention_fast.cu
+cl : コマンド ライン warning D9025 : '/std:c++20' より '/std:c++14' が優先されます。
+tmpxft_00002c4c_00000000-7_attention_fast.cudafe1.cpp
+[11/16] Compiling C++ object src/test_anima_block_parity.exe.p/tests_test_anima_block_parity.cpp.obj
+..\src\infer/anima_block_config.hpp(64): warning C4996: 'getenv': This function or variable may be unsafe. Consider using _dupenv_s instead. To disable deprecation, use _CRT_SECURE_NO_WARNINGS. See online help for details.
+../src/tests/test_anima_block_parity.cpp(407): warning C4996: 'getenv': This function or variable may be unsafe. Consider using _dupenv_s instead. To disable deprecation, use _CRT_SECURE_NO_WARNINGS. See online help for details.
+../src/tests/test_anima_block_parity.cpp(491): warning C4996: 'getenv': This function or variable may be unsafe. Consider using _dupenv_s instead. To disable deprecation, use _CRT_SECURE_NO_WARNINGS. See online help for details.
+[12/16] Compiling C++ object src/test_anima_block_config.exe.p/tests_test_anima_block_config.cpp.obj
+..\src\infer/anima_block_config.hpp(64): warning C4996: 'getenv': This function or variable may be unsafe. Consider using _dupenv_s instead. To disable deprecation, use _CRT_SECURE_NO_WARNINGS. See online help for details.
+[13/16] Linking target src/test_anima_block_config.exe
+[14/16] Compiling Cuda object src/test_anima_block_parity.exe.p/kernels_attention.cu.obj
+cl : コマンド ライン warning D9025 : '/std:c++20' より '/std:c++14' が優先されます。
+attention.cu
+cl : コマンド ライン warning D9025 : '/std:c++20' より '/std:c++14' が優先されます。
+attention.cu
+E:\Develop\Projects\dollama\src\kernels\attention.cu(391): warning #177-D: variable "dollama::WM_MAX_DH" was declared but never referenced
+  static constexpr int WM_MAX_DH = 128;
+                       ^
+
+Remark: The warnings can be suppressed with "-diag-suppress <warning-number>"
+
+attention.cu
+cl : コマンド ライン warning D9025 : '/std:c++20' より '/std:c++14' が優先されます。
+tmpxft_00007fec_00000000-7_attention.cudafe1.cpp
+[15/16] Linking target src/test_anima_block_parity.exe
+tests_test_anima_block_parity.cpp.obj
+infer_anima_block.cpp.obj
+infer_anima_weights.cpp.obj
+kernels_gemm.cu.obj
+kernels_activation.cu.obj
+kernels_attention.cu.obj
+kernels_attention_fast.cu.obj
+kernels_dit_misc.cu.obj
+kernels_gated_residual_add.cu.obj
+kernels_ln_modulate.cu.obj
+kernels_rms_norm_rows.cu.obj
+kernels_rope_apply.cu.obj
+openvino.lib
+cudart.lib
+cublas.lib
+kernel32.lib
+user32.lib
+gdi32.lib
+winspool.lib
+shell32.lib
+ole32.lib
+oleaut32.lib
+uuid.lib
+comdlg32.lib
+advapi32.lib
+Activating VS 18.11.3
+INFO: automatically activated MSVC compiler environment
+INFO: autodetecting backend as ninja
+INFO: calculating backend command to run: "C:\Program Files\Microsoft Visual Studio\18\Community\Common7\IDE\CommonExtensions\Microsoft\CMake\Ninja\ninja.EXE" -C E:/Develop/Projects/dollama/build

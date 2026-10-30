@@ -1,0 +1,9 @@
+== HEAD: 7d1d53ddc28df4a3ef46e8d4fdae04d7f171aa93
+== porcelain: []
+== date: 2026-10-31T00:25:12.5614806+09:00  host: KIK-WIN-RTX58
+== cmd: E:\Develop\Projects\dollama\models\anima\.venv\Scripts\python.exe scripts/dollma_anima_block_sim.py --nfloor-only --nfloor-out E:\Develop\dollama-runs\anima-a2\a22\u1\nfloor_cond.json --golden models/anima/golden_a2/anima_io.safetensors --weights models/anima/split_files/diffusion_models/anima-base-v1.0.safetensors --name-map docs/logs/anima-a2/prep/p2/anima_name_map.json --ruler-json E:\Develop\dollama-runs\anima-a2\a22\u1\ruler_cond\ruler.json --meta models/anima/golden_a2/anima_golden_meta.json --out-dir E:\Develop\dollama-runs\anima-a2\a22\u1\nf_cond
+== stdout ==
+[nfloor] E:\Develop\dollama-runs\anima-a2\a22\u1\nfloor_cond.json: max nfloor=2.119e-03 nfloor_delta=4.866e-04 (phase=cond)
+== stderr ==
+== exit: 0  elapsed_s: 138.4  peak_ws_GB: 6.49  gpu_used_peak_MiB(system-wide): 524
+== HEAD after: 7d1d53ddc28df4a3ef46e8d4fdae04d7f171aa93 porcelain: []

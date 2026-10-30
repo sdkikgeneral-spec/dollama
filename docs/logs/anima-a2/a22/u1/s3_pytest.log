@@ -1,0 +1,20 @@
+== HEAD: 7d1d53ddc28df4a3ef46e8d4fdae04d7f171aa93
+== porcelain: []
+== date: 2026-10-31T00:17:59.0055668+09:00  host: KIK-WIN-RTX58
+== cmd: E:\Develop\Projects\dollama\models\anima\.venv\Scripts\python.exe -m pytest scripts/tests/test_dollma_anima_block_sim.py -q
+== stdout ==
+........................................................................ [ 84%]
+.............                                                            [100%]
+============================== warnings summary ===============================
+C:\Users\sdkik\AppData\Local\Python\pythoncore-3.14-64\Lib\site-packages\anyio\pytest_plugin.py:14
+  C:\Users\sdkik\AppData\Local\Python\pythoncore-3.14-64\Lib\site-packages\anyio\pytest_plugin.py:14: PytestRemovedIn10Warning: _pytest.python.CallSpec2 has been renamed to CallSpec.
+  The CallSpec2 alias will be removed in pytest 10.
+  Update imports to use CallSpec instead.
+  See https://docs.pytest.org/en/stable/deprecations.html#callspec2-renamed
+    from _pytest.python import CallSpec2
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+85 passed, 1 warning in 13.40s
+== stderr ==
+== exit: 0  elapsed_s: 16.5  peak_ws_GB: 0.78  gpu_used_peak_MiB(system-wide): 524
+== HEAD after: 7d1d53ddc28df4a3ef46e8d4fdae04d7f171aa93 porcelain: []

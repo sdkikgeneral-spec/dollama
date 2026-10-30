@@ -1,0 +1,3 @@
+[compare] models\anima\golden_a2\anima_io.safetensors vs E:\Develop\dollama-runs\anima-a2\a22\u1\cond_redump\anima_io.safetensors: 670 / 670 tensors
+[compare] --common: 共通 670 キーで比較。片側のみ 0 キー (FAIL にしない): []
+[compare] BIT-EXACT (共通キー全一致)

@@ -1,0 +1,66 @@
+== HEAD: 9787718a95fec42a9bd6944e8d984bc8b3527780
+== porcelain: []
+== date: 2026-10-31T00:43:31.5553433+09:00  host: KIK-WIN-RTX58
+== cmd: Set-Location E:\Develop\Projects\dollama
+foreach ($k in 'SLIM','SLIM_U','RULER','RULER_U','NFLOOR','NFLOOR_U','GOLDEN','BRANCH_OUT') { Remove-Item "Env:DOLLAMA_ANIMA_$k" -ErrorAction SilentlyContinue }
+$env:PYTHONUTF8='1'
+$env:DOLLAMA_ANIMA_WEIGHTS='E:\Develop\Projects\dollama\models\anima\split_files\diffusion_models\anima-base-v1.0.safetensors'
+py -m mesonbuild.mesonmain test -C build anima_block_parity -v
+exit $LASTEXITCODE
+
+== stdout ==
+ninja: Entering directory `E:\Develop\Projects\dollama\build'
+ninja: no work to do.
+Activating VS 18.11.3
+1/1 dollama:anima_block_parity RUNNING       
+>>> MALLOC_PERTURB_=211 PATH=E:\Develop\Projects\dollama\build\src;C:\Program Files\NVIDIA GPU Computing Toolkit\CUDA\v13.3\bin\x64;C:\Users\sdkik\AppData\Local\Python\pythoncore-3.14-64\Lib\site-packages\openvino\libs;C:\Program Files\Microsoft Visual Studio\18\Community\VC\Tools\MSVC\14.51.36231\bin\HostX64\x64;C:\Program Files\Microsoft Visual Studio\18\Community\Common7\IDE\VC\VCPackages;C:\Program Files\Microsoft Visual Studio\18\Community\Common7\IDE\CommonExtensions\Microsoft\TestWindow;C:\Program Files\Microsoft Visual Studio\18\Community\Common7\IDE\CommonExtensions\Microsoft\TeamFoundation\Team Explorer;C:\Program Files\Microsoft Visual Studio\18\Community\MSBuild\Current\bin\Roslyn;C:\Program Files (x86)\Microsoft SDKs\Windows\v10.0A\bin\NETFX 4.8 Tools\x64\;C:\Program Files\Microsoft Visual Studio\18\Community\Common7\IDE\CommonExtensions\Microsoft\FSharp\Tools;C:\Program Files\Microsoft Visual Studio\18\Community\Team Tools\DiagnosticsHub\Collector;C:\Program Files\Microsoft Visual Studio\18\Community\Common7\IDE\Extensions\Microsoft\CodeCoverage.Console;C:\Program Files (x86)\Windows Kits\10\bin\10.0.26100.0\\x64;C:\Program Files (x86)\Windows Kits\10\bin\\x64;C:\Program Files\Microsoft Visual Studio\18\Community\\MSBuild\Current\Bin\amd64;C:\Windows\Microsoft.NET\Framework64\v4.0.30319;C:\Program Files\Microsoft Visual Studio\18\Community\Common7\IDE\;C:\Program Files\Microsoft Visual Studio\18\Community\Common7\Tools\;C:\Program Files\PowerShell\7;C:\Program Files\NVIDIA GPU Computing Toolkit\CUDA\v13.3\bin\x64;C:\Program Files\NVIDIA GPU Computing Toolkit\CUDA\v13.3\bin;C:\WINDOWS\system32;C:\WINDOWS;C:\WINDOWS\System32\Wbem;C:\WINDOWS\System32\WindowsPowerShell\v1.0\;C:\WINDOWS\System32\OpenSSH\;C:\Program Files\NVIDIA Corporation\NVIDIA App\NvDLISR;C:\Program Files\Git\cmd;C:\Program Files\dotnet\;C:\Program Files\NVIDIA Corporation\Nsight Compute 2026.2.0\;C:\Program Files\GitHub CLI\;C:\Program Files (x86)\NVIDIA Corporation\PhysX\Common;C:\Program Files\nodejs\;C:\Program Files\PowerShell\7\;C:\Program Files (x86)\Windows Kits\10\Windows Performance Toolkit\;C:\Users\sdkik\.local\bin;C:\Users\sdkik\AppData\Local\Microsoft\WindowsApps;C:\Users\sdkik\AppData\Local\Programs\Microsoft VS Code\bin;C:\Users\sdkik\AppData\Local\Python\bin;C:\Users\sdkik\.dotnet\tools;C:\Users\sdkik\AppData\Local\Unity\bin;C:\Users\sdkik\AppData\Local\Microsoft\WinGet\Packages\Google.PlatformTools_Microsoft.Winget.Source_8wekyb3d8bbwe\platform-tools;C:\Users\sdkik\AppData\Roaming\npm;C:\Program Files\Microsoft Visual Studio\18\Community\Common7\IDE\CommonExtensions\Microsoft\CMake\CMake\bin;C:\Program Files\Microsoft Visual Studio\18\Community\Common7\IDE\CommonExtensions\Microsoft\CMake\Ninja;C:\Program Files\Microsoft Visual Studio\18\Community\Common7\IDE\VC\Linux\bin\ConnectionManagerExe;C:\Program Files\Microsoft Visual Studio\18\Community\VC\vcpkg MESON_TEST_ITERATION=1 MSAN_OPTIONS=halt_on_error=1:abort_on_error=1:print_summary=1:print_stacktrace=1 UBSAN_OPTIONS=halt_on_error=1:abort_on_error=1:print_summary=1:print_stacktrace=1 ASAN_OPTIONS=halt_on_error=1:abort_on_error=1:print_summary=1 E:\Develop\Projects\dollama\build\src\test_anima_block_parity.exe
+――――――――――――――――――――――――――――――――――――― ✀  ―――――――――――――――――――――――――――――――――――――
+[A22] FAIL: env が一部だけ設定されている (1/7)。未設定: DOLLAMA_ANIMA_SLIM DOLLAMA_ANIMA_SLIM_U DOLLAMA_ANIMA_RULER DOLLAMA_ANIMA_RULER_U DOLLAMA_ANIMA_NFLOOR DOLLAMA_ANIMA_NFLOOR_U
+[A22] b0 cond chained f32out FAIL | FAIL:not_run:env が一部だけ設定されている (1/7)。未設定: DOLLAMA_ANIMA_SLIM DOLLAMA_ANIMA_SLIM_U DOLLAMA_ANIMA_RULER DOLLAMA_ANIMA_RULER_U DOLLAMA_ANIMA_NFLOOR DOLLAMA_ANIMA_NFLOOR_U
+[A22] b0 cond iso f32out FAIL | FAIL:not_run:env が一部だけ設定されている (1/7)。未設定: DOLLAMA_ANIMA_SLIM DOLLAMA_ANIMA_SLIM_U DOLLAMA_ANIMA_RULER DOLLAMA_ANIMA_RULER_U DOLLAMA_ANIMA_NFLOOR DOLLAMA_ANIMA_NFLOOR_U
+[A22] b0 cond chained f16out FAIL | FAIL:not_run:env が一部だけ設定されている (1/7)。未設定: DOLLAMA_ANIMA_SLIM DOLLAMA_ANIMA_SLIM_U DOLLAMA_ANIMA_RULER DOLLAMA_ANIMA_RULER_U DOLLAMA_ANIMA_NFLOOR DOLLAMA_ANIMA_NFLOOR_U
+[A22] b0 cond iso f16out FAIL | FAIL:not_run:env が一部だけ設定されている (1/7)。未設定: DOLLAMA_ANIMA_SLIM DOLLAMA_ANIMA_SLIM_U DOLLAMA_ANIMA_RULER DOLLAMA_ANIMA_RULER_U DOLLAMA_ANIMA_NFLOOR DOLLAMA_ANIMA_NFLOOR_U
+[A22] b15 cond chained f32out FAIL | FAIL:not_run:env が一部だけ設定されている (1/7)。未設定: DOLLAMA_ANIMA_SLIM DOLLAMA_ANIMA_SLIM_U DOLLAMA_ANIMA_RULER DOLLAMA_ANIMA_RULER_U DOLLAMA_ANIMA_NFLOOR DOLLAMA_ANIMA_NFLOOR_U
+[A22] b15 cond iso f32out FAIL | FAIL:not_run:env が一部だけ設定されている (1/7)。未設定: DOLLAMA_ANIMA_SLIM DOLLAMA_ANIMA_SLIM_U DOLLAMA_ANIMA_RULER DOLLAMA_ANIMA_RULER_U DOLLAMA_ANIMA_NFLOOR DOLLAMA_ANIMA_NFLOOR_U
+[A22] b15 cond chained f16out FAIL | FAIL:not_run:env が一部だけ設定されている (1/7)。未設定: DOLLAMA_ANIMA_SLIM DOLLAMA_ANIMA_SLIM_U DOLLAMA_ANIMA_RULER DOLLAMA_ANIMA_RULER_U DOLLAMA_ANIMA_NFLOOR DOLLAMA_ANIMA_NFLOOR_U
+[A22] b15 cond iso f16out FAIL | FAIL:not_run:env が一部だけ設定されている (1/7)。未設定: DOLLAMA_ANIMA_SLIM DOLLAMA_ANIMA_SLIM_U DOLLAMA_ANIMA_RULER DOLLAMA_ANIMA_RULER_U DOLLAMA_ANIMA_NFLOOR DOLLAMA_ANIMA_NFLOOR_U
+[A22] b25 cond chained f32out FAIL | FAIL:not_run:env が一部だけ設定されている (1/7)。未設定: DOLLAMA_ANIMA_SLIM DOLLAMA_ANIMA_SLIM_U DOLLAMA_ANIMA_RULER DOLLAMA_ANIMA_RULER_U DOLLAMA_ANIMA_NFLOOR DOLLAMA_ANIMA_NFLOOR_U
+[A22] b25 cond iso f32out FAIL | FAIL:not_run:env が一部だけ設定されている (1/7)。未設定: DOLLAMA_ANIMA_SLIM DOLLAMA_ANIMA_SLIM_U DOLLAMA_ANIMA_RULER DOLLAMA_ANIMA_RULER_U DOLLAMA_ANIMA_NFLOOR DOLLAMA_ANIMA_NFLOOR_U
+[A22] b25 cond chained f16out FAIL | FAIL:not_run:env が一部だけ設定されている (1/7)。未設定: DOLLAMA_ANIMA_SLIM DOLLAMA_ANIMA_SLIM_U DOLLAMA_ANIMA_RULER DOLLAMA_ANIMA_RULER_U DOLLAMA_ANIMA_NFLOOR DOLLAMA_ANIMA_NFLOOR_U
+[A22] b25 cond iso f16out FAIL | FAIL:not_run:env が一部だけ設定されている (1/7)。未設定: DOLLAMA_ANIMA_SLIM DOLLAMA_ANIMA_SLIM_U DOLLAMA_ANIMA_RULER DOLLAMA_ANIMA_RULER_U DOLLAMA_ANIMA_NFLOOR DOLLAMA_ANIMA_NFLOOR_U
+[A22] b27 cond chained f32out FAIL | FAIL:not_run:env が一部だけ設定されている (1/7)。未設定: DOLLAMA_ANIMA_SLIM DOLLAMA_ANIMA_SLIM_U DOLLAMA_ANIMA_RULER DOLLAMA_ANIMA_RULER_U DOLLAMA_ANIMA_NFLOOR DOLLAMA_ANIMA_NFLOOR_U
+[A22] b27 cond iso f32out FAIL | FAIL:not_run:env が一部だけ設定されている (1/7)。未設定: DOLLAMA_ANIMA_SLIM DOLLAMA_ANIMA_SLIM_U DOLLAMA_ANIMA_RULER DOLLAMA_ANIMA_RULER_U DOLLAMA_ANIMA_NFLOOR DOLLAMA_ANIMA_NFLOOR_U
+[A22] b27 cond chained f16out FAIL | FAIL:not_run:env が一部だけ設定されている (1/7)。未設定: DOLLAMA_ANIMA_SLIM DOLLAMA_ANIMA_SLIM_U DOLLAMA_ANIMA_RULER DOLLAMA_ANIMA_RULER_U DOLLAMA_ANIMA_NFLOOR DOLLAMA_ANIMA_NFLOOR_U
+[A22] b27 cond iso f16out FAIL | FAIL:not_run:env が一部だけ設定されている (1/7)。未設定: DOLLAMA_ANIMA_SLIM DOLLAMA_ANIMA_SLIM_U DOLLAMA_ANIMA_RULER DOLLAMA_ANIMA_RULER_U DOLLAMA_ANIMA_NFLOOR DOLLAMA_ANIMA_NFLOOR_U
+[A22] b0 uncond chained f32out FAIL | FAIL:not_run:env が一部だけ設定されている (1/7)。未設定: DOLLAMA_ANIMA_SLIM DOLLAMA_ANIMA_SLIM_U DOLLAMA_ANIMA_RULER DOLLAMA_ANIMA_RULER_U DOLLAMA_ANIMA_NFLOOR DOLLAMA_ANIMA_NFLOOR_U
+[A22] b0 uncond iso f32out FAIL | FAIL:not_run:env が一部だけ設定されている (1/7)。未設定: DOLLAMA_ANIMA_SLIM DOLLAMA_ANIMA_SLIM_U DOLLAMA_ANIMA_RULER DOLLAMA_ANIMA_RULER_U DOLLAMA_ANIMA_NFLOOR DOLLAMA_ANIMA_NFLOOR_U
+[A22] b0 uncond chained f16out FAIL | FAIL:not_run:env が一部だけ設定されている (1/7)。未設定: DOLLAMA_ANIMA_SLIM DOLLAMA_ANIMA_SLIM_U DOLLAMA_ANIMA_RULER DOLLAMA_ANIMA_RULER_U DOLLAMA_ANIMA_NFLOOR DOLLAMA_ANIMA_NFLOOR_U
+[A22] b0 uncond iso f16out FAIL | FAIL:not_run:env が一部だけ設定されている (1/7)。未設定: DOLLAMA_ANIMA_SLIM DOLLAMA_ANIMA_SLIM_U DOLLAMA_ANIMA_RULER DOLLAMA_ANIMA_RULER_U DOLLAMA_ANIMA_NFLOOR DOLLAMA_ANIMA_NFLOOR_U
+[A22] b15 uncond chained f32out FAIL | FAIL:not_run:env が一部だけ設定されている (1/7)。未設定: DOLLAMA_ANIMA_SLIM DOLLAMA_ANIMA_SLIM_U DOLLAMA_ANIMA_RULER DOLLAMA_ANIMA_RULER_U DOLLAMA_ANIMA_NFLOOR DOLLAMA_ANIMA_NFLOOR_U
+[A22] b15 uncond iso f32out FAIL | FAIL:not_run:env が一部だけ設定されている (1/7)。未設定: DOLLAMA_ANIMA_SLIM DOLLAMA_ANIMA_SLIM_U DOLLAMA_ANIMA_RULER DOLLAMA_ANIMA_RULER_U DOLLAMA_ANIMA_NFLOOR DOLLAMA_ANIMA_NFLOOR_U
+[A22] b15 uncond chained f16out FAIL | FAIL:not_run:env が一部だけ設定されている (1/7)。未設定: DOLLAMA_ANIMA_SLIM DOLLAMA_ANIMA_SLIM_U DOLLAMA_ANIMA_RULER DOLLAMA_ANIMA_RULER_U DOLLAMA_ANIMA_NFLOOR DOLLAMA_ANIMA_NFLOOR_U
+[A22] b15 uncond iso f16out FAIL | FAIL:not_run:env が一部だけ設定されている (1/7)。未設定: DOLLAMA_ANIMA_SLIM DOLLAMA_ANIMA_SLIM_U DOLLAMA_ANIMA_RULER DOLLAMA_ANIMA_RULER_U DOLLAMA_ANIMA_NFLOOR DOLLAMA_ANIMA_NFLOOR_U
+[A22] b25 uncond chained f32out FAIL | FAIL:not_run:env が一部だけ設定されている (1/7)。未設定: DOLLAMA_ANIMA_SLIM DOLLAMA_ANIMA_SLIM_U DOLLAMA_ANIMA_RULER DOLLAMA_ANIMA_RULER_U DOLLAMA_ANIMA_NFLOOR DOLLAMA_ANIMA_NFLOOR_U
+[A22] b25 uncond iso f32out FAIL | FAIL:not_run:env が一部だけ設定されている (1/7)。未設定: DOLLAMA_ANIMA_SLIM DOLLAMA_ANIMA_SLIM_U DOLLAMA_ANIMA_RULER DOLLAMA_ANIMA_RULER_U DOLLAMA_ANIMA_NFLOOR DOLLAMA_ANIMA_NFLOOR_U
+[A22] b25 uncond chained f16out FAIL | FAIL:not_run:env が一部だけ設定されている (1/7)。未設定: DOLLAMA_ANIMA_SLIM DOLLAMA_ANIMA_SLIM_U DOLLAMA_ANIMA_RULER DOLLAMA_ANIMA_RULER_U DOLLAMA_ANIMA_NFLOOR DOLLAMA_ANIMA_NFLOOR_U
+[A22] b25 uncond iso f16out FAIL | FAIL:not_run:env が一部だけ設定されている (1/7)。未設定: DOLLAMA_ANIMA_SLIM DOLLAMA_ANIMA_SLIM_U DOLLAMA_ANIMA_RULER DOLLAMA_ANIMA_RULER_U DOLLAMA_ANIMA_NFLOOR DOLLAMA_ANIMA_NFLOOR_U
+[A22] b27 uncond chained f32out FAIL | FAIL:not_run:env が一部だけ設定されている (1/7)。未設定: DOLLAMA_ANIMA_SLIM DOLLAMA_ANIMA_SLIM_U DOLLAMA_ANIMA_RULER DOLLAMA_ANIMA_RULER_U DOLLAMA_ANIMA_NFLOOR DOLLAMA_ANIMA_NFLOOR_U
+[A22] b27 uncond iso f32out FAIL | FAIL:not_run:env が一部だけ設定されている (1/7)。未設定: DOLLAMA_ANIMA_SLIM DOLLAMA_ANIMA_SLIM_U DOLLAMA_ANIMA_RULER DOLLAMA_ANIMA_RULER_U DOLLAMA_ANIMA_NFLOOR DOLLAMA_ANIMA_NFLOOR_U
+[A22] b27 uncond chained f16out FAIL | FAIL:not_run:env が一部だけ設定されている (1/7)。未設定: DOLLAMA_ANIMA_SLIM DOLLAMA_ANIMA_SLIM_U DOLLAMA_ANIMA_RULER DOLLAMA_ANIMA_RULER_U DOLLAMA_ANIMA_NFLOOR DOLLAMA_ANIMA_NFLOOR_U
+[A22] b27 uncond iso f16out FAIL | FAIL:not_run:env が一部だけ設定されている (1/7)。未設定: DOLLAMA_ANIMA_SLIM DOLLAMA_ANIMA_SLIM_U DOLLAMA_ANIMA_RULER DOLLAMA_ANIMA_RULER_U DOLLAMA_ANIMA_NFLOOR DOLLAMA_ANIMA_NFLOOR_U
+[A22] SUMMARY combos=32 pass=0 hold=0 fail=32
+――――――――――――――――――――――――――――――――――――――――――――――――――――――――――――――――――――――――――――――
+1/1 dollama:anima_block_parity FAIL             0.11s   exit status 1
+
+
+Summary of Failures:
+
+1/1 dollama:anima_block_parity FAIL             0.11s   exit status 1
+
+Ok:                0   
+Fail:              1   
+
+Full log written to E:\Develop\Projects\dollama\build\meson-logs\testlog.txt
+== stderr ==
+== exit: 1  elapsed_s: 3.2  peak_ws_GB(test_anima_block_parity): 0.16  gpu_used_peak_MiB(system-wide): 524
+== HEAD after: 9787718a95fec42a9bd6944e8d984bc8b3527780 porcelain: []

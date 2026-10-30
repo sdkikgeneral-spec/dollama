@@ -1,0 +1,4 @@
+[compare] 除外 ['^dit_b[0-9]+_', '^dit_(norm_out|proj_out)_out']: A から 448 / B から 448 キー
+[compare] models\anima\golden_a2\anima_io.safetensors vs models\anima\golden_a2u\anima_io.safetensors: 222 / 222 tensors
+[compare] --common: 共通 222 キーで比較。片側のみ 0 キー (FAIL にしない): []
+[compare] BIT-EXACT (共通キー全一致)

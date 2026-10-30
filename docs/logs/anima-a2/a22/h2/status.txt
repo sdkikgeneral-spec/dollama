@@ -1,0 +1,5 @@
+h1b_compile exit=0 elapsed_s=17.9 peak_ws_GB=0.25 gpu_peak_MiB=524
+h2_meson_all exit=1 elapsed_s=513 peak_ws_GB=4.3 gpu_peak_MiB=12831
+h2_parity_single exit=1 elapsed_s=122.6 peak_ws_GB=4.3 gpu_peak_MiB=5455
+h2_abn1_weights_only exit=1 elapsed_s=3.2 peak_ws_GB=0.16 gpu_peak_MiB=524
+h2_abn2_no_env exit=0 elapsed_s=2.1 peak_ws_GB=0 gpu_peak_MiB=524

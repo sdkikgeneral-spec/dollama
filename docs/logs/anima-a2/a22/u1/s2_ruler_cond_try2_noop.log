@@ -1,0 +1,9 @@
+== HEAD: 7d1d53ddc28df4a3ef46e8d4fdae04d7f171aa93
+== porcelain: []
+== date: 2026-10-31T00:15:26.4228336+09:00  host: KIK-WIN-RTX58
+== cmd: E:\Develop\Projects\dollama\models\anima\.venv\Scripts\python.exe scripts/dollma_anima_a2_ruler.py --golden modelsnimagolden_a2nima_io.safetensors --meta models/anima/golden_a2/anima_golden_meta.json --out-dir E:\Develop\dollama-runs\anima-a2\a22\u1\ruler_cond --compare-with docs/logs/anima-a2/prep/p1/ruler.json
+== stdout ==
+== stderr ==
+[ruler] 既存の ruler 出力を上書きしない: ['E:\\Develop\\dollama-runs\\anima-a2\\a22\\u1\\ruler_cond\\ruler.json', 'E:\\Develop\\dollama-runs\\anima-a2\\a22\\u1\\ruler_cond\\ruler.txt', 'E:\\Develop\\dollama-runs\\anima-a2\\a22\\u1\\ruler_cond\\ruler_manifest.json'] (--overwrite で明示)
+== exit: 2  elapsed_s: 2.1  peak_ws_GB: 0  gpu_used_peak_MiB(system-wide): 524
+== HEAD after: 7d1d53ddc28df4a3ef46e8d4fdae04d7f171aa93 porcelain: []

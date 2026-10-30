@@ -1,0 +1,17 @@
+[check-uncond] (a) PASS dit_out_step0_uncond 
+[check-uncond] (a) PASS denoised_step0 
+[check-uncond] (a) PASS denoised_last 
+[check-uncond] (b) PASS dit_b0_in_hidden (uncond vs cond) 
+[check-uncond] (c) PASS dit_b0_in_ctx == neg_adapter_out_512 
+[check-uncond] (c) PASS dit_b15_in_ctx == neg_adapter_out_512 
+[check-uncond] (c) PASS dit_b25_in_ctx == neg_adapter_out_512 
+[check-uncond] (c) PASS dit_b27_in_ctx == neg_adapter_out_512 
+[check-uncond] (c) PASS neg_adapter_out_512 (uncond vs cond) 
+[check-uncond] (d) PASS dit_temb 
+[check-uncond] (d) PASS dit_embedded_timestep 
+[check-uncond] (d) PASS dit_rope_cos 
+[check-uncond] (d) PASS dit_rope_sin 
+[check-uncond] (d) PASS dit_time_proj 
+[check-uncond] (d) PASS dit_patch_embed_in 
+[check-uncond] (a) traj_x_* 31 本: PASS
+[check-uncond] ALL PASS

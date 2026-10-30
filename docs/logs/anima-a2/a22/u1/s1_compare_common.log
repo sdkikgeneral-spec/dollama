@@ -1,0 +1,12 @@
+== HEAD: 7d1d53ddc28df4a3ef46e8d4fdae04d7f171aa93
+== porcelain: []
+== date: 2026-10-31T00:06:22.2704950+09:00  host: KIK-WIN-RTX58
+== cmd: E:\Develop\Projects\dollama\models\anima\.venv\Scripts\python.exe scripts\dollma_dump_anima_golden.py --compare models\anima\golden_a2\anima_io.safetensors models\anima\golden_a2u\anima_io.safetensors --common --exclude-regex ^dit_b[0-9]+_ --exclude-regex ^dit_(norm_out|proj_out)_out
+== stdout ==
+[compare] 除外 ['^dit_b[0-9]+_', '^dit_(norm_out|proj_out)_out']: A から 448 / B から 448 キー
+[compare] models\anima\golden_a2\anima_io.safetensors vs models\anima\golden_a2u\anima_io.safetensors: 222 / 222 tensors
+[compare] --common: 共通 222 キーで比較。片側のみ 0 キー (FAIL にしない): []
+[compare] BIT-EXACT (共通キー全一致)
+== stderr ==
+== exit: 0  elapsed_s: 8.3  peak_ws_GB: 0.81  gpu_used_peak_MiB(system-wide): 524
+== HEAD after: 7d1d53ddc28df4a3ef46e8d4fdae04d7f171aa93 porcelain: []

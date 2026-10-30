@@ -1,0 +1,21 @@
+s0_cond_redump exit=0 elapsed_s=420.9 peak_ws_GB=0 gpu_peak_MiB=12301
+s0_compare exit=0 elapsed_s=451.7 peak_ws_GB=0 gpu_peak_MiB=524
+s1_uncond_dump exit=0 elapsed_s=485.2 peak_ws_GB=18.12 gpu_peak_MiB=12313
+s1_check_uncond exit=0 elapsed_s=12.4 peak_ws_GB=0.65 gpu_peak_MiB=524
+s1_compare_common exit=0 elapsed_s=8.3 peak_ws_GB=0.81 gpu_peak_MiB=524
+PHASE01 DONE
+s2_ruler_cond exit=1 elapsed_s=39.3 peak_ws_GB=2.72 gpu_peak_MiB=524
+STOP s2 ruler_cond exit=1
+RETRY s2 ruler_cond (try1 DIFF = golden path separator in args only)
+s2_ruler_cond exit=2 elapsed_s=2.1 peak_ws_GB=0 gpu_peak_MiB=524
+STOP s2 ruler_cond exit=2
+RETRY2 s2 (try2 = my --overwrite sed failed, exit2 no-op)
+s2_ruler_cond exit=0 elapsed_s=32.9 peak_ws_GB=2.72 gpu_peak_MiB=524
+s2_ruler_uncond exit=0 elapsed_s=41.1 peak_ws_GB=2.72 gpu_peak_MiB=524
+PHASE2 DONE
+s3_pytest exit=0 elapsed_s=16.5 peak_ws_GB=0.78 gpu_peak_MiB=524
+s3_sim_uncond exit=0 elapsed_s=415.8 peak_ws_GB=11.53 gpu_peak_MiB=524
+PHASE3 DONE
+s4_nfloor_cond exit=0 elapsed_s=138.4 peak_ws_GB=6.49 gpu_peak_MiB=524
+s4_nfloor_uncond exit=0 elapsed_s=120 peak_ws_GB=6.49 gpu_peak_MiB=524
+PHASE34 DONE

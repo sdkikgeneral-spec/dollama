@@ -1,0 +1,614 @@
+{
+ "dit_b0_in_hidden_f32": {
+  "sha256": "51029292d7dc3501facabaf148baa6ea7be5b9999435b60decf909b3f3ff834d",
+  "dtype": "float32",
+  "shape": [
+   1,
+   4096,
+   2048
+  ]
+ },
+ "dit_b0_out_f32": {
+  "sha256": "0c19d3cb188e2476dd78b0712c797987102a46c566fc13485ccef9593c5dd008",
+  "dtype": "float32",
+  "shape": [
+   1,
+   4096,
+   2048
+  ]
+ },
+ "dit_b0_attn1_out_f32": {
+  "sha256": "acfe89726ee99bf826ffe9e6022c0a3c4150bf3fa158ae6b7e450a7256674261",
+  "dtype": "float32",
+  "shape": [
+   1,
+   4096,
+   2048
+  ]
+ },
+ "dit_b0_norm1_gate_f32": {
+  "sha256": "9b67689d3184e0f591c2bad89f28c87c11c9fcb029c2cebeb6a426aa6252e28a",
+  "dtype": "float32",
+  "shape": [
+   1,
+   1,
+   2048
+  ]
+ },
+ "dit_b0_attn2_out_f32": {
+  "sha256": "21085b79c2df525ad6de104370f3fbd2509a2f27c5e8314b690fc4f5806a9e4f",
+  "dtype": "float32",
+  "shape": [
+   1,
+   4096,
+   2048
+  ]
+ },
+ "dit_b0_norm2_gate_f32": {
+  "sha256": "221d505ab10092651cd1c3bb1b52cbea2c99916ef57548c2a12966a2ee94be79",
+  "dtype": "float32",
+  "shape": [
+   1,
+   1,
+   2048
+  ]
+ },
+ "dit_b0_ff_out_f32": {
+  "sha256": "f3319d82554321b2a9de663218bdd45d831cd69ffc1320e7c9d7c766cb087660",
+  "dtype": "float32",
+  "shape": [
+   1,
+   4096,
+   2048
+  ]
+ },
+ "dit_b0_norm3_gate_f32": {
+  "sha256": "cff8c7f46a0e4c6cc681064f3ecf9178d9b1a556e6a3da71024f4b8aa5fbc3a7",
+  "dtype": "float32",
+  "shape": [
+   1,
+   1,
+   2048
+  ]
+ },
+ "dit_b0_tfbf16_in_hidden_f32": {
+  "sha256": "6bf5a03ac753ccf284de143299a37e7c084a9a2b140bc0fc0f41a5b0e1c18d83",
+  "dtype": "float32",
+  "shape": [
+   1,
+   4096,
+   2048
+  ]
+ },
+ "dit_b0_tfbf16_out_f32": {
+  "sha256": "34d79784d8be95077409662c7019ec87f9fb1e6f1f65380011e81e6b24e60922",
+  "dtype": "float32",
+  "shape": [
+   1,
+   4096,
+   2048
+  ]
+ },
+ "dit_b0_tfbf16_attn1_out_f32": {
+  "sha256": "89971c7ce5241d3e9c68a6d39a13c9ebf08e056d1b7ac3abb07a99012b1d0f05",
+  "dtype": "float32",
+  "shape": [
+   1,
+   4096,
+   2048
+  ]
+ },
+ "dit_b0_tfbf16_norm1_gate_f32": {
+  "sha256": "f99fb8c7f8a110592fc3da2827848abea6c71759658211c27901dc8537a2ddd8",
+  "dtype": "float32",
+  "shape": [
+   1,
+   1,
+   2048
+  ]
+ },
+ "dit_b0_tfbf16_attn2_out_f32": {
+  "sha256": "62f486c08268ef3fec5f5f0705dd6cb8bcee885193ccb84f34bcff8537541e95",
+  "dtype": "float32",
+  "shape": [
+   1,
+   4096,
+   2048
+  ]
+ },
+ "dit_b0_tfbf16_norm2_gate_f32": {
+  "sha256": "7a8692c15e1b9a4038ab9ede952b3217a5bec21264e6c8758c2dc1f1ff14993f",
+  "dtype": "float32",
+  "shape": [
+   1,
+   1,
+   2048
+  ]
+ },
+ "dit_b0_tfbf16_ff_out_f32": {
+  "sha256": "18a154ec98a05e9b164a2c9ce8d9fcaba66d94c1896382490088c54f423aece1",
+  "dtype": "float32",
+  "shape": [
+   1,
+   4096,
+   2048
+  ]
+ },
+ "dit_b0_tfbf16_norm3_gate_f32": {
+  "sha256": "af0a1f2655f8ad0fef0fd35d81fc5aa87c016bdea9282f64e5245a24ab643504",
+  "dtype": "float32",
+  "shape": [
+   1,
+   1,
+   2048
+  ]
+ },
+ "dit_b15_in_hidden_f32": {
+  "sha256": "71dbaf9f697deb33abd937088d434b43eaa28a121a5a448999efc77b9c554d87",
+  "dtype": "float32",
+  "shape": [
+   1,
+   4096,
+   2048
+  ]
+ },
+ "dit_b15_out_f32": {
+  "sha256": "d52f21c04af2ed601aaf55fe92307812f0bcfcc800155dc97e5a28355af7258f",
+  "dtype": "float32",
+  "shape": [
+   1,
+   4096,
+   2048
+  ]
+ },
+ "dit_b15_attn1_out_f32": {
+  "sha256": "a9e0886c28ff684abfa9b4b8fe62c9fc0683d41a8edca78db67913d902208a71",
+  "dtype": "float32",
+  "shape": [
+   1,
+   4096,
+   2048
+  ]
+ },
+ "dit_b15_norm1_gate_f32": {
+  "sha256": "898d89bf259f8d189d6a985edf26401409f9f693c79b23f3fa15f827c0f18666",
+  "dtype": "float32",
+  "shape": [
+   1,
+   1,
+   2048
+  ]
+ },
+ "dit_b15_attn2_out_f32": {
+  "sha256": "8e12cd12bd5499c098adad76915064f72c27dfb6f569fa999779611407903f42",
+  "dtype": "float32",
+  "shape": [
+   1,
+   4096,
+   2048
+  ]
+ },
+ "dit_b15_norm2_gate_f32": {
+  "sha256": "88f3059df48e8c428fc7dd4a27e3270615880b35d3b309f2ccb8ecd37ed87bc2",
+  "dtype": "float32",
+  "shape": [
+   1,
+   1,
+   2048
+  ]
+ },
+ "dit_b15_ff_out_f32": {
+  "sha256": "acb2d3852933d1eddceb9a692683ec3d7f854ab88b83f8652ccfe4293b3d63a5",
+  "dtype": "float32",
+  "shape": [
+   1,
+   4096,
+   2048
+  ]
+ },
+ "dit_b15_norm3_gate_f32": {
+  "sha256": "76e0b3d8022521407520f91a549ae9b435c293064312149a34abc62e5c67ccc3",
+  "dtype": "float32",
+  "shape": [
+   1,
+   1,
+   2048
+  ]
+ },
+ "dit_b15_tfbf16_in_hidden_f32": {
+  "sha256": "5b944f859b42f015f8195da03e97ff88eb656db2d96a64353aa14e166d9e681a",
+  "dtype": "float32",
+  "shape": [
+   1,
+   4096,
+   2048
+  ]
+ },
+ "dit_b15_tfbf16_out_f32": {
+  "sha256": "087d2c44b87e9d57f655055239f43e68ca3c87cbd3a8ecb49deb518b4e64d478",
+  "dtype": "float32",
+  "shape": [
+   1,
+   4096,
+   2048
+  ]
+ },
+ "dit_b15_tfbf16_attn1_out_f32": {
+  "sha256": "c99db97c286712c13dadb819519e15ee1d71f410549096964c6811f6e6d2835e",
+  "dtype": "float32",
+  "shape": [
+   1,
+   4096,
+   2048
+  ]
+ },
+ "dit_b15_tfbf16_norm1_gate_f32": {
+  "sha256": "1cbd06e65a954b858fdf248d442f4b37d8296d2d2b0394d5f3b85e2063937b7d",
+  "dtype": "float32",
+  "shape": [
+   1,
+   1,
+   2048
+  ]
+ },
+ "dit_b15_tfbf16_attn2_out_f32": {
+  "sha256": "cddac7a13abc023e56bf3308ec161ac4f287e305981b240bbb6eaabf5c1321e9",
+  "dtype": "float32",
+  "shape": [
+   1,
+   4096,
+   2048
+  ]
+ },
+ "dit_b15_tfbf16_norm2_gate_f32": {
+  "sha256": "5f6a3f89b06e01f6c8ea23e871b9c51e60d01fddaf7932ad706395375084fb12",
+  "dtype": "float32",
+  "shape": [
+   1,
+   1,
+   2048
+  ]
+ },
+ "dit_b15_tfbf16_ff_out_f32": {
+  "sha256": "510d364dc0d6dc9b79f9237ec8b28f099a24b2a8a02cffa7c1010770bff70429",
+  "dtype": "float32",
+  "shape": [
+   1,
+   4096,
+   2048
+  ]
+ },
+ "dit_b15_tfbf16_norm3_gate_f32": {
+  "sha256": "bf3e03060d92bec6e5a2ba3adf4593b2fbae714b8537a537df033d81ee268790",
+  "dtype": "float32",
+  "shape": [
+   1,
+   1,
+   2048
+  ]
+ },
+ "dit_b25_in_hidden_f32": {
+  "sha256": "8a5fd2f27026b3553eb8f8372cf1aeb7a0249f1ddf41e78911d2ce95d8369a5f",
+  "dtype": "float32",
+  "shape": [
+   1,
+   4096,
+   2048
+  ]
+ },
+ "dit_b25_out_f32": {
+  "sha256": "ee120e0d389905674ffc2580e68e1dd91a6135d85023cf999b836384d05e217e",
+  "dtype": "float32",
+  "shape": [
+   1,
+   4096,
+   2048
+  ]
+ },
+ "dit_b25_attn1_out_f32": {
+  "sha256": "749cccd72044d4825004e7d23095df3cf73d9364cb9f45e60cc6428c9982da87",
+  "dtype": "float32",
+  "shape": [
+   1,
+   4096,
+   2048
+  ]
+ },
+ "dit_b25_norm1_gate_f32": {
+  "sha256": "075d922811ecfc731f66d05a0bf648694ba194e47bb33af79f5e712e6f964443",
+  "dtype": "float32",
+  "shape": [
+   1,
+   1,
+   2048
+  ]
+ },
+ "dit_b25_attn2_out_f32": {
+  "sha256": "883ab9442cc364707b97c45c33ee851efb3b9a6dda33420e3b6e4c79f65f3f75",
+  "dtype": "float32",
+  "shape": [
+   1,
+   4096,
+   2048
+  ]
+ },
+ "dit_b25_norm2_gate_f32": {
+  "sha256": "347442e5158789f492b82fe6cd8b54868008e5b019d0e8a39e4612146996d6c5",
+  "dtype": "float32",
+  "shape": [
+   1,
+   1,
+   2048
+  ]
+ },
+ "dit_b25_ff_out_f32": {
+  "sha256": "3b21d42600218cc1d2df6d8c5834215cf71cddcdc5f9b663ea680de6a9b430c1",
+  "dtype": "float32",
+  "shape": [
+   1,
+   4096,
+   2048
+  ]
+ },
+ "dit_b25_norm3_gate_f32": {
+  "sha256": "78afb9a8c7deb357b09dae61eb13be5ec3047c641e9069533d00688ac7409ae4",
+  "dtype": "float32",
+  "shape": [
+   1,
+   1,
+   2048
+  ]
+ },
+ "dit_b25_tfbf16_in_hidden_f32": {
+  "sha256": "a8b9bc21ecae177b5e44ace711c6ac5aefbd69d019fbb9c8c4e8a03630105697",
+  "dtype": "float32",
+  "shape": [
+   1,
+   4096,
+   2048
+  ]
+ },
+ "dit_b25_tfbf16_out_f32": {
+  "sha256": "2b284dc3698c7bcff7de848acba77af219008021c729b539bd420b535d853e29",
+  "dtype": "float32",
+  "shape": [
+   1,
+   4096,
+   2048
+  ]
+ },
+ "dit_b25_tfbf16_attn1_out_f32": {
+  "sha256": "575a3fb934ce9181edec0e4bb2bfa2d72cd4be7b1448a11187c4da2d14be551f",
+  "dtype": "float32",
+  "shape": [
+   1,
+   4096,
+   2048
+  ]
+ },
+ "dit_b25_tfbf16_norm1_gate_f32": {
+  "sha256": "cc504b41822ad3da474131d439aef0464da761c2e08edf24c1cd2528b3094c41",
+  "dtype": "float32",
+  "shape": [
+   1,
+   1,
+   2048
+  ]
+ },
+ "dit_b25_tfbf16_attn2_out_f32": {
+  "sha256": "deb5e08b1f792fab83eb5d91ff050a1210c8421bf6a14e330e41770bcf3dbe18",
+  "dtype": "float32",
+  "shape": [
+   1,
+   4096,
+   2048
+  ]
+ },
+ "dit_b25_tfbf16_norm2_gate_f32": {
+  "sha256": "11316be4d2728bcd88a9ea0e87da79654bdab41dba348e998d3857d13762bfb8",
+  "dtype": "float32",
+  "shape": [
+   1,
+   1,
+   2048
+  ]
+ },
+ "dit_b25_tfbf16_ff_out_f32": {
+  "sha256": "3cd00cfa1cfc6c2299eb3f5ec088310cf394e99f79d4788ec613cba35f5e3939",
+  "dtype": "float32",
+  "shape": [
+   1,
+   4096,
+   2048
+  ]
+ },
+ "dit_b25_tfbf16_norm3_gate_f32": {
+  "sha256": "cca59fd198b165ac48cfd90da678b683f48c1bad206fb1d6f6975acd7bd1dfa9",
+  "dtype": "float32",
+  "shape": [
+   1,
+   1,
+   2048
+  ]
+ },
+ "dit_b27_in_hidden_f32": {
+  "sha256": "fc6571698e4ca7cce94045ff466f95bb11c9f98f9f623b351050875aae02e079",
+  "dtype": "float32",
+  "shape": [
+   1,
+   4096,
+   2048
+  ]
+ },
+ "dit_b27_out_f32": {
+  "sha256": "732426cf767ac22ffcebe9499d6579acf923561a3af70f2afc62fb57f0e73077",
+  "dtype": "float32",
+  "shape": [
+   1,
+   4096,
+   2048
+  ]
+ },
+ "dit_b27_attn1_out_f32": {
+  "sha256": "df7ab667081ddc0743bb3b2e05f8c9bc991e44e91aba4a0d5196784278f7c72a",
+  "dtype": "float32",
+  "shape": [
+   1,
+   4096,
+   2048
+  ]
+ },
+ "dit_b27_norm1_gate_f32": {
+  "sha256": "d2bf23ab41dde8b00c51538639a8974dbdfdda2cfabd17ddf463001364764f56",
+  "dtype": "float32",
+  "shape": [
+   1,
+   1,
+   2048
+  ]
+ },
+ "dit_b27_attn2_out_f32": {
+  "sha256": "016381b7936c08e4a6acaa606bd1d7058100d8452d3be0c3f5cdb74dfabadec7",
+  "dtype": "float32",
+  "shape": [
+   1,
+   4096,
+   2048
+  ]
+ },
+ "dit_b27_norm2_gate_f32": {
+  "sha256": "9e2f68138820705b57622bd07780e1b3f611fea4a435621fac5c372389a071d0",
+  "dtype": "float32",
+  "shape": [
+   1,
+   1,
+   2048
+  ]
+ },
+ "dit_b27_ff_out_f32": {
+  "sha256": "33a72ed6293be77d29c5e92bc1aef0b2ddaf5e244c558d11111991e1f29fd7f0",
+  "dtype": "float32",
+  "shape": [
+   1,
+   4096,
+   2048
+  ]
+ },
+ "dit_b27_norm3_gate_f32": {
+  "sha256": "21d7468df5e63177dfee76b8afbc604d3ddc93a65027121b342b118fa07be3ae",
+  "dtype": "float32",
+  "shape": [
+   1,
+   1,
+   2048
+  ]
+ },
+ "dit_b27_tfbf16_in_hidden_f32": {
+  "sha256": "132a7f5e79a02a0b258c3d54b4ed02dc5fc79b711e257e57634030f67c6c7d14",
+  "dtype": "float32",
+  "shape": [
+   1,
+   4096,
+   2048
+  ]
+ },
+ "dit_b27_tfbf16_out_f32": {
+  "sha256": "a60993f902d2fb3ae68c87158e299cf7604390c8cd782412b3406b2d7a1756bb",
+  "dtype": "float32",
+  "shape": [
+   1,
+   4096,
+   2048
+  ]
+ },
+ "dit_b27_tfbf16_attn1_out_f32": {
+  "sha256": "c83b67e5c93b73f8fbabe82084b1c5460f608273794c87697e2f4fb820223b83",
+  "dtype": "float32",
+  "shape": [
+   1,
+   4096,
+   2048
+  ]
+ },
+ "dit_b27_tfbf16_norm1_gate_f32": {
+  "sha256": "535be62585c61592d0dc2d5a5a2caa9056373fbd5f4a069c00ef4e8cadc9d64b",
+  "dtype": "float32",
+  "shape": [
+   1,
+   1,
+   2048
+  ]
+ },
+ "dit_b27_tfbf16_attn2_out_f32": {
+  "sha256": "ee054284afe56a178c3875c0675498391e5c4e76ca71aae0c24a792c3551dff3",
+  "dtype": "float32",
+  "shape": [
+   1,
+   4096,
+   2048
+  ]
+ },
+ "dit_b27_tfbf16_norm2_gate_f32": {
+  "sha256": "af2e56a7729d45dc42a38c253de5548432c0c746a23f402c8a0a7e5d77729654",
+  "dtype": "float32",
+  "shape": [
+   1,
+   1,
+   2048
+  ]
+ },
+ "dit_b27_tfbf16_ff_out_f32": {
+  "sha256": "40026707ec8fa29e2fc9d1016dd95ee89dc8a712d4073546448ed33c955ba99e",
+  "dtype": "float32",
+  "shape": [
+   1,
+   4096,
+   2048
+  ]
+ },
+ "dit_b27_tfbf16_norm3_gate_f32": {
+  "sha256": "a802223f8b603e203e090b69e0db64c86a5f099f0ca0b8821301725e956d9156",
+  "dtype": "float32",
+  "shape": [
+   1,
+   1,
+   2048
+  ]
+ },
+ "dit_b25_attn1_q_normed_f32": {
+  "sha256": "e1368364fa561d880ad0fd2415ec19e83d68240f1818de24437a170eae84dfb6",
+  "dtype": "float32",
+  "shape": [
+   1,
+   16,
+   4096,
+   128
+  ]
+ },
+ "dit_b25_attn1_k_normed_f32": {
+  "sha256": "441e15ebd0699f3b4067bbe8a22f8ef6e239efad776a1b1320e39b7644dfe129",
+  "dtype": "float32",
+  "shape": [
+   1,
+   16,
+   4096,
+   128
+  ]
+ },
+ "dit_rope_cos_f32": {
+  "sha256": "c0e19385ec7cf7a6cb783b111e10efad0e74cecb0c2c180275e91042f63d8409",
+  "dtype": "float32",
+  "shape": [
+   4096,
+   128
+  ]
+ },
+ "dit_rope_sin_f32": {
+  "sha256": "baadecd72eba7180239d75de58cb992d00dc21912603cfe743d8fb6fb324fdc3",
+  "dtype": "float32",
+  "shape": [
+   4096,
+   128
+  ]
+ }
+}
