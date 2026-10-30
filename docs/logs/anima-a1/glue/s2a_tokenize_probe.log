@@ -1,0 +1,69 @@
+HEAD=c33ce9b
+porcelain=[]
+date=2026-10-30T21:03:01.2411508+09:00
+host=KIK-WIN-RTX58
+E:\Develop\dollama-runs\anima-a1\glue\dollma_s2a_tokenize_probe.py:14: SyntaxWarning: "\(" is an invalid escape sequence. Such sequences will not work in the future. Did you mean "\\("? A raw string is also an option.
+  INPUTS = ["(masterpiece:1.2)", "a (b) c", "\(x\)", "", "a  b\nc"]
+Multiple distributions found for package optimum. Picked distribution: optimum
+python 3.14.6 E:\Develop\Projects\dollama\models\anima\.venv\Scripts\python.exe
+openvino 2026.2.0-21903-52ddc073857-releases/2026/2 openvino_tokenizers 2026.2.0.0-681-f43dbd55981
+======================================================================
+input: '(masterpiece:1.2)'
+PY qwen ids [54394, 22362, 25, 16, 13, 17, 8] weights(set) [1.0]
+PY t5   ids [41, 7429, 8424, 10, 10917, 61, 1] weights(set) [1.0]
+OV qwen keys [<ConstOutput: names[input_ids] shape[?,128] type: i64>, <ConstOutput: names[attention_mask] shape[?,128] type: i64>]
+OV qwen input_ids shape (1, 128) mask shape (1, 128) dtype int64 n(mask sum) 7
+OV qwen ids[:n] [54394, 22362, 25, 16, 13, 17, 8] tail-all-pad True
+OV t5 keys [<ConstOutput: names[input_ids] shape[?,?] type: i64>, <ConstOutput: names[attention_mask] shape[?,?] type: i64>]
+OV t5 input_ids shape (1, 6) dtype int64 ids [41, 7429, 8424, 10, 10917, 61] mask [1, 1, 1, 1, 1, 1]
+MATCH qwen: True  t5 (OV+eos vs PY): True
+======================================================================
+input: 'a (b) c'
+PY qwen ids [64, 320, 65, 8, 272] weights(set) [1.0]
+PY t5   ids [3, 9, 41, 115, 61, 3, 75, 1] weights(set) [1.0]
+OV qwen keys [<ConstOutput: names[input_ids] shape[?,128] type: i64>, <ConstOutput: names[attention_mask] shape[?,128] type: i64>]
+OV qwen input_ids shape (1, 128) mask shape (1, 128) dtype int64 n(mask sum) 5
+OV qwen ids[:n] [64, 320, 65, 8, 272] tail-all-pad True
+OV t5 keys [<ConstOutput: names[input_ids] shape[?,?] type: i64>, <ConstOutput: names[attention_mask] shape[?,?] type: i64>]
+OV t5 input_ids shape (1, 7) dtype int64 ids [3, 9, 41, 115, 61, 3, 75] mask [1, 1, 1, 1, 1, 1, 1]
+MATCH qwen: True  t5 (OV+eos vs PY): True
+======================================================================
+input: '\\(x\\)'
+PY qwen ids [44292, 87, 57758] weights(set) [1.0]
+PY t5   ids [3, 2, 599, 226, 2, 61, 1] weights(set) [1.0]
+OV qwen keys [<ConstOutput: names[input_ids] shape[?,128] type: i64>, <ConstOutput: names[attention_mask] shape[?,128] type: i64>]
+OV qwen input_ids shape (1, 128) mask shape (1, 128) dtype int64 n(mask sum) 3
+OV qwen ids[:n] [44292, 87, 57758] tail-all-pad True
+OV t5 keys [<ConstOutput: names[input_ids] shape[?,?] type: i64>, <ConstOutput: names[attention_mask] shape[?,?] type: i64>]
+OV t5 input_ids shape (1, 6) dtype int64 ids [3, 2, 599, 226, 2, 61] mask [1, 1, 1, 1, 1, 1]
+MATCH qwen: True  t5 (OV+eos vs PY): True
+======================================================================
+input: ''
+PY qwen ids [151643] weights(set) [1.0]
+PY t5   ids [1] weights(set) [1.0]
+OV qwen keys [<ConstOutput: names[input_ids] shape[?,128] type: i64>, <ConstOutput: names[attention_mask] shape[?,128] type: i64>]
+OV qwen input_ids shape (1, 128) mask shape (1, 128) dtype int64 n(mask sum) 0
+OV qwen ids[:n] [] tail-all-pad True
+OV t5 keys [<ConstOutput: names[input_ids] shape[?,?] type: i64>, <ConstOutput: names[attention_mask] shape[?,?] type: i64>]
+OV t5 input_ids shape (1, 0) dtype int64 ids [] mask []
+MATCH qwen: n/a (empty: Py=[pad], OV n=0)  t5 (OV+eos vs PY): True
+======================================================================
+input: 'a  b\nc'
+PY qwen ids [64, 220, 293, 198, 66] weights(set) [1.0]
+PY t5   ids [3, 9, 3, 115, 3, 75, 1] weights(set) [1.0]
+OV qwen keys [<ConstOutput: names[input_ids] shape[?,128] type: i64>, <ConstOutput: names[attention_mask] shape[?,128] type: i64>]
+OV qwen input_ids shape (1, 128) mask shape (1, 128) dtype int64 n(mask sum) 5
+OV qwen ids[:n] [64, 220, 293, 198, 66] tail-all-pad True
+OV t5 keys [<ConstOutput: names[input_ids] shape[?,?] type: i64>, <ConstOutput: names[attention_mask] shape[?,?] type: i64>]
+OV t5 input_ids shape (1, 6) dtype int64 ids [3, 9, 3, 115, 2, 75] mask [1, 1, 1, 1, 1, 1]
+MATCH qwen: True  t5 (OV+eos vs PY): False
+======================================================================
+prepare_condition_inputs('') on CUDA FP32
+hidden shape (1, 1, 1024) dtype torch.float32 t5_ids [[1]] t5_w [1.0]
+hidden stats: absmax 46.0477 mean 0.026907 std 3.070211 finite True
+hidden[0,0,:8] [2.2251784801483154, 16.88128089904785, -0.07965210825204849, -1.6264634132385254, 4.222808837890625, 3.905559778213501, -6.313891410827637, 46.047725677490234]
+saved npy/json
+exit=0
+--- py 3.14 (PATH) ---
+C:\Users\sdkik\AppData\Local\Python\pythoncore-3.14-64\python.exe
+2026.2.0-21903-52ddc073857-releases/2026/2 2026.2.0.0-681-f43dbd55981

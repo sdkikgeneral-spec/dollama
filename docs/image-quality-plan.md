@@ -509,8 +509,14 @@ DoD ごとの状態:
   ★**SKIP のうち 2 件は重み/golden 不在とは別原因**なので上の 11 件に数えない:
   ① `test_allocator` の `test_cuda_alloc_no_cuda_throws` は `SKIP (HAVE_CUDA あり)` =
   **CUDA が有効だから**スキップする (CUDA 無効時に例外を投げる経路の test なので、この構成では恒久的に SKIP)、
-  ② `test_txt2img` は `[SKIP] アセットが見つかりません (tokenizers.dll)` = env `DOLLAMA_OV_TOKENIZERS_DLL`
-  未設定が原因。
+  ② `test_txt2img` は `[SKIP] アセットが見つかりません (tokenizers.dll)`。
+  ~~env `DOLLAMA_OV_TOKENIZERS_DLL` 未設定が原因~~ (2026-10-30 訂正: **誤り**。test は env を読まず、meson の
+  `-DTOKENIZERS_DLL` マクロを読む (`src/tests/test_txt2img.cpp` l.202)。`c00e72b` の `src/meson.build` (l.172) は
+  検出スクリプトを旧パス `scripts/dollma_find_ov_tokenizers_dll.py` で呼んでおり、スクリプトは `bdf1ae1` で
+  `scripts/archives/` へ移されていた = マクロは機械によらず空。`d3dda60` で修正し、研究機 HEAD `c33ce9b` で
+  txt2img は実走して OK (`docs/anima-plan.md` §4.4)。この worktree で直した後に走るかは未確認。
+  同じ理由で `bdf1ae1`〜`d3dda60` の期間の「meson 全緑」は text_conditioner / txt2img が内部 SKIP だった可能性が高い
+  (推論・当時の testlog が無いものは未確認・同 §4.4「影響範囲」))。
   さらに `test_cli_generate` は stderr に
   `[factory] 重み/golden が不足しています — StubGenerator にフォールバック`
   (`embed = src/tests/data/unet_io.safetensors [MISSING]`) を出しており、**実重み拡散は走っていない**。

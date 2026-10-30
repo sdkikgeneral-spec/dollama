@@ -1,0 +1,99 @@
+HEAD=c33ce9b
+porcelain=[]
+date=2026-10-30T21:07:27.8868446+09:00
+host=KIK-WIN-RTX58
+The Meson build system
+Version: 1.11.1
+Source dir: E:\Develop\Projects\dollama
+Build dir: E:\Develop\Projects\dollama\build
+Build type: native build
+Activating VS 18.11.3
+Project name: dollama
+Project version: 0.1.0
+C++ compiler for the host machine: cl (msvc 19.51.36247 "Microsoft (R) C/C++ Optimizing Compiler Version 19.51.36247 for x64")
+C++ linker for the host machine: link link 14.51.36247.0
+Host machine cpu family: x86_64
+Host machine cpu: x86_64
+Message: host_avx2: /arch:AVX2 (cpp) 有効
+Library openvino found: YES
+Message: OpenVINO: C:\Users\sdkik\AppData\Local\Python\pythoncore-3.14-64\Lib\site-packages\openvino
+Library cudart found: YES
+Library cublas found: YES
+Cuda compiler for the host machine: nvcc (nvcc 13.3.33)
+Cuda linker for the host machine: nvcc nvlink 13.3.33
+Message: fast_math: --use_fast_math (cuda) 有効
+Message: CUDA: C:/Program Files/NVIDIA GPU Computing Toolkit/CUDA/v13.3 (sm_120 有効)
+Did not find pkg-config by name 'pkg-config'
+Found pkg-config: NO
+Found CMake: C:\Program Files\Microsoft Visual Studio\18\Community\Common7\IDE\CommonExtensions\Microsoft\CMake\CMake\bin\cmake.EXE (4.3.1)
+WARNING: Unknown generator expression '$<CONFIG:Debug>'.
+WARNING: Unknown generator expression '$<:Debug>'.
+WARNING: Unknown generator expression '$<CONFIG:Debug,RelWithDebInfo>'.
+WARNING: Unknown generator expression '$<:ProgramDatabase>'.
+WARNING: Unknown generator expression '$<:StackFrameErrorCheck;UninitializedVariable>'.
+Run-time dependency nlohmann_json found: NO  (tried pkg-config and cmake)
+Looking for a fallback subproject for the dependency nlohmann_json
+
+Executing subproject nlohmann_json 
+
+nlohmann_json| Project name: nlohmann_json
+nlohmann_json| Project version: 3.12.0
+nlohmann_json| C++ compiler for the host machine: cl (msvc 19.51.36247 "Microsoft (R) C/C++ Optimizing Compiler Version 19.51.36247 for x64")
+nlohmann_json| C++ linker for the host machine: link link 14.51.36247.0
+nlohmann_json| Build targets in project: 0
+nlohmann_json| Subproject nlohmann_json finished.
+
+Dependency nlohmann_json for host machine from subproject subprojects/nlohmann_json-3.12.0 found: YES 3.12.0
+Run-time dependency cpp-httplib found: NO  (tried pkg-config and cmake)
+Looking for a fallback subproject for the dependency cpp-httplib
+
+Executing subproject cpp-httplib 
+
+cpp-httplib| Project name: cpp-httplib
+cpp-httplib| Project version: undefined
+cpp-httplib| C++ compiler for the host machine: cl (msvc 19.51.36247 "Microsoft (R) C/C++ Optimizing Compiler Version 19.51.36247 for x64")
+cpp-httplib| C++ linker for the host machine: link link 14.51.36247.0
+cpp-httplib| WARNING: msvc does not support C++11; attempting best effort; setting the standard to C++14
+cpp-httplib| Checking for size of "void *" : 8 (cached)
+cpp-httplib| Fetching value of define "CPPHTTPLIB_VERSION" : "0.47.0" (cached)
+cpp-httplib| Dependency threads for host machine found: YES unknown (cached)
+cpp-httplib| Run-time dependency openssl found: NO  (tried pkg-config and system)
+cpp-httplib| Run-time dependency zlib found: NO  (tried pkg-config and system)
+cpp-httplib| Run-time dependency libbrotlicommon found: NO  (tried pkg-config and cmake)
+cpp-httplib| Run-time dependency libbrotlidec found: NO  (tried pkg-config and cmake)
+cpp-httplib| Run-time dependency libbrotlienc found: NO  (tried pkg-config and cmake)
+cpp-httplib| Run-time dependency libzstd found: NO  (tried pkg-config and cmake)
+cpp-httplib| Library ws2_32 found: YES
+cpp-httplib| Did not find pkg-config by name 'pkg-config'
+cpp-httplib| Found pkg-config: NO
+cpp-httplib| Build targets in project: 0
+cpp-httplib| Subproject cpp-httplib finished.
+
+Dependency cpp-httplib for host machine found: YES 0.47.0 (overridden)
+Library ws2_32 found: YES
+Message: HTTP: cpp-httplib + nlohmann/json (有効)
+Message: TOKENIZERS_DLL=C:/Users/sdkik/AppData/Local/Python/pythoncore-3.14-64/Lib/site-packages/openvino_tokenizers/lib/openvino_tokenizers.dll
+Build targets in project: 69
+
+dollama 0.1.0
+
+  Subprojects
+    cpp-httplib  : YES 1 warnings
+    nlohmann_json: YES
+
+  User defined options
+    b_ndebug     : if-release
+    buildtype    : release
+    npu_sdk_root : C:\Users\sdkik\AppData\Local\Python\pythoncore-3.14-64\Lib\site-packages\openvino
+    with_cuda    : true
+    with_openvino: true
+
+Found ninja-1.13.2 at "C:\Program Files\Microsoft Visual Studio\18\Community\Common7\IDE\CommonExtensions\Microsoft\CMake\Ninja\ninja.EXE"
+
+Generating targets:   0%|          | 0/69 eta ?
+                                               
+
+Writing build.ninja:   0%|          | 0/418 eta ?
+                                                 
+Cleaning... 0 files.
+exit=0

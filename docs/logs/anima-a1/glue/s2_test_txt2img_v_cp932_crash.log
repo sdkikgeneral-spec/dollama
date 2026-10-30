@@ -1,0 +1,97 @@
+HEAD=c33ce9b
+porcelain=[]
+date=2026-10-30T21:14:21.0124665+09:00
+host=KIK-WIN-RTX58
+ninja: Entering directory `E:\Develop\Projects\dollama\build'
+ninja: no work to do.
+Activating VS 18.11.3
+1/1 dollama:txt2img RUNNING       
+>>> UBSAN_OPTIONS=halt_on_error=1:abort_on_error=1:print_summary=1:print_stacktrace=1 MESON_TEST_ITERATION=1 ASAN_OPTIONS=halt_on_error=1:abort_on_error=1:print_summary=1 MALLOC_PERTURB_=43 MSAN_OPTIONS=halt_on_error=1:abort_on_error=1:print_summary=1:print_stacktrace=1 PATH=E:\Develop\Projects\dollama\build\src;C:\Users\sdkik\AppData\Local\Python\pythoncore-3.14-64\Lib\site-packages\openvino\libs;C:\Program Files\NVIDIA GPU Computing Toolkit\CUDA\v13.3\bin\x64;C:\Program Files\Microsoft Visual Studio\18\Community\VC\Tools\MSVC\14.51.36231\bin\HostX64\x64;C:\Program Files\Microsoft Visual Studio\18\Community\Common7\IDE\VC\VCPackages;C:\Program Files\Microsoft Visual Studio\18\Community\Common7\IDE\CommonExtensions\Microsoft\TestWindow;C:\Program Files\Microsoft Visual Studio\18\Community\Common7\IDE\CommonExtensions\Microsoft\TeamFoundation\Team Explorer;C:\Program Files\Microsoft Visual Studio\18\Community\MSBuild\Current\bin\Roslyn;C:\Program Files (x86)\Microsoft SDKs\Windows\v10.0A\bin\NETFX 4.8 Tools\x64\;C:\Program Files\Microsoft Visual Studio\18\Community\Common7\IDE\CommonExtensions\Microsoft\FSharp\Tools;C:\Program Files\Microsoft Visual Studio\18\Community\Team Tools\DiagnosticsHub\Collector;C:\Program Files\Microsoft Visual Studio\18\Community\Common7\IDE\Extensions\Microsoft\CodeCoverage.Console;C:\Program Files (x86)\Windows Kits\10\bin\10.0.26100.0\\x64;C:\Program Files (x86)\Windows Kits\10\bin\\x64;C:\Program Files\Microsoft Visual Studio\18\Community\\MSBuild\Current\Bin\amd64;C:\Windows\Microsoft.NET\Framework64\v4.0.30319;C:\Program Files\Microsoft Visual Studio\18\Community\Common7\IDE\;C:\Program Files\Microsoft Visual Studio\18\Community\Common7\Tools\;c:\program files\powershell\7;C:\Program Files\NVIDIA GPU Computing Toolkit\CUDA\v13.3\bin\x64;C:\Program Files\NVIDIA GPU Computing Toolkit\CUDA\v13.3\bin;C:\WINDOWS\system32;C:\WINDOWS;C:\WINDOWS\System32\Wbem;C:\WINDOWS\System32\WindowsPowerShell\v1.0\;C:\WINDOWS\System32\OpenSSH\;C:\Program Files\NVIDIA Corporation\NVIDIA App\NvDLISR;C:\Program Files\Git\cmd;C:\Program Files\dotnet\;C:\Program Files\NVIDIA Corporation\Nsight Compute 2026.2.0\;C:\Program Files\GitHub CLI\;C:\Program Files (x86)\NVIDIA Corporation\PhysX\Common;C:\Program Files\nodejs\;C:\Program Files\PowerShell\7\;C:\Program Files (x86)\Windows Kits\10\Windows Performance Toolkit\;C:\Users\sdkik\.local\bin;C:\Users\sdkik\AppData\Local\Microsoft\WindowsApps;C:\Users\sdkik\AppData\Local\Programs\Microsoft VS Code\bin;C:\Users\sdkik\AppData\Local\Python\bin;C:\Users\sdkik\.dotnet\tools;C:\Users\sdkik\AppData\Local\Unity\bin;C:\Users\sdkik\AppData\Local\Microsoft\WinGet\Packages\Google.PlatformTools_Microsoft.Winget.Source_8wekyb3d8bbwe\platform-tools;C:\Users\sdkik\AppData\Roaming\npm;C:\Program Files\Microsoft Visual Studio\18\Community\Common7\IDE\CommonExtensions\Microsoft\CMake\CMake\bin;C:\Program Files\Microsoft Visual Studio\18\Community\Common7\IDE\CommonExtensions\Microsoft\CMake\Ninja;C:\Program Files\Microsoft Visual Studio\18\Community\Common7\IDE\VC\Linux\bin\ConnectionManagerExe;C:\Program Files\Microsoft Visual Studio\18\Community\VC\vcpkg E:\Develop\Projects\dollama\build\src\test_txt2img.exe
+------------------------------------- 8< -------------------------------------
+[gen] vae_scaling_factor=0.13025 (resolved)
+Exception in callback TestHarness._run_tests.<locals>.test_done() at C:\Users\sdkik\AppData\Local\Python\pythoncore-3.14-64\Lib\site-packages\mesonbuild\mtest.py:2140
+handle: <Handle TestHarness._run_tests.<locals>.test_done() at C:\Users\sdkik\AppData\Local\Python\pythoncore-3.14-64\Lib\site-packages\mesonbuild\mtest.py:2140>
+Traceback (most recent call last):
+  File "C:\Users\sdkik\AppData\Local\Python\pythoncore-3.14-64\Lib\asyncio\events.py", line 94, in _run
+    self._context.run(self._callback, *self._args)
+    ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\sdkik\AppData\Local\Python\pythoncore-3.14-64\Lib\site-packages\mesonbuild\mtest.py", line 2142, in test_done
+    f.result()
+    ~~~~~~~~^^
+  File "C:\Users\sdkik\AppData\Local\Python\pythoncore-3.14-64\Lib\site-packages\mesonbuild\mtest.py", line 2134, in run_test
+    res = await test.run(self)
+          ^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\sdkik\AppData\Local\Python\pythoncore-3.14-64\Lib\site-packages\mesonbuild\mtest.py", line 1580, in run
+    await self._run_cmd(harness, cmd)
+  File "C:\Users\sdkik\AppData\Local\Python\pythoncore-3.14-64\Lib\site-packages\mesonbuild\mtest.py", line 1651, in _run_cmd
+    await p.wait(self.runobj)
+  File "C:\Users\sdkik\AppData\Local\Python\pythoncore-3.14-64\Lib\site-packages\mesonbuild\mtest.py", line 1445, in wait
+    await complete_all(self.all_futures, timeout=test.timeout)
+  File "C:\Users\sdkik\AppData\Local\Python\pythoncore-3.14-64\Lib\site-packages\mesonbuild\mtest.py", line 1341, in complete_all
+    check_futures(done)
+    ~~~~~~~~~~~~~^^^^^^
+  File "C:\Users\sdkik\AppData\Local\Python\pythoncore-3.14-64\Lib\site-packages\mesonbuild\mtest.py", line 1330, in check_futures
+    f.result()
+    ~~~~~~~~^^
+  File "C:\Users\sdkik\AppData\Local\Python\pythoncore-3.14-64\Lib\site-packages\mesonbuild\mtest.py", line 1372, in collect_stdo
+    test.stdo = await read_decode(reader, self.queue, console_mode)
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\sdkik\AppData\Local\Python\pythoncore-3.14-64\Lib\site-packages\mesonbuild\mtest.py", line 1273, in read_decode
+    print(line, end='', flush=True)
+    ~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^
+UnicodeEncodeError: 'cp932' codec can't encode character '\u2014' in position 37: illegal multibyte sequence
+Traceback (most recent call last):
+  File "C:\Users\sdkik\AppData\Local\Python\pythoncore-3.14-64\Lib\site-packages\mesonbuild\mesonmain.py", line 193, in run
+    return options.run_func(options)
+           ~~~~~~~~~~~~~~~~^^^^^^^^^
+  File "C:\Users\sdkik\AppData\Local\Python\pythoncore-3.14-64\Lib\site-packages\mesonbuild\mtest.py", line 2316, in run
+    return th.doit()
+           ~~~~~~~^^
+  File "C:\Users\sdkik\AppData\Local\Python\pythoncore-3.14-64\Lib\site-packages\mesonbuild\mtest.py", line 1934, in doit
+    self.run_tests(runners)
+    ~~~~~~~~~~~~~~^^^^^^^^^
+  File "C:\Users\sdkik\AppData\Local\Python\pythoncore-3.14-64\Lib\site-packages\mesonbuild\mtest.py", line 2110, in run_tests
+    asyncio.run(self._run_tests(runners))
+    ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\sdkik\AppData\Local\Python\pythoncore-3.14-64\Lib\asyncio\runners.py", line 205, in run
+    return runner.run(main)
+           ~~~~~~~~~~^^^^^^
+  File "C:\Users\sdkik\AppData\Local\Python\pythoncore-3.14-64\Lib\asyncio\runners.py", line 128, in run
+    return self._loop.run_until_complete(task)
+           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^
+  File "C:\Users\sdkik\AppData\Local\Python\pythoncore-3.14-64\Lib\asyncio\base_events.py", line 719, in run_until_complete
+    return future.result()
+           ~~~~~~~~~~~~~^^
+  File "C:\Users\sdkik\AppData\Local\Python\pythoncore-3.14-64\Lib\site-packages\mesonbuild\mtest.py", line 2207, in _run_tests
+    await complete(future)
+  File "C:\Users\sdkik\AppData\Local\Python\pythoncore-3.14-64\Lib\site-packages\mesonbuild\mtest.py", line 1311, in complete
+    await future
+UnicodeEncodeError: 'cp932' codec can't encode character '\u2014' in position 37: illegal multibyte sequence
+
+Ok:                0   
+Fail:              0   
+
+Full log written to E:\Develop\Projects\dollama\build\meson-logs\testlog.txt
+
+ERROR: Unhandled python exception
+
+    This is a Meson bug and should be reported!
+Exception ignored while calling deallocator <function _ProactorBasePipeTransport.__del__ at 0x000001B836205D20>:
+Traceback (most recent call last):
+  File "C:\Users\sdkik\AppData\Local\Python\pythoncore-3.14-64\Lib\asyncio\proactor_events.py", line 116, in __del__
+    _warn(f"unclosed transport {self!r}", ResourceWarning, source=self)
+  File "C:\Users\sdkik\AppData\Local\Python\pythoncore-3.14-64\Lib\asyncio\proactor_events.py", line 80, in __repr__
+    info.append(f'fd={self._sock.fileno()}')
+  File "C:\Users\sdkik\AppData\Local\Python\pythoncore-3.14-64\Lib\asyncio\windows_utils.py", line 109, in fileno
+    raise ValueError("I/O operation on closed pipe")
+ValueError: I/O operation on closed pipe
+Exception ignored while calling deallocator <function _ProactorBasePipeTransport.__del__ at 0x000001B836205D20>:
+Traceback (most recent call last):
+  File "C:\Users\sdkik\AppData\Local\Python\pythoncore-3.14-64\Lib\asyncio\proactor_events.py", line 116, in __del__
+    _warn(f"unclosed transport {self!r}", ResourceWarning, source=self)
+  File "C:\Users\sdkik\AppData\Local\Python\pythoncore-3.14-64\Lib\asyncio\proactor_events.py", line 80, in __repr__
+    info.append(f'fd={self._sock.fileno()}')
+  File "C:\Users\sdkik\AppData\Local\Python\pythoncore-3.14-64\Lib\asyncio\windows_utils.py", line 109, in fileno
+    raise ValueError("I/O operation on closed pipe")
+ValueError: I/O operation on closed pipe
+exit=2

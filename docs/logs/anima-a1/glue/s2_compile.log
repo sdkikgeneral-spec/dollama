@@ -1,0 +1,96 @@
+HEAD=c33ce9b
+porcelain=[]
+date=2026-10-30T21:07:36.6324820+09:00
+host=KIK-WIN-RTX58
+ninja: Entering directory `E:/Develop/Projects/dollama/build'
+[1/11] Generating src/copy_openvino_dlls with a custom command (wrapped by meson to set PATH)
+[2/11] Compiling C++ object src/test_anima_te.exe.p/tests_test_anima_te.cpp.obj
+../src/tests/test_anima_te.cpp(544): warning C4996: 'getenv': This function or variable may be unsafe. Consider using _dupenv_s instead. To disable deprecation, use _CRT_SECURE_NO_WARNINGS. See online help for details.
+[3/11] Compiling C++ object src/test_text_conditioner.exe.p/tests_test_text_conditioner.cpp.obj
+[4/11] Linking target src/test_anima_te.exe
+[5/11] Compiling Cuda object src/test_ln_modulate.exe.p/tests_test_ln_modulate.cu.obj
+cl : コマンド ライン warning D9025 : '/std:c++20' より '/std:c++14' が優先されます。
+test_ln_modulate.cu
+cl : コマンド ライン warning D9025 : '/std:c++20' より '/std:c++14' が優先されます。
+test_ln_modulate.cu
+test_ln_modulate.cu
+cl : コマンド ライン warning D9025 : '/std:c++20' より '/std:c++14' が優先されます。
+tmpxft_000040b4_00000000-7_test_ln_modulate.cudafe1.cpp
+[6/11] Linking target src/test_text_conditioner.exe
+[7/11] Compiling C++ object src/test_txt2img.exe.p/tests_test_txt2img.cpp.obj
+[8/11] Compiling Cuda object src/test_gated_residual_add.exe.p/tests_test_gated_residual_add.cu.obj
+cl : コマンド ライン warning D9025 : '/std:c++20' より '/std:c++14' が優先されます。
+test_gated_residual_add.cu
+cl : コマンド ライン warning D9025 : '/std:c++20' より '/std:c++14' が優先されます。
+test_gated_residual_add.cu
+test_gated_residual_add.cu
+cl : コマンド ライン warning D9025 : '/std:c++20' より '/std:c++14' が優先されます。
+tmpxft_00004124_00000000-7_test_gated_residual_add.cudafe1.cpp
+[9/11] Linking target src/test_ln_modulate.exe
+tests_test_ln_modulate.cu.obj
+kernels_ln_modulate.cu.obj
+openvino.lib
+cudart.lib
+cublas.lib
+kernel32.lib
+user32.lib
+gdi32.lib
+winspool.lib
+shell32.lib
+ole32.lib
+oleaut32.lib
+uuid.lib
+comdlg32.lib
+advapi32.lib
+[10/11] Linking target src/test_gated_residual_add.exe
+tests_test_gated_residual_add.cu.obj
+kernels_gated_residual_add.cu.obj
+openvino.lib
+cudart.lib
+cublas.lib
+kernel32.lib
+user32.lib
+gdi32.lib
+winspool.lib
+shell32.lib
+ole32.lib
+oleaut32.lib
+uuid.lib
+comdlg32.lib
+advapi32.lib
+[11/11] Linking target src/test_txt2img.exe
+tests_test_txt2img.cpp.obj
+server_diffusion_runner.cu.obj
+infer_diffusion.cu.obj
+infer_unet.cu.obj
+kernels_vae_decode.cu.obj
+kernels_conv2d.cu.obj
+kernels_device_arena.cu.obj
+kernels_groupnorm.cu.obj
+kernels_layernorm.cu.obj
+kernels_activation.cu.obj
+kernels_geglu.cu.obj
+kernels_attention.cu.obj
+kernels_attention_fast.cu.obj
+kernels_gemm.cu.obj
+kernels_elementwise.cu.obj
+kernels_bias_add.cu.obj
+kernels_timeembed.cu.obj
+openvino.lib
+cudart.lib
+cublas.lib
+kernel32.lib
+user32.lib
+gdi32.lib
+winspool.lib
+shell32.lib
+ole32.lib
+oleaut32.lib
+uuid.lib
+comdlg32.lib
+advapi32.lib
+Activating VS 18.11.3
+INFO: automatically activated MSVC compiler environment
+INFO: autodetecting backend as ninja
+INFO: calculating backend command to run: "C:\Program Files\Microsoft Visual Studio\18\Community\Common7\IDE\CommonExtensions\Microsoft\CMake\Ninja\ninja.EXE" -C E:/Develop/Projects/dollama/build
+exit=0

@@ -18,12 +18,12 @@
 - ライセンス: CircleStone Labs Non-Commercial License v1.2 + NVIDIA Open Model License。個人研究で研究利用可
   (`THIRD_PARTY_NOTICES.md` §2 の Anima 行)。
 
-## 2. 段一覧 (状態は 2026-10-27 時点・A2 行の A2-P R-a / R-b0 / R-b0b 分のみ 2026-10-30 追記)
+## 2. 段一覧 (状態は 2026-10-27 時点・A1 行と A2 行の A2-P R-a / R-b0 / R-b0b 分のみ 2026-10-30 追記)
 
 | 段 | 内容 | 状態 |
 |---|---|---|
 | A0 | 参照 golden ダンプ (FP32) + 活性値表 + VAE conv3d→conv2d 検証 | ✅ 完了 (研究機実走 2026-10-22/23・スクリプト `b605f2a`・ログ `30a7a61`) |
-| A1 | Qwen3 TE の OV IR 変換 + NPU/iGPU/CPU ベンチ + tokenizer 変換 | 変換・ベンチは完了 (同上)。**C++ グルー (`qwen3_encoder.hpp`)・test_anima_te は未着手** (計画上は A1 に含む)。グルーは A2 計画に含まれず未割当 (回収段は A3 以降の計画再提示時に決める) |
+| A1 | Qwen3 TE の OV IR 変換 + NPU/iGPU/CPU ベンチ + tokenizer 変換 | ✅ 完了 (2026-10-30)。変換・ベンチは 2026-10-22/23 (同上)。C++ グルー (`anima_text_tokenizer.hpp`・`qwen3_encoder.hpp`) と test_anima_te は `0c97dc5`・`c33ce9b` で実装し、研究機 (HEAD `c33ce9b`) で T1〜T4 PASS・meson test 63/63 OK (§4.4)。**A5 へ送る残件あり** (改行の扱い・n==L の拒否・L=64・NPU→CPU 退避・空 prompt の C++ 経路の突合 = §4.4「残件」)。旧記述「C++ グルー・test_anima_te は未着手 (計画上は A1 に含む)。グルーは A2 計画に含まれず未割当」は 2026-10-30 にユーザーが A2 と並行で進めると決めて解消 (依頼者申告・計画ファイルは repo 外) |
 | A2 | DiT 部品カーネル (A2-0 → A0' ∥ A2-1 → A2-2 → A2-3) | **A2 計画 = 2026-10-23 ユーザー承認** (依頼者申告・承認の一次記録は repo 外)。**A2-0 / A0' / A2-1 は研究機実走済 (2026-10-27・§5.1)**・A2-0 の期待「0 化 0 件」は未充足。**A2-2 は未着手** (parity ハーネス未実装・A2-2 計画自体は 10-23 承認済みだが、2026-10-27 の A2 レビュー (§5.2) で物差し・部品の不足が指摘されたため (部品不足はソース確認済み・物差しの不足はレビューの算術 + 推測 + 判断)、先に準備段 A2-P (§5.3・2026-10-27 承認・実装中) を行い、その後ハーネス設計案をユーザーに提示してから着手)。A2-P のうち R-a (P1 物差し・P2 名前対応表の研究機実走) は済 = P1 FP32 恒等式 PASS・P2 685/685 bit 一致 PASS・P6 は「要」と判定され未実施 (§5.3「結果」・スクリプト `ef510d9`・ログ `93ece21`)。R-b の途中確認 R-b0 (K1〜K4・K6 = `8b1f92c` のビルド + meson test) は済 = 62 本中 OK 61 / FAIL 1 (groupnorm の multi-block 帯域ゲート 244.173 < 300 GB/s・単独再実行は OK)・K 部品の test は全 OK・K6 の golden 突合は別走で合格 (golden_a2 / golden の 2 本とも max\|diff\| 2.08616e-06 ≤ 目安 1e-5)。ただし K2 の「B=1 旧口と新口 bit 一致」は R-b0 時点では自己比較で未検証だった → コードレビュー指摘の是正 3 本 (`e839f7b`・`89aaa9f`・`c777281`) 後の再実走 R-b0b で 7c9462e 凍結カーネルとの bit 一致を検証済み・meson test 62/62 OK・**R-b は未完了** (§5.3「結果」R-b0 / R-b0b・ログ `docs/logs/anima-a2/prep/rb0/`・`rb0b/`)。本書 = A2-3 の前半 |
 | A3 | DiT 全段 + adapter + flow sampler (`anima_dit.cu`・`flow_scheduler.hpp`) | 未着手。**A3 以降は計画未承認** (A2-2 の結果を見て再提示する想定) |
 | A4 | VAE decoder (`anima_vae.cu`・conv2d 畳み込み版) | 未着手 |
@@ -157,6 +157,75 @@ FP16 上限 65504。グループ判定 (meta `fp16_summary_by_group`): **TE / ad
   NPU の誤差は CPU より 2 桁大きい。
 - **A5 に置くゲート**: 「NPU TE を流した最終画像 vs FP32 TE (CPU 経路)」の **SSIM ゲート**。CPU 経路を精度基準として残す。
 - **L=64 は推奨値で未測定**。ベンチは L=128 IR のみ。L=64 IR の NPU 精度・時間・L 超過時の挙動・空 prompt は **A5 で実測して確定**する。
+
+### 4.4 C++ グルー (研究機・2026-10-30)
+
+- **コード**: `d3dda60` (meson の tokenizer DLL 検出パス修正・独立 commit) / `0c97dc5` (グルー初版 + test_anima_te) / `c33ce9b` (計画レビュー反映)。
+  `src/infer/anima_text_tokenizer.hpp` (OV tokenizer IR を読む `AnimaTextTokenizer` と純関数 `make_qwen_padded` / `qwen_tokens_from_ov` / `make_t5_tokens`)・
+  `src/infer/qwen3_encoder.hpp` (`AnimaQwen3Encoder`・入力は i64 を名前指定・CPU は `INFERENCE_PRECISION_HINT=f32`・L と出力 shape は IR から読んで検証・NPU→CPU 退避は入れない)。
+  範囲は prompt → TE 出力 `[n,1024]` と T5 ids まで (adapter・DiT への接続は A3/A5)。
+- **実走**: 研究機 `KIK-WIN-RTX58`・HEAD `c33ce9b`・`git status --porcelain` 空・2026-10-30 (各ログ冒頭の HEAD / porcelain / date / host 行)。
+  ログは `docs/logs/anima-a1/glue/` (ファイルの意味は同ディレクトリの `README.md`)。`DOLLAMA_ANIMA_GOLDEN` = A0 golden (`models/anima/golden/anima_io.safetensors`・ラッパ `wrap_s2*.ps1`)。
+  `GPU_BUSY.txt` を立てたかはラッパにもログにも記載がなく、**未確認**。
+
+**test_anima_te** (`s2_test_anima_te_v.log`・meson のテスト名は `anima_te`)。比較対象 = golden = diffusers_anima の PyTorch CUDA FP32 パイプライン出力
+(A1 の Python 経路 (OV IR) との比較ではない)。token_rel = token 別の max\|誤差\| / max\|ref\|・token0 = 行 0・rest = 行 1..n-1 の最大 (`src/tests/test_anima_te.cpp` 冒頭コメント)。
+
+| 区分 | pos (qwen n=41) | neg (qwen n=37) | 閾値 | 判定 |
+|---|---|---|---|---|
+| T2 token 一致 | qwen 41 / t5 40 が golden と一致 | qwen 37 / t5 42 が golden と一致 | 完全一致 + golden `t5_weights` 全 1 | PASS |
+| T3 CPU (FP16 IR・f32 推論) | token0 9.17e-06 / rest 9.74e-05 / cos_min 1 (表示 6 桁) | token0 1.18e-05 / rest 9.53e-05 / cos_min 1 | token0 ≤2e-5・rest ≤2e-4・cos_min ≥0.999999 | PASS |
+| T4 NPU | token0 2.585e-02 / rest 4.14e-03 / cos_min 0.999868 | token0 1.607e-02 / rest 4.07e-03 / cos_min 0.999947 | token0 ≤5e-2・rest ≤1e-2・cos_min ≥0.9997 | PASS |
+| T5 encode 中央値 (参考・ゲートなし) | CPU 127.8ms / NPU 56.3ms (N=20・n=41) | — | — | — |
+
+- T1 (純関数) は同ログで `[T1] pure functions done`・最終行 `[test_anima_te] ALL PASSED`。T2 の `t5_weights` 全 1 の検査は結果行に出ず、`check()` の通過 = ALL PASSED に含まれる (ソース l.557-570)。
+- ★**CPU token0 の余裕は小さい**: 閾値 2e-5 に対し pos 9.17e-6 (約 2.2 倍)・**neg 1.18e-5 (約 1.7 倍)** (算術)。neg (n=37) は A1 で未測だった側。閾値を緩めない方針は `c33ce9b` 本文のとおり。
+- ★**閾値の射程**: T3/T4 の閾値は A1 の real(n=41) **1 ケース**の実測を基に決めたもの (`c33ce9b` 本文)。合格と言えるのは golden の 2 prompt (pos n=41 / neg n=37) だけで、
+  他の長さ・prompt での合格は意味しない。A1 の `export_meta.json` `verify_fp16_ir_cpu_f32` (FP16 IR・CPU f32 推論 vs torch) では、
+  full(n=128) が token0 2.048e-5 (> 2e-5)・rest 1.014e-3 (> 2e-4)、half(n=64) が rest 2.12e-4 (> 2e-4)、n=1 が token0 1.62e-5 (余裕約 1.2 倍) と、
+  この CPU 閾値を超える / 余裕の小さいケースがすでにある。ただし比較相手は torch の TE 出力で A0 golden そのものではないため、「C++ でも同じケースで超える」とは断定しない (未測定)。
+- T5 の秒は N=20 で、§4.1 の N=100 の中央値とは条件が違う。A1 値と並べて差を論じない。
+- **異常系**: `DOLLAMA_ANIMA_GOLDEN` に存在しないパスを渡すと `FAIL: cannot load golden` → exit 1 (`s2_test_anima_te_missing_golden.log`)。
+
+**meson test 全件** (`s2_meson_test.log`・`DOLLAMA_ANIMA_GOLDEN` 設定下): **63/63 OK・Fail 0** (meson 判定の SKIP / TIMEOUT 行なし)。
+- reconfigure で `TOKENIZERS_DLL=…/openvino_tokenizers/lib/openvino_tokenizers.dll` が解決 (`s2_reconfigure.log`)。
+- ★**text_conditioner と txt2img が今回初めて中身まで走った**: A2-1 (§5.1) では両者とも `[SKIP] アセットが見つかりません (tokenizers.dll): ` (パスが空) で exit 0 だった
+  (`docs/logs/anima-a2/a2-1/testlog.txt` l.12・l.1566)。今回の単独 `-v` 実行で text_conditioner は token ids 4 本 完全一致 (N=77)・hidden / text_embeds / time_ids 全 PASS
+  (`s2_test_text_conditioner_v.log`・CLIP-L / bigG = NPU)、txt2img は 20step txt2img で PNG 1024x1024・画素分散 > 0 の 3 項目 PASS (`s2_test_txt2img_v.log`)。
+  全件走行の所要も text_conditioner 78.36s / txt2img 42.44s で、A2-1 の 0.85s / 0.20s (SKIP) と違う。
+- **原因 = meson の検出スクリプトのパスずれ**: `bdf1ae1` (2026-06-25) で `scripts/dollma_find_ov_tokenizers_dll.py` が `scripts/archives/` へ移されたのに `src/meson.build` が旧パスを呼び続け、
+  `ov_tok_dll` が常に空 → `-DTOKENIZERS_DLL=""` (両 test は env ではなくこの -D マクロを読む・`src/tests/test_txt2img.cpp` l.202 / `test_text_conditioner.cpp` l.146)。`d3dda60` で修正。
+  §5.1・§5.2・§5.3 に残る「`tokenizers.dll` SKIP 2 本」は当時の事実の記録なので書き換えない (原因はこの節)。
+- ★**影響範囲 (推論・未確認)**: パスずれの期間 (`bdf1ae1` 2026-06-25 〜 `d3dda60` 2026-10-30) に構成した build では、`-DTOKENIZERS_DLL` が機械によらず空になる
+  (ソースからの推論)。この間の text_conditioner / txt2img は**どの機械でも内部 `[SKIP]` (exit 0 = meson では OK)** だった可能性が高い。
+  したがってこの期間の「meson 全緑」の主張 (例: CLAUDE.md 計測表 G-8k の「S6: 53/53 緑」・`docs/measurements-log.md` の G-8k S6 (T2) 行) も、
+  この 2 本は中身が走っていなかった可能性がある。当時の testlog が残っていないものは確認できない (未確認・build ディレクトリを再構成せずに使い続けた場合は旧値が残りうる)。
+- 注意: OK の test が内部で `[SKIP]` を出して exit 0 する規約は変わっておらず、全件ログ (`--print-errorlogs`・OK の stdout なし) からは他の 60 本の内部 SKIP の有無は分からない。
+- 付記: txt2img を `-v` 単独で流した 1 回目は **meson 自体**が出力の cp932 変換で `UnicodeEncodeError` (U+2014) を起こして落ちた (test の失敗ではない・`s2_test_txt2img_v_cp932_crash.log` は `Ok: 0 / Fail: 0`・exit 2)。
+  `PYTHONUTF8=1` / `PYTHONIOENCODING=utf-8` で再実行して OK (`wrap_s2c.ps1`)。全件走行 (`-v` なし) では起きていない。
+
+**S2a: tokenizer の突合と空 prompt の小 golden** (`s2a_tokenize_probe.log`・スクリプト `dollma_s2a_tokenize_probe.py` は同ディレクトリに置いた写しで repo の `scripts/` には無い)。
+- 版: `models/anima/.venv` (python 3.14.6) と PATH の py 3.14 のどちらも openvino 2026.2.0 / openvino_tokenizers 2026.2.0.0。
+- diffusers_anima の `tokenize_with_weights` は試した 5 入力 (`(masterpiece:1.2)`・`a (b) c`・`\(x\)`・`""`・`a  b\nc`) のすべてで weights が 1.0 のみで、括弧・`:1.2`・バックスラッシュも
+  そのまま token になった (重み付け記法として解釈していない)。→ 計画レビューの「括弧の解釈があれば C++ は A5 まで該当 prompt を拒否」は**前提が不成立**で、拒否は入れていない
+  (5 入力・`models/anima/.venv` に入っている diffusers_anima の範囲での結論。diffusers_anima の版はどのログにも記録が無く (A0 meta の `env` は diffusers 0.38.0 まで)、A0 golden 作成時と同じ環境かも未確認)。
+- Qwen: 空以外の 4 入力で OV と id 列が一致。空は Python `[151643]` (pad) に対し OV は n=0 (shape `(1,128)`・全 pad) で、C++ は n=0 を pad 1 個 (mask=1) へ置換する (`make_qwen_padded`)。
+- T5: 4 入力で一致 (OV 出力 + eos と比較)。**改行入りの `a  b\nc` だけ不一致** (改行位置が Python 3 / OV 2)。空は OV shape `(1,0)` で、eos を足すと Python `[1]` と一致。
+- 空 prompt の小 golden: `empty_te_hidden_f32.npy` (`prepare_condition_inputs("")`・CUDA FP32・`[1,1,1024]`・absmax 46.05・finite) と `empty_ids.json`
+  (`qwen_ids` はスクリプト内の定数 `[151643]` を書いたもの・`t5_ids` は `prepare_condition_inputs` の出力 `[[1]]`)。**正典ではなく、C++ test は使っていない**。
+
+**残件 (A1 の ✅ に含めない・A5 で決める)**
+- T5 の改行の扱い (正規化するか拒否するか)。★承認計画 (計画レビュー反映節) では **S2a で決める**予定だったが、S2a では決めずに A5 へ送った。
+  送る判断をしたのはメインセッション (2026-10-30・依頼者申告) で、**ユーザー未決裁**。現状の C++ は改行入り prompt を拒否も正規化もしない (`tokenize_t5` は OV の T5 出力に eos を足すだけ・`src/infer/anima_text_tokenizer.hpp`)。
+- Qwen の n==L (=128) の prompt は C++ が `length_error` で拒否している (IR が L で切り詰めるため区別できない)。拒否のままでよいか・退避先を持つか。
+- L=64 IR の精度・時間 (§4.3)。
+- NPU→CPU 退避 (グルーには入れず、backend 構築側の責務とした)。
+- 空 prompt: C++ の置換経路 (OV n=0 → pad 1 個 → TE) を Python の hidden と突き合わせていない。上の小 golden を C++ test に入れるかは未決。
+- A5 の SSIM ゲート (NPU TE の最終画像 vs CPU 経路・§4.3) は従来どおり A5。
+
+**A1 を ✅ にした根拠**: 計画 (repo 外・`sequential-exploring-haven.md`「A0/A1 完了・参照用」節) の A1 の中身は「OV 変換 + 3 デバイスのベンチ + tokenizer 変換 + C++ グルー
+`qwen3_encoder.hpp` + test_anima_te」で、検証は「OV IR vs torch の誤差 + 中央値時間 (N=100)・test_anima_te 緑 (`meson test -C build anima_te`)」。この全部が揃った。
+§4.3 の「A5 で実測して確定」する項目 (L=64・L 超過時の挙動・空 prompt) は同計画の「A1 申し送り (A5 で回収)」節で A5 の担当とされており、A1 の完了条件ではない。
 
 ## 5. A2 方式 — **推奨・A2-2 で確定**
 
@@ -587,6 +656,7 @@ embedding_gather の T5 weights 位置は A3 に持ち越し (準備段では触
 - golden 条件 (Euler・seed 1234・FP32) は E-4 の Anima 画像 (er_sde・seed 1000-1003・bf16) と比較できない。
 - A0 の時間・VRAM は FP32・hook 付きの値で、自作実装の目標・分母に使わない。
 - tokenizer: T5 は改行入り prompt で OV と不一致 (ゲート外)・空 prompt は C++ 側の特殊処理が要る・L 超過時の扱い (失敗させる or CPU/GPU 版へ退避) は未決 (A5)。
+  (2026-10-30 追記: 空 prompt の置換 (pad 1 個・mask=1) と L 超過の拒否 (n ≥ L で `length_error`) は `0c97dc5` で C++ に実装済み (`c33ce9b` で純関数 `qwen_tokens_from_ov` へ切り出し・HEAD `c33ce9b` の現物で確認)。改行の扱い・拒否のままでよいか・退避先は未決のまま = §4.4「残件」。)
 - ライセンス: A5 (backend 結線) 時に `THIRD_PARTY_NOTICES.md` で Anima を §1 へ移し、NVIDIA OML の "Built on NVIDIA Cosmos" 表示要否を判定する。
   また同ファイル「非商用ライセンスについて (Anima)」節のとおり、**A5 で HTTP 結線した後に第三者へ提供する構成は CircleStone §1.c の除外 (b)
   (第三者エンドユーザーと直接対話する・影響を与える利用) に当たり得る**。
@@ -629,6 +699,12 @@ embedding_gather の T5 weights 位置は A3 に持ち越し (準備段では触
   §2 見出し・A2 行・§5.3 状態行・結果冒頭行・出典の書式を最小限更新。R-b は未完了のまま。
   同日 record-auditor 指摘の是正: 凍結コピーの「差は名前空間行と static のみ / 差なし」を、ガード行 (`LNM_MAX_C`・早期 return・throw) と公開ラッパの省略・カーネル本体は一致・
   テストケースはガードに掛からない範囲、に訂正 (旧記述は片方向の行集合比較による誤り)。K2 のケースの C 範囲を ln_modulate / gated_residual_add で書き分けた。
+- 2026-10-30 (A1 C++ グルー記録・record-writer): §4.4 を新設 (`d3dda60`・`0c97dc5`・`c33ce9b` と研究機実走 `docs/logs/anima-a1/glue/`・HEAD `c33ce9b` の結果を転記)。
+  §2 の A1 行を ✅ 完了 (A5 へ送る残件あり) に更新し、旧記述は同じ行に残した。✅ の根拠 (計画の A1 の中身と検証条件・A5 申し送り項目は A1 の完了条件でない) は §4.4 末尾。
+  §5.1〜§5.3 の「`tokenizers.dll` SKIP 2 本」は当時の記録として変えず、原因 (meson のパスずれ・`d3dda60` で修正) を §4.4 に書いた。
+  同日 record-auditor 指摘 (条件付き PASS・中 3 / 軽微 3) の是正: §4.4 に閾値の射程 (A1 real(n=41) 1 ケース基準・golden 2 prompt のみ・A1 `export_meta.json` の n=128 / n=64 / n=1 の CPU 値) を追記・
+  改行の扱いを S2a で決めずに A5 へ送った判断者 (メインセッション・ユーザー未決裁) を明記・パスずれ期間の「meson 全緑」への影響 (推論・未確認) を追記・
+  §7 の tokenizer 行に実装済み分と §4.4 残件への参照を追記 (旧文は残した)・「括弧を解釈しない」の射程を diffusers_anima 版未記録の範囲に限定。
 - 2026-10-27: A0' 行と A2-2 行の bf16 物差しを実装 (`scripts/dollma_dump_anima_golden.py` の `register_tf_bf16`・`validate_args`・`compare_common`) に合わせて是正。旧記述「bf16 実行版を同 capture で 1 本」は full-bf16 run (`--dtype bf16`) と読め、A2 判定に使うのは teacher-forcing (`--tf-bf16`) のほう。数値は未実走のため無し。
 
 - 2026-10-23: record-auditor 指摘 (重大 1・中 3・軽微 5) の是正。A1 を「完了」から「変換・ベンチ完了 / グルー未着手」へ、A2 承認主体・A3 以降未承認を明記、git status の列挙を削除、ライセンス除外 (b) を追記、TE token0 の記述・変調経路 FP32 の機序を補正。

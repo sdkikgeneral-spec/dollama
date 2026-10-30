@@ -175,8 +175,8 @@ CLIP-L/G は NPU なので VRAM を食わず、自作 LM 33M は ~66MB。probe10
 | 指標 | 値 | test |
 |---|---|---|
 | A0 参照 golden (diffusers_anima・FP32・研究機) | ゲート 5 全 PASS・プロセス跨ぎ 166/166 tensor BIT-EXACT / 活性値 max: TE 7014 (token0)・adapter 63・VAE 7.8 = FP16 可・**DiT block12〜21 出力 最大 272,435 = FP16 不可** / VRAM used peak 11653MiB (FP32・hook 付き・GPU 全体 used で他プロセス約 526MiB 含む・見積りの分母にしない) | (dollma_dump_anima_golden) |
-| A1 Qwen3 0.6B TE → OV FP16 IR `[1,128]` | 中央値 (N=100・n=41) **NPU 56.2ms** / iGPU 62.6 / CPU 128.8ms・rel_max NPU 1.1% (cos_min 0.99987) / CPU 7.2e-5・tokenizer E-1 16 本一致・L=64 は未測定 (A5) | (dollma_convert_anima_text_encoder) |
-| A2-0 / A0' / A2-1 (研究機 2026-10-27・HEAD `7c9462e`) | A2-0: 685 tensor 全 BF16・inf 0・FP16 cast で 0 化 **7,945** (期待「0 化 0」**未充足**・方式判断は A2-2 後にユーザー) / A0': 既存 golden と 166/166・プロセス跨ぎ 670/670 BIT-EXACT・tf-bf16 物差し 4 block・追加 hook 段は全て FP16 可 (max 399) / A2-1: 新規 6 test 全 PASS・meson 60/61 OK (うち SKIP 2 本 = tokenizers.dll・exit 0 / scheduler TIMEOUT・単独 OK)・部品ベンチは性能値にしない (台帳 §5.1) | (dollma_check_anima_weight_range / dollma_dump_anima_golden) / 新規 test 6 本 (test_ln_modulate 等) |
+| A1 Qwen3 0.6B TE → OV FP16 IR `[1,128]` | 中央値 (N=100・n=41) **NPU 56.2ms** / iGPU 62.6 / CPU 128.8ms・rel_max NPU 1.1% (cos_min 0.99987) / CPU 7.2e-5・tokenizer E-1 16 本一致・L=64 は未測定 (A5) / C++ グルー (HEAD `c33ce9b`): golden 比 pos/neg の最悪 token0・rest・cos_min = CPU 1.18e-5・9.74e-5・1 / NPU 2.58e-2・4.14e-3・0.99987 全 PASS (閾値は A1 real(n=41) 1 ケース基準・射程は golden 2 prompt のみ・A1 (対 torch) の n=128 等は CPU 閾値超え = 台帳 §4.4) | (dollma_convert_anima_text_encoder) / test_anima_te |
+| A2-0 / A0' / A2-1 (研究機 2026-10-27・HEAD `7c9462e`) | A2-0: 685 tensor 全 BF16・inf 0・FP16 cast で 0 化 **7,945** (期待「0 化 0」**未充足**・方式判断は A2-2 後にユーザー) / A0': 既存 golden と 166/166・プロセス跨ぎ 670/670 BIT-EXACT・tf-bf16 物差し 4 block・追加 hook 段は全て FP16 可 (max 399) / A2-1: 新規 6 test 全 PASS・meson 60/61 OK (うち SKIP 2 本 = tokenizers.dll 検出パスずれ・exit 0 → `d3dda60` で修正・`c33ce9b` で実走 OK / scheduler TIMEOUT・単独 OK)・部品ベンチは性能値にしない (台帳 §5.1) | (dollma_check_anima_weight_range / dollma_dump_anima_golden) / 新規 test 6 本 (test_ln_modulate 等) |
 
 ## 次のタスク
 

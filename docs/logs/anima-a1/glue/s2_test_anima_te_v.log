@@ -1,0 +1,30 @@
+HEAD=c33ce9b
+porcelain=[]
+date=2026-10-30T21:13:38.4724540+09:00
+host=KIK-WIN-RTX58
+ninja: Entering directory `E:\Develop\Projects\dollama\build'
+ninja: no work to do.
+Activating VS 18.11.3
+1/1 dollama:anima_te RUNNING       
+>>> MSAN_OPTIONS=halt_on_error=1:abort_on_error=1:print_summary=1:print_stacktrace=1 PATH=E:\Develop\Projects\dollama\build\src;C:\Users\sdkik\AppData\Local\Python\pythoncore-3.14-64\Lib\site-packages\openvino\libs;C:\Program Files\NVIDIA GPU Computing Toolkit\CUDA\v13.3\bin\x64;C:\Program Files\Microsoft Visual Studio\18\Community\VC\Tools\MSVC\14.51.36231\bin\HostX64\x64;C:\Program Files\Microsoft Visual Studio\18\Community\Common7\IDE\VC\VCPackages;C:\Program Files\Microsoft Visual Studio\18\Community\Common7\IDE\CommonExtensions\Microsoft\TestWindow;C:\Program Files\Microsoft Visual Studio\18\Community\Common7\IDE\CommonExtensions\Microsoft\TeamFoundation\Team Explorer;C:\Program Files\Microsoft Visual Studio\18\Community\MSBuild\Current\bin\Roslyn;C:\Program Files (x86)\Microsoft SDKs\Windows\v10.0A\bin\NETFX 4.8 Tools\x64\;C:\Program Files\Microsoft Visual Studio\18\Community\Common7\IDE\CommonExtensions\Microsoft\FSharp\Tools;C:\Program Files\Microsoft Visual Studio\18\Community\Team Tools\DiagnosticsHub\Collector;C:\Program Files\Microsoft Visual Studio\18\Community\Common7\IDE\Extensions\Microsoft\CodeCoverage.Console;C:\Program Files (x86)\Windows Kits\10\bin\10.0.26100.0\\x64;C:\Program Files (x86)\Windows Kits\10\bin\\x64;C:\Program Files\Microsoft Visual Studio\18\Community\\MSBuild\Current\Bin\amd64;C:\Windows\Microsoft.NET\Framework64\v4.0.30319;C:\Program Files\Microsoft Visual Studio\18\Community\Common7\IDE\;C:\Program Files\Microsoft Visual Studio\18\Community\Common7\Tools\;c:\program files\powershell\7;C:\Program Files\NVIDIA GPU Computing Toolkit\CUDA\v13.3\bin\x64;C:\Program Files\NVIDIA GPU Computing Toolkit\CUDA\v13.3\bin;C:\WINDOWS\system32;C:\WINDOWS;C:\WINDOWS\System32\Wbem;C:\WINDOWS\System32\WindowsPowerShell\v1.0\;C:\WINDOWS\System32\OpenSSH\;C:\Program Files\NVIDIA Corporation\NVIDIA App\NvDLISR;C:\Program Files\Git\cmd;C:\Program Files\dotnet\;C:\Program Files\NVIDIA Corporation\Nsight Compute 2026.2.0\;C:\Program Files\GitHub CLI\;C:\Program Files (x86)\NVIDIA Corporation\PhysX\Common;C:\Program Files\nodejs\;C:\Program Files\PowerShell\7\;C:\Program Files (x86)\Windows Kits\10\Windows Performance Toolkit\;C:\Users\sdkik\.local\bin;C:\Users\sdkik\AppData\Local\Microsoft\WindowsApps;C:\Users\sdkik\AppData\Local\Programs\Microsoft VS Code\bin;C:\Users\sdkik\AppData\Local\Python\bin;C:\Users\sdkik\.dotnet\tools;C:\Users\sdkik\AppData\Local\Unity\bin;C:\Users\sdkik\AppData\Local\Microsoft\WinGet\Packages\Google.PlatformTools_Microsoft.Winget.Source_8wekyb3d8bbwe\platform-tools;C:\Users\sdkik\AppData\Roaming\npm;C:\Program Files\Microsoft Visual Studio\18\Community\Common7\IDE\CommonExtensions\Microsoft\CMake\CMake\bin;C:\Program Files\Microsoft Visual Studio\18\Community\Common7\IDE\CommonExtensions\Microsoft\CMake\Ninja;C:\Program Files\Microsoft Visual Studio\18\Community\Common7\IDE\VC\Linux\bin\ConnectionManagerExe;C:\Program Files\Microsoft Visual Studio\18\Community\VC\vcpkg ASAN_OPTIONS=halt_on_error=1:abort_on_error=1:print_summary=1 UBSAN_OPTIONS=halt_on_error=1:abort_on_error=1:print_summary=1:print_stacktrace=1 MALLOC_PERTURB_=177 MESON_TEST_ITERATION=1 E:\Develop\Projects\dollama\build\src\test_anima_te.exe
+------------------------------------- 8< -------------------------------------
+[T1] pure functions done
+[golden] loaded pos qwen n=41 t5 n=40 / neg qwen n=37 t5 n=42
+[T2] pos PASS qwen n=41 (golden 41, 一致) t5 n=40 (golden 40, 一致)
+[T2] neg PASS qwen n=37 (golden 37, 一致) t5 n=42 (golden 42, 一致)
+[T3] CPU pos PASS n=41 token0_rel=9.17261e-06 (<=2e-05) rest_rel=9.73567e-05 (<=0.0002) cos_min=1 (>=0.999999) rel_max(overall)=7.16772e-05
+[T3] CPU neg PASS n=37 token0_rel=1.18007e-05 (<=2e-05) rest_rel=9.52742e-05 (<=0.0002) cos_min=1 (>=0.999999) rel_max(overall)=4.92133e-05
+[T5] CPU encode median (N=20, n=41) = 127.835 ms (参考値・ゲートにしない)
+[T4] NPU pos PASS n=41 token0_rel=0.0258495 (<=0.05) rest_rel=0.00414086 (<=0.01) cos_min=0.999868 (>=0.9997) rel_max(overall)=0.0111474
+[T4] NPU neg PASS n=37 token0_rel=0.0160724 (<=0.05) rest_rel=0.0040677 (<=0.01) cos_min=0.999947 (>=0.9997) rel_max(overall)=0.0105867
+[T5] NPU encode median (N=20, n=41) = 56.2554 ms (参考値・ゲートにしない)
+[test_anima_te] ALL PASSED
+------------------------------------------------------------------------------
+1/1 dollama:anima_te OK              20.07s
+
+
+Ok:                1   
+Fail:              0   
+
+Full log written to E:\Develop\Projects\dollama\build\meson-logs\testlog.txt
+exit=0
