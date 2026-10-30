@@ -57,6 +57,14 @@ A0' 拡張 (Anima A2 の 4 block 部品 parity 用・既定引数では従来出
       A2 の bf16 物差し (teacher-forcing)。step0 cond で各捕捉 block の入力を bf16 化して当該 block の bf16 コピーに
       単独で通し dit_b{N}_tfbf16_* で保存 (誤差非累積・rope cos/sin は FP32 のまま)。A2-2 の閾値はこちらを使う。
 
+--logit-per-step (A2-P P6・既定 OFF・OFF では従来出力と bit 不変)
+      block25 attn1 (--logit-block で変更可) の attention logit ((q·k^T)*scale・RoPE 後) の max/min と位置 (head,q,k) を
+      step × (cond / uncond) ごとに記録し、<out-dir>/anima_logit_per_step.json へ書く (golden とは別ファイル・別ディレクトリ必須)。
+      step0 cond の max はオフライン計算 (216.1411・位置 (13,1851,64)・`docs/anima-plan.md` §5.3 P1 [4]) と直接比較して
+      json の "check_step0_cond_vs_offline" に match/mismatch を出す。不一致ならオフライン計算 (RoPE/layout) の誤りと読む。
+      --extra-hooks とは併用不可 (SDPA の二重包みを避ける)・--out-dir に既存 golden (anima_io.safetensors) があれば拒否。
+      --denoise first で step0 だけの軽量確認もできる。出力 golden は新 golden であり正典化はユーザー決裁。
+
 決定性:
   --determinism = 同一プロセス内で 2 回ダンプして bit 一致を確認 (複数 block capture とは併用不可 = RAM 2 倍)。
   --compare A.safetensors B.safetensors = 既存 2 ファイルの bit 一致確認 (プロセス跨ぎ用・重み不要)。
@@ -399,6 +407,12 @@ def validate_args(args):
                 "tensors dict が 2 組 RAM に載り (21〜30GB 問題)・容量も膨らむ。プロセスを分けて --compare を使うこと")
     if getattr(args, "tf_bf16", False) and getattr(args, "dtype", "fp32") != "fp32":
         return "--tf-bf16 は --dtype fp32 の run に付ける (teacher-forcing は FP32 golden 上で bf16 block を通す)"
+    if getattr(args, "logit_per_step", False):
+        if getattr(args, "extra_hooks", False):
+            return "--logit-per-step と --extra-hooks は併用不可 (SDPA を二重に包まないため。別 run にすること)"
+        lb = getattr(args, "logit_block", 25)
+        if lb < 0 or lb >= N_DIT_LAYERS:
+            return f"--logit-block {lb} が範囲外 (0..{N_DIT_LAYERS - 1})"
     return None
 
 
@@ -462,6 +476,204 @@ def logit_running_to_stats(logit):
         running[lab] = max(abs(mxf), abs(mnf))
         info[lab] = {"max": mxf, "min": mnf, "max_abs": max(abs(mxf), abs(mnf)), "calls": int(calls)}
     return running, info
+
+
+# --logit-per-step (A2-P P6) の参照値: オフライン計算 (dollma_anima_a2_ruler.py・p1/ruler.json) と meta の running max
+OFFLINE_B25_ATTN1_STEP0_COND = {"max": 216.1411, "argmax": (13, 1851, 64), "min": -14.3237}
+GOLDEN_RUNNING_B25_ATTN1 = {"max": 216.7466, "min": -19.5520}     # 全 step・cond+uncond の running (meta attn_logit)
+LOGIT_STEP_MATCH_RTOL = 1e-4                                      # ruler の LOGIT_MATCH_RTOL と同値
+LOGIT_STEP_FILENAME = "anima_logit_per_step.json"
+RULER_JSON_RELPATH = os.path.join("docs", "logs", "anima-a2", "prep", "p1", "ruler.json")
+
+
+def load_offline_reference(ruler_path=None, const=None):
+    """オフライン値を ruler.json (logit_b25_attn1) から読み、固定定数と照合して (参照 dict, 出所) を返す。
+
+    ruler.json が無ければ固定定数を使う (出所 "constant")。ある場合に max/min/argmax が固定定数と食い違えば
+    RuntimeError (どちらが正かを独断せず止める)。
+    """
+    const = OFFLINE_B25_ATTN1_STEP0_COND if const is None else const
+    if ruler_path is None:
+        ruler_path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", RULER_JSON_RELPATH)
+    if not os.path.isfile(ruler_path):
+        return dict(const), "constant (ruler.json なし)"
+    with open(ruler_path, encoding="utf-8") as f:
+        lg = json.load(f).get("logit_b25_attn1") or {}
+    if not lg:
+        return dict(const), "constant (ruler.json に logit_b25_attn1 なし)"
+    ok = (abs(lg["max"] - const["max"]) <= 1e-6 * abs(const["max"]) + 1e-4
+          and abs(lg["min"] - const["min"]) <= 1e-6 * abs(const["min"]) + 1e-4
+          and tuple(lg["argmax"]) == tuple(const["argmax"]))
+    if not ok:
+        raise RuntimeError(f"ruler.json のオフライン値 {lg.get('max')}/{lg.get('min')}/{lg.get('argmax')} が固定定数 "
+                           f"{const} と食い違う。どちらが正か未確定のため停止 ({ruler_path})")
+    return {"max": float(lg["max"]), "min": float(lg["min"]), "argmax": tuple(lg["argmax"])}, f"ruler.json ({ruler_path})"
+
+
+def logit_condition_mismatches(cond):
+    """実行条件 dict が golden の参照条件 (オフライン値の算出元) と違う項目を文字列 list で返す (空 = 一致)。"""
+    want = {"seed": SEED, "prompt_id": PROMPT_ID, "size": DEFAULT_SIZE, "dtype": "fp32",
+            "sigma_schedule": "simple", "device": "cuda*"}
+    out = []
+    for k in ("seed", "prompt_id", "size", "dtype", "sigma_schedule"):
+        if cond.get(k) != want[k]:
+            out.append(f"{k}={cond.get(k)!r} (golden は {want[k]!r})")
+    if not str(cond.get("device", "")).startswith("cuda"):
+        out.append(f"device={cond.get('device')!r} (golden は cuda)")
+    return out
+
+
+def attn_logit_extrema_pos(q, k, scale=None, attn_mask=None, head_chunk=2):
+    """attn_logit_extrema の位置付き版。戻り: dict(max, min, argmax=(b,h,qi,ki), argmin=(b,h,qi,ki)) (python 値)。
+
+    q: [B,H,Lq,D] / k: [B,H,Lk,D]。scale=None は 1/sqrt(D)。mask の扱いは attn_logit_extrema と同じ
+    (bool は参加要素のみ・float は加算)。head の位置は全 head 中の index (chunk 開始位置を足す)。
+    """
+    d = q.shape[-1]
+    sc = (1.0 / (d ** 0.5)) if scale is None else float(scale)
+    best_mx, best_mn = (-float("inf"), None), (float("inf"), None)
+    for h0 in range(0, q.shape[1], head_chunk):
+        qh = q[:, h0:h0 + head_chunk].to(torch.float32)
+        kh = k[:, h0:h0 + head_chunk].to(torch.float32)
+        lg = torch.matmul(qh, kh.transpose(-1, -2)) * sc
+        lo, hi = lg, lg
+        if attn_mask is not None:
+            m = attn_mask
+            if m.dim() == 4 and m.shape[1] > 1:
+                m = m[:, h0:h0 + head_chunk]
+            if m.dtype == torch.bool:
+                hi = lg.masked_fill(~m, float("-inf"))
+                lo = lg.masked_fill(~m, float("inf"))
+            else:
+                lo = hi = lg + m.to(torch.float32)
+        hc, lq, lk = lg.shape[1], lg.shape[2], lg.shape[3]
+        for val_t, is_max in ((hi, True), (lo, False)):
+            flat = val_t.reshape(-1)
+            i = int(flat.argmax() if is_max else flat.argmin())
+            v = float(flat[i])
+            pos = (i // (hc * lq * lk), h0 + (i // (lq * lk)) % hc, (i // lk) % lq, i % lk)
+            if is_max and v > best_mx[0]:
+                best_mx = (v, pos)
+            if (not is_max) and v < best_mn[0]:
+                best_mn = (v, pos)
+    return {"max": best_mx[0], "min": best_mn[0], "argmax": best_mx[1], "argmin": best_mn[1]}
+
+
+class StepLogitProbe:
+    """--logit-per-step 用: 指定 attention module (block25 attn1) の logit を step x cond/uncond ごとに記録する。
+
+    F.scaled_dot_product_attention を包み (出力は元関数のまま返す = 数値不変)、module 実行中かつ tag 設定中だけ
+    attn_logit_extrema_pos で max/min/位置を取る。tag = (step, "cond"|"uncond") は呼び出し側 (denoise loop) が設定する。
+    """
+
+    _active = None
+
+    def __init__(self, module):
+        self.module = module
+        self.tag = None
+        self.scope = False
+        self.records = OrderedDict()      # (step, kind) -> dict(max, min, argmax, argmin, calls)
+        self.orig = None
+        self.handles = []
+
+    def install(self):
+        if self.orig is not None:
+            return
+        self.orig = F.scaled_dot_product_attention
+        me, orig = self, self.orig
+
+        def pre(mod, args):
+            me.scope = True
+
+        def post(mod, args, out):
+            me.scope = False
+        self.handles = [self.module.register_forward_pre_hook(pre), self.module.register_forward_hook(post)]
+
+        def patched(*args, **kwargs):
+            if me.scope and me.tag is not None:
+                q = kwargs.get("query", args[0] if len(args) > 0 else None)
+                k = kwargs.get("key", args[1] if len(args) > 1 else None)
+                mask = kwargs.get("attn_mask", args[3] if len(args) > 3 else None)
+                if q is not None and k is not None and q.dim() == 4:
+                    me._add(attn_logit_extrema_pos(q.detach(), k.detach(), scale=kwargs.get("scale"), attn_mask=mask))
+            return orig(*args, **kwargs)
+        F.scaled_dot_product_attention = patched
+        StepLogitProbe._active = self
+
+    def _add(self, r):
+        cur = self.records.get(self.tag)
+        if cur is None:
+            self.records[self.tag] = {**r, "calls": 1}
+            return
+        if r["max"] > cur["max"]:
+            cur["max"], cur["argmax"] = r["max"], r["argmax"]
+        if r["min"] < cur["min"]:
+            cur["min"], cur["argmin"] = r["min"], r["argmin"]
+        cur["calls"] += 1
+
+    def uninstall(self):
+        if self.orig is not None:
+            F.scaled_dot_product_attention = self.orig
+            self.orig = None
+        for h in self.handles:
+            h.remove()
+        self.handles = []
+        if StepLogitProbe._active is self:
+            StepLogitProbe._active = None
+
+
+def logit_per_step_report(records, block, n_steps, rtol=LOGIT_STEP_MATCH_RTOL, conditions=None, offline=None,
+                          offline_source="constant"):
+    """StepLogitProbe.records → json 用 dict。step0 cond とオフライン値 (216.1411) の直接比較を含む。
+
+    check_step0_cond_vs_offline.state: "match" (max が許容内で一致) / "mismatch" (オフライン計算 RoPE/layout の誤りと読む) /
+    "n/a" (block != 25 か step0 cond の記録なし)。overall_max は全 step・cond+uncond の最大 (所在)。
+    """
+    rows = []
+    for (step, kind), r in records.items():
+        rows.append({"step": int(step), "kind": kind, "max": r["max"], "argmax": list(r["argmax"]),
+                     "min": r["min"], "argmin": list(r["argmin"]), "calls": r["calls"]})
+    rows.sort(key=lambda x: (x["step"], 0 if x["kind"] == "cond" else 1))
+    off = OFFLINE_B25_ATTN1_STEP0_COND if offline is None else offline
+    rep = {"conditions": dict(conditions) if conditions is not None else None, "offline_source": offline_source,
+           "block": int(block), "module": f"dit/block{block:02d}_attn1", "n_steps": int(n_steps),
+           "position_format": "(batch, head, query, key)",
+           "offline_reference": {"max": off["max"], "min": off["min"], "argmax": list(off["argmax"]),
+                                 "position_format": "(head, query, key)"},
+           "golden_running_reference": dict(GOLDEN_RUNNING_B25_ATTN1),
+           "rtol": rtol, "rows": rows}
+    chk = {"state": "n/a", "msg": "block != 25 か step0 cond の記録なし (オフライン値と比較できない)"}
+    s0 = next((x for x in rows if x["step"] == 0 and x["kind"] == "cond"), None)
+    mism = logit_condition_mismatches(conditions) if conditions is not None else ["実行条件が未記録"]
+    if block == 25 and s0 is not None and mism:
+        chk = {"state": "n/a", "msg": "実行条件が golden (オフライン値の算出元) と違うため固定値と比較しない: " + "; ".join(mism),
+               "in_graph_max": s0["max"], "condition_mismatches": mism}
+    elif block == 25 and s0 is not None:
+        diff = s0["max"] - off["max"]
+        ok = abs(diff) <= rtol * abs(off["max"])
+        chk = {"state": "match" if ok else "mismatch", "in_graph_max": s0["max"], "offline_max": off["max"],
+               "diff": diff, "in_graph_argmax": s0["argmax"],
+               "position_match": tuple(s0["argmax"][1:]) == tuple(off["argmax"]),
+               "msg": ("step0 cond の in-graph 最大がオフライン値と一致 = 216.7466 の所在は overall_max を読む" if ok else
+                       "step0 cond がオフライン値と不一致 = オフライン計算 (RoPE 適用 / layout) の誤り (全体最大の所在によらず)")}
+    rep["check_step0_cond_vs_offline"] = chk
+    if rows:
+        top = max(rows, key=lambda x: x["max"])
+        rep["overall_max"] = {"step": top["step"], "kind": top["kind"], "max": top["max"], "argmax": top["argmax"],
+                              "vs_golden_running_max": top["max"] - GOLDEN_RUNNING_B25_ATTN1["max"]}
+        lo = min(rows, key=lambda x: x["min"])
+        rep["overall_min"] = {"step": lo["step"], "kind": lo["kind"], "min": lo["min"], "argmin": lo["argmin"],
+                              "vs_golden_running_min": lo["min"] - GOLDEN_RUNNING_B25_ATTN1["min"]}
+    return rep
+
+
+def check_logit_out_dir(out_dir):
+    """--logit-per-step の出力先に既存 golden があれば理由文字列を返す (上書き防止・なければ None)。"""
+    for fn in ("anima_io.safetensors", "anima_golden_meta.json"):
+        if os.path.exists(os.path.join(out_dir, fn)):
+            return (f"--logit-per-step の --out-dir に既存の {fn} がある ({out_dir})。既存 golden を上書きしないため"
+                    "別ディレクトリを指定すること")
+    return None
 
 
 # ============================================================
@@ -640,6 +852,8 @@ def uninstall_sdpa_probe():
     """異常終了時の後始末 (run_dump の finally から呼ぶ・冪等)。"""
     if SdpaLogitProbe._active is not None:
         SdpaLogitProbe._active.uninstall()
+    if StepLogitProbe._active is not None:
+        StepLogitProbe._active.uninstall()
 
 
 def register_block_capture(rec, b, bi, extra, prefix=None):
@@ -1053,6 +1267,10 @@ def _run_dump_impl(args, out_io_path):
         register_adapter_capture(rec, ad)
         probe = SdpaLogitProbe(rec)
         probe.install()
+    step_probe = None
+    if getattr(args, "logit_per_step", False):
+        step_probe = StepLogitProbe(blocks[args.logit_block].attn1)
+        step_probe.install()
 
     # ---- 捕捉 hook (step0 cond のときだけ capture=True) ----
     # 従来 (capture_blocks=[0]・extra なし) は旧コードと同じ名前・同じ登録順 (出力 bit 不変)。
@@ -1149,6 +1367,8 @@ def _run_dump_impl(args, out_io_path):
         tensors[f"traj_x_{i:03d}"] = x.float().cpu()     # 各 step の入力 x (A3 の発散 step 特定用)
         if is_first:
             tensors["x_step0"] = x.float().cpu()
+        if step_probe is not None:
+            step_probe.tag = (i, "cond")
         pc = dit(x, sigma, pos_cond, "step0_cond" if is_first else ("last_cond" if is_last else None), is_first)
         if is_first:
             for k, v in rec.tensors.items():
@@ -1159,7 +1379,11 @@ def _run_dump_impl(args, out_io_path):
                 h.remove()
             tf_copies.clear()
             _free_memory()
+        if step_probe is not None:
+            step_probe.tag = (i, "uncond")
         pu = dit(x, sigma, neg_cond, "step0_uncond" if is_first else ("last_uncond" if is_last else None), False)
+        if step_probe is not None:
+            step_probe.tag = None      # 以降 (denoised 突合の再 forward 等) は記録しない
         pred = cfg_combine(pu, pc, args.cfg)
         denoised = denoised_from_pred(x.float(), sigma.to(device), pred)
         if is_first:
@@ -1190,6 +1414,27 @@ def _run_dump_impl(args, out_io_path):
         print(f"[golden] step {i + 1}/{n_steps} sigma={float(sigma):.4f} {sec_per_step[-1]:.1f}s "
               f"|pred|max={float(pred.abs().max()):.3f}")
     rec.running_on = False
+    if step_probe is not None:
+        step_probe.tag = None
+        step_probe.uninstall()
+        conds = {"seed": args.seed, "dtype": getattr(args, "dtype", "fp32"), "device": args.device,
+                 "prompt_id": args.prompt_id, "size": args.size, "steps": args.steps, "denoise": args.denoise,
+                 "sigma_schedule": args.sigma_schedule, "cfg": args.cfg}
+        off_ref, off_src = load_offline_reference()
+        logit_step_report = logit_per_step_report(step_probe.records, args.logit_block, n_steps, conditions=conds,
+                                                  offline=off_ref, offline_source=off_src)
+        bad_calls = {f"{k[0]}/{k[1]}": v["calls"] for k, v in step_probe.records.items() if v["calls"] != 1}
+        if not step_probe.records:
+            print("[golden] WARN: logit-per-step が 1 回も捕捉できず (SDPA 経路でない?) → rows は空")
+        elif bad_calls or len(step_probe.records) != 2 * n_steps:
+            print(f"[golden] WARN: logit-per-step の記録が想定 (step x cond/uncond 各 1 回) と違う: "
+                  f"records={len(step_probe.records)} (想定 {2 * n_steps}) calls!=1: {bad_calls}")
+        lp = os.path.join(os.path.dirname(os.path.abspath(out_io_path)), LOGIT_STEP_FILENAME)
+        with open(lp, "w", encoding="utf-8") as f:
+            json.dump(logit_step_report, f, ensure_ascii=False, indent=1)
+        print(f"[golden] logit-per-step: {lp}")
+        print(f"[golden] logit-per-step: step0 cond vs offline = {logit_step_report['check_step0_cond_vs_offline']}")
+        print(f"[golden] logit-per-step: overall_max = {logit_step_report.get('overall_max')}")
     loop_sec = time.time() - t_loop
     running_max = {k: float(v) for k, v in rec.running.items()}
     del pos_cond, neg_cond
@@ -1292,6 +1537,9 @@ def _run_dump_impl(args, out_io_path):
     meta["bf16_ruler"] = ("full_e2e (A3 の e2e 物差し専用・A2 判定に使わない)" if is_bf16 else
                           ("teacher_forcing (dit_b{N}_tfbf16_*・A2 判定用)" if tf_bf16 else None))
     meta["extra_hooks"] = extra
+    if step_probe is not None:       # OFF では meta にも新キーを足さない (既定出力不変)
+        meta["logit_per_step"] = True
+        meta["logit_block"] = args.logit_block
     meta["env"] = {"device": device, "dtype": dtype_name, "torch": torch.__version__, "fp32_mode": tf32_mode,
                    "threads": torch.get_num_threads()}
     try:
@@ -1390,6 +1638,12 @@ def main():
     ap.add_argument("--tf-bf16", dest="tf_bf16", action="store_true",
                     help="A2 の bf16 物差し (teacher-forcing): fp32 run のまま、各 capture block 入力を bf16 に"
                          "キャストして当該 block を bf16 単独で通し dit_b{N}_tfbf16_* で保存 (--dtype fp32 のみ)")
+    ap.add_argument("--logit-per-step", dest="logit_per_step", action="store_true",
+                    help="A2-P P6: block25 attn1 の logit max/min/位置を step x cond/uncond ごとに記録 "
+                         f"(<out-dir>/{LOGIT_STEP_FILENAME})。既定 OFF = 従来出力 bit 不変。--extra-hooks と併用不可・"
+                         "既存 golden のある --out-dir は拒否")
+    ap.add_argument("--logit-block", dest="logit_block", type=int, default=25,
+                    help="--logit-per-step の対象 DiT block (既定 25・オフライン値との比較は 25 のみ)")
     args = ap.parse_args()
 
     if args.selftest:
@@ -1408,6 +1662,10 @@ def main():
     if args.determinism and not args.device.startswith("cuda"):
         ap.error("--determinism (同一プロセス 2 回) は CPU だと RAM ~30GB になるため禁止。"
                  "プロセスを分けて 2 回実行し --compare A B を使うこと")
+    if args.logit_per_step:
+        why = check_logit_out_dir(args.out_dir)
+        if why:
+            ap.error(why)
     os.makedirs(args.out_dir, exist_ok=True)
     io_path = os.path.join(args.out_dir, "anima_io.safetensors")
     t0 = time.time()
