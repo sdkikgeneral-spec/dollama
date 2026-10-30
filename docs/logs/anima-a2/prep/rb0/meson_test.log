@@ -1,0 +1,113 @@
+ninja: Entering directory `E:\Develop\Projects\dollama\build'
+ninja: no work to do.
+Activating VS 18.11.2
+ 1/62 dollama:text_conditioner      OK               0.78s
+ 2/62 dollama:quality_gate          OK               0.73s
+ 3/62 dollama:scorer_runner         OK               0.63s
+ 4/62 dollama:scoring_postprocess   OK               0.61s
+ 5/62 dollama:fast_config           OK               0.55s
+ 6/62 dollama:affinity              OK               0.42s
+ 7/62 dollama:png                   OK               0.15s
+ 8/62 dollama:diffusion_backend     OK               0.78s
+ 9/62 dollama:preset                OK               0.75s
+10/62 dollama:anima_rope            OK               0.86s
+11/62 dollama:png_meta              OK               0.96s
+12/62 dollama:character             OK               1.07s
+13/62 dollama:safetensors           OK               1.03s
+14/62 dollama:pipeline_factory      OK               1.30s
+15/62 dollama:tokenizer             OK               1.04s
+16/62 dollama:cpu_topology          OK               0.94s
+17/62 dollama:activation            OK               0.87s
+18/62 dollama:layernorm             OK               0.99s
+19/62 dollama:elementwise           OK               1.26s
+20/62 dollama:timeembed             OK               0.33s
+21/62 dollama:geglu                 OK               1.59s
+22/62 dollama:ln_modulate           OK               1.10s
+23/62 dollama:groupnorm             FAIL             3.05s   exit status 1
+>>> MSAN_OPTIONS=halt_on_error=1:abort_on_error=1:print_summary=1:print_stacktrace=1 MALLOC_PERTURB_=174 UBSAN_OPTIONS=halt_on_error=1:abort_on_error=1:print_summary=1:print_stacktrace=1 PATH=E:\Develop\Projects\dollama\build\src;C:\Program Files\NVIDIA GPU Computing Toolkit\CUDA\v13.3\bin\x64;C:\Users\sdkik\AppData\Local\Python\pythoncore-3.14-64\Lib\site-packages\openvino\libs;C:\Program Files\Microsoft Visual Studio\18\Community\VC\Tools\MSVC\14.51.36231\bin\HostX64\x64;C:\Program Files\Microsoft Visual Studio\18\Community\Common7\IDE\VC\VCPackages;C:\Program Files\Microsoft Visual Studio\18\Community\Common7\IDE\CommonExtensions\Microsoft\TestWindow;C:\Program Files\Microsoft Visual Studio\18\Community\Common7\IDE\CommonExtensions\Microsoft\TeamFoundation\Team Explorer;C:\Program Files\Microsoft Visual Studio\18\Community\MSBuild\Current\bin\Roslyn;C:\Program Files (x86)\Microsoft SDKs\Windows\v10.0A\bin\NETFX 4.8 Tools\x64\;C:\Program Files\Microsoft Visual Studio\18\Community\Common7\IDE\CommonExtensions\Microsoft\FSharp\Tools;C:\Program Files\Microsoft Visual Studio\18\Community\Team Tools\DiagnosticsHub\Collector;C:\Program Files\Microsoft Visual Studio\18\Community\Common7\IDE\Extensions\Microsoft\CodeCoverage.Console;C:\Program Files (x86)\Windows Kits\10\bin\10.0.26100.0\\x64;C:\Program Files (x86)\Windows Kits\10\bin\\x64;C:\Program Files\Microsoft Visual Studio\18\Community\\MSBuild\Current\Bin\amd64;C:\Windows\Microsoft.NET\Framework64\v4.0.30319;C:\Program Files\Microsoft Visual Studio\18\Community\Common7\IDE\;C:\Program Files\Microsoft Visual Studio\18\Community\Common7\Tools\;c:\program files\powershell\7;C:\Program Files\NVIDIA GPU Computing Toolkit\CUDA\v13.3\bin\x64;C:\Program Files\NVIDIA GPU Computing Toolkit\CUDA\v13.3\bin;C:\WINDOWS\system32;C:\WINDOWS;C:\WINDOWS\System32\Wbem;C:\WINDOWS\System32\WindowsPowerShell\v1.0\;C:\WINDOWS\System32\OpenSSH\;C:\Program Files\NVIDIA Corporation\NVIDIA App\NvDLISR;C:\Program Files\Git\cmd;C:\Program Files\dotnet\;C:\Program Files\NVIDIA Corporation\Nsight Compute 2026.2.0\;C:\Program Files\GitHub CLI\;C:\Program Files (x86)\NVIDIA Corporation\PhysX\Common;C:\Program Files\nodejs\;C:\Program Files\PowerShell\7\;C:\Program Files (x86)\Windows Kits\10\Windows Performance Toolkit\;C:\Users\sdkik\.local\bin;C:\Users\sdkik\AppData\Local\Microsoft\WindowsApps;C:\Users\sdkik\AppData\Local\Programs\Microsoft VS Code\bin;C:\Users\sdkik\AppData\Local\Python\bin;C:\Users\sdkik\.dotnet\tools;C:\Users\sdkik\AppData\Local\Unity\bin;C:\Users\sdkik\AppData\Local\Microsoft\WinGet\Packages\Google.PlatformTools_Microsoft.Winget.Source_8wekyb3d8bbwe\platform-tools;C:\Users\sdkik\AppData\Roaming\npm;C:\Program Files\Microsoft Visual Studio\18\Community\Common7\IDE\CommonExtensions\Microsoft\CMake\CMake\bin;C:\Program Files\Microsoft Visual Studio\18\Community\Common7\IDE\CommonExtensions\Microsoft\CMake\Ninja;C:\Program Files\Microsoft Visual Studio\18\Community\Common7\IDE\VC\Linux\bin\ConnectionManagerExe;C:\Program Files\Microsoft Visual Studio\18\Community\VC\vcpkg ASAN_OPTIONS=halt_on_error=1:abort_on_error=1:print_summary=1 MESON_TEST_ITERATION=1 E:\Develop\Projects\dollama\build\src\test_groupnorm.exe
+------------------------------------- 8< -------------------------------------
+stdout:
+[test_groupnorm_known] PASSED (max_rel=0.000246593 atol=0.003008 rtol=0.004004 K=8)
+[test_groupnorm_random] PASSED (max_rel=0.00048852 atol=0.01324 rtol=0.00912 K=10240)
+[test_groupnorm_affine] PASSED (max_rel=0.000547945 atol=0.004024 rtol=0.004512 K=1024)
+[test_groupnorm_inplace] PASSED (max_rel=0.000842176 atol=0.007096 rtol=0.006048 K=4096)
+[test_groupnorm_edges[G==C]] PASSED (max_rel=0.000486259 atol=0.003064 rtol=0.004032 K=64)
+[test_groupnorm_edges[G==1]] PASSED (max_rel=0.000493368 atol=0.005048 rtol=0.005024 K=2048)
+[test_groupnorm_mb_parity] N=1 C=320 H=128 W=128 G=32 MAE=2.95912e-07 max_abs=0.00390625
+[test_groupnorm_mb_parity[cpu_ref]] PASSED (max_rel=0.0107722 atol=0.16684 rtol=0.08592 K=163840)
+[test_groupnorm_mb_parity] N=1 C=640 H=64 W=64 G=32 MAE=8.46192e-08 max_abs=0.00195312
+[test_groupnorm_mb_parity[cpu_ref]] PASSED (max_rel=0.0121697 atol=0.08492 rtol=0.04496 K=81920)
+[test_groupnorm_mb_parity] N=1 C=1280 H=32 W=32 G=32 MAE=3.36328e-08 max_abs=0.00195312
+[test_groupnorm_mb_parity[cpu_ref]] PASSED (max_rel=0.00656194 atol=0.04396 rtol=0.02448 K=40960)
+[test_groupnorm_mb_parity] N=2 C=320 H=128 W=128 G=32 MAE=2.86569e-07 max_abs=0.00390625
+[test_groupnorm_mb_parity[cpu_ref]] PASSED (max_rel=0.0097156 atol=0.16684 rtol=0.08592 K=163840)
+[test_groupnorm_mb_parity] N=1 C=2560 H=32 W=32 G=32 MAE=8.0469e-08 max_abs=0.00195312
+[test_groupnorm_mb_parity[cpu_ref]] PASSED (max_rel=0.00946151 atol=0.08492 rtol=0.04496 K=81920)
+[test_groupnorm_mb_bitexact] PASSED (3 runs bit-identical, memcmp over 10485760 halfs)
+[test_groupnorm_silu] N=1 C=320 H=128 W=128 G=32 BIT-EXACT vs mb+silu (memcmp over 5242880 halfs)
+[test_groupnorm_silu] N=1 C=640 H=64 W=64 G=32 BIT-EXACT vs mb+silu (memcmp over 2621440 halfs)
+[test_groupnorm_silu] N=1 C=1280 H=32 W=32 G=32 BIT-EXACT vs mb+silu (memcmp over 1310720 halfs)
+[test_groupnorm_silu] N=2 C=320 H=128 W=128 G=32 BIT-EXACT vs mb+silu (memcmp over 10485760 halfs)
+[test_groupnorm_silu] N=1 C=2560 H=32 W=32 G=32 BIT-EXACT vs mb+silu (memcmp over 2621440 halfs)
+[test_groupnorm_silu_bitexact] PASSED (3 runs bit-identical, memcmp over 10485760 halfs)
+[bench_groupnorm] vae_fm [1b] N=1 C=128 H=512 W=512 G=32 median=2.76781 ms (min=2.65712 max=3.5096) BW=48.4924 GB/s (N=50)
+[bench_groupnorm] unet_1280_32 [1b] N=1 C=1280 H=32 W=32 G=32 median=0.073152 ms (min=0.05024 max=0.151168) BW=71.671 GB/s (N=50)
+[bench_groupnorm] unet_640_64 [1b] N=1 C=640 H=64 W=64 G=32 median=0.115936 ms (min=0.1008 max=0.816416) BW=90.4444 GB/s (N=50)
+[bench_groupnorm] unet_320_128 [1b] N=1 C=320 H=128 W=128 G=32 median=0.225536 ms (min=0.197024 max=3.16013) BW=92.9852 GB/s (N=50)
+[bench_groupnorm] unet_320_128 [mb] N=1 C=320 H=128 W=128 G=32 median=0.085888 ms (min=0.051904 max=2.30678) BW=244.173 GB/s (N=50)
+[bench_groupnorm] unet_640_64 [mb] N=1 C=640 H=64 W=64 G=32 median=0.07104 ms (min=0.030144 max=0.147488) BW=147.604 GB/s (N=50)
+[bench_groupnorm] unet_1280_32 [mb] N=1 C=1280 H=32 W=32 G=32 median=0.038816 ms (min=0.021536 max=0.111712) BW=135.07 GB/s (N=50)
+[bench_groupnorm] unet_320_128_B2 [mb] N=2 C=320 H=128 W=128 G=32 median=0.091808 ms (min=0.08096 max=0.417664) BW=456.856 GB/s (N=50)
+stderr:
+[bench_groupnorm_mb] FAIL: multi-block BW 244.173 GB/s < 300 GB/s (gate)
+[test_groupnorm] FAILED (mb bench gate)
+------------------------------------------------------------------------------
+
+24/62 dollama:rms_norm_rows         OK               1.13s
+25/62 dollama:gated_residual_add    OK               2.22s
+26/62 dollama:quality_scorer        OK               5.51s
+27/62 dollama:multi_frame_pipeline  OK               5.22s
+28/62 dollama:rope_apply            OK               1.59s
+29/62 dollama:device_arena          OK               0.50s
+30/62 dollama:device_arena_pool_off OK               0.35s
+31/62 dollama:dit_misc              OK               1.56s
+32/62 dollama:cuda_smoke            OK               5.58s
+33/62 dollama:bias_add              OK               1.59s
+34/62 dollama:gemm_f32out           OK               4.10s
+35/62 dollama:attention             OK               9.25s
+36/62 dollama:tensor                OK              11.87s
+37/62 dollama:conv2d                OK              11.02s
+38/62 dollama:conv2d_batch_on       OK              11.43s
+39/62 dollama:attention_fast        OK              12.04s
+40/62 dollama:gemm                  OK              12.38s
+41/62 dollama:spsc_queue            OK              14.23s
+42/62 dollama:allocator             OK              15.08s
+43/62 dollama:clip                  OK              18.77s
+44/62 dollama:bitnet_d80m           OK              18.68s
+45/62 dollama:matting               OK              22.13s
+46/62 dollama:bitnet_int8           OK              26.22s
+47/62 dollama:scheduler             OK              26.92s
+48/62 dollama:pipeline              OK              30.58s
+49/62 dollama:wd14                  OK              44.43s
+50/62 dollama:bitnet_infer          OK              43.81s
+51/62 dollama:bitnet                OK              59.96s
+52/62 dollama:vae_decode            OK              15.21s
+53/62 dollama:unet                  OK              45.45s
+54/62 dollama:unet_fast             OK              14.21s
+55/62 dollama:lora_runtime          OK               0.22s
+56/62 dollama:diffusion             OK              42.60s
+57/62 dollama:diffusion_batch2      OK              66.62s
+58/62 dollama:pipeline_generator    OK               6.83s
+59/62 dollama:bitnet_gpu            OK               7.09s
+60/62 dollama:txt2img               OK               0.11s
+61/62 dollama:http                  OK               1.02s
+62/62 dollama:cli_generate          OK               8.11s
+
+Summary of Failures:
+
+23/62 dollama:groupnorm             FAIL             3.05s   exit status 1
+
+Ok:                61  
+Fail:              1   
+
+Full log written to E:\Develop\Projects\dollama\build\meson-logs\testlog.txt

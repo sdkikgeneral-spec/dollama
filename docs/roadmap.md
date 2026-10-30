@@ -343,6 +343,33 @@ proxy→実品質へ動かすこと**。**次レバー** (F-0b 後): reward 設�
 
 ---
 
+## Anima 研究トラック (A 系・非 SDXL 拡散アーキ) — 進行中
+
+**2026-10-22 ユーザー決裁で研究トラックとして採用**。**出荷既定は SDXL (`illustrious-xl`) のまま**
+(`DOLLAMA_BACKEND` 既定 "sdxl" 不変・既定の切替は別決裁)。Anima は Cosmos-Predict2 2B ベースの DiT
+(+ Qwen3 0.6B TE + Qwen-Image VAE + llm_adapter) で SDXL ではないため、自作 C++/CUDA/OV で新規実装する。
+ライセンス: **Anima 本体**は非商用 (CircleStone Labs Non-Commercial License v1.2 + NVIDIA Open Model License) だが、
+個人研究のため研究利用可 (`THIRD_PARTY_NOTICES.md` §2 の Anima 行)。**研究利用可と言えるのは Anima 本体のみ** —
+Qwen3 0.6B TE / Qwen-Image VAE / `hdae/diffusers-anima` のライセンスは**未取得** (`THIRD_PARTY_NOTICES.md`「未確認事項」節・
+anima-plan §7「ライセンス」項)。A5 の関門は下表 A5 行。ライセンス判断はユーザー決裁 (CLAUDE.md ルール 3 ④)。
+**状態・数値・方式の正本は `docs/anima-plan.md`** (本節は地図のみ・数値は同台帳と CLAUDE.md 計測表「Anima 研究トラック」)。
+
+状態は 2026-10-27 時点 (anima-plan §2「段一覧」準拠)・A2 行の A2-P 進捗のみ 2026-10-30 時点 (同 §2 A2 行と §5.3「結果」準拠)。
+
+| 段 | 実装物 | 状態 |
+|---|---|---|
+| A0 | 参照 golden ダンプ (FP32) + 活性値表 (`scripts/dollma_dump_anima_golden.py`) | ✅ 完了 (研究機実走・anima-plan §3) |
+| A1 | Qwen3 TE の OV IR 変換 + NPU/iGPU/CPU ベンチ + tokenizer 変換 (`scripts/dollma_convert_anima_text_encoder.py`) | 🟡 変換・ベンチは完了 (anima-plan §4)。**C++ グルー (`qwen3_encoder.hpp`)・test_anima_te は未着手** (計画上は A1 に含む)。グルーは A2 計画に含まれず未割当 (回収段は A3 以降の計画再提示時に決める) |
+| A2 | DiT 部品カーネル (A2-0 → A0' ∥ A2-1 → A2-2 → A2-3) | 🔄 A2 計画は 2026-10-23 ユーザー承認 (依頼者申告・承認の一次記録は repo 外)。**A2-0 / A0' / A2-1 は研究機実走済** (A2-0 の期待は未充足・anima-plan §5.1)。**準備段 A2-P は実装中** (2026-10-27 承認 (依頼者申告・承認の一次記録は repo 外)・anima-plan §5.3): R-a (P1 物差し・P2 名前対応表の研究機実走) は済で P1・P2 とも PASS・**P6 は「要」と判定され未実施**。R-b0 (K1〜K4・K6 のビルド + meson test = R-b の途中確認) は実施済で、**R-b は未完了** (K5・P3〜P5 未実装)。R-b0 の meson test では groupnorm の帯域ゲートが FAIL・単独再実行で OK (A2-1 時の meson test では同ゲートは PASS しており、原因は未確定)・K6 の golden 突合は 62 本走行では走ったか未確認だったが、2026-10-30 の別走で**合格** (§5.3「結果」R-b0)。**A2-2 は未着手** (A2-P の後、ハーネス設計案をユーザーに提示してから着手) |
+| A3 | DiT 全段 + adapter + flow sampler (`anima_dit.cu`・`flow_scheduler.hpp`) | 未着手。**A3 以降は計画未承認** (A2-2 の結果を見て再提示する想定) |
+| A4 | VAE decoder (`anima_vae.cu`) | 未着手 |
+| A5 | backend 結線 (`AnimaBackend`・明示選択時のみ・既定 SDXL 不変) + 研究機 e2e | 未着手。★**ライセンス関門** (ユーザー決裁): `THIRD_PARTY_NOTICES.md` で Anima を §1 へ移し "Built on NVIDIA Cosmos" 表示要否を判定 / HTTP 結線後に第三者へ提供する構成は CircleStone §1.c の除外 (b) に当たり得る (同ファイル「非商用ライセンスについて (Anima)」節・anima-plan §7) |
+| A6 | 記録 (roadmap・CLAUDE.md 計測表) | 未着手 (台帳 anima-plan の新設は A2-3 側で前倒し・本 roadmap 節も A6 の一部を前倒しした追加 (2026-10-30・依頼者申告のユーザー指示)) |
+
+**着手は CLAUDE.md ルール** (プランモード設計→承認→PL 振り分け)。研究機 GPU は排他 (暫定運用): どちらのトラックの実走も同時に走らせない・`GPU_BUSY.txt` があるあいだは別の GPU 実走を始めない (CLAUDE.md「環境」節)。
+
+---
+
 ## 将来の探索テーマ (バックログ)
 
 本線に載せないが研究価値があり時期未定の項目。設計エッセイの長文は `docs/roadmap-decisions.md`
@@ -389,4 +416,5 @@ proxy→実品質へ動かすこと**。**次レバー** (F-0b 後): reward 設�
 - `docs/cpu-topology.md` — CPU コアアフィニティ設定
 - `docs/hw-environment-spec.md` — HW 環境抽象化・対応環境マトリクス
 - `docs/training-spec.md` / `docs/dataset-spec.md` / `docs/measurements-log.md` — LM 訓練/データ/計測の完全版
+- `docs/anima-plan.md` — Anima 研究トラック (A0〜A6) の台帳 (状態・数値・方式の正本)
 - `docs/archives/investigation-log.md` — probe1〜10 調査ログ

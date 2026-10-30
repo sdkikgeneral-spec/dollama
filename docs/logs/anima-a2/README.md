@@ -1,6 +1,6 @@
 # docs/logs/anima-a2 — Anima A2 研究機実走ログ (R0〜R3・2026-10-27)
 
-台帳: `docs/anima-plan.md` §5.1 (結果欄と表下の補足)。本ファイルはログの所在と意味だけを書く。
+台帳: `docs/anima-plan.md` §5.1 (結果欄と表下の補足)。`prep/` (準備段 A2-P) は同 §5.3「結果」。本ファイルはログの所在と意味だけを書く。
 
 ## 実走条件
 
@@ -55,6 +55,27 @@ R0〜R3 は依頼者 (開発機セッション) の採番で、実行順を示�
   **`peakRAM_MB=4` は無効** (計測対象が実際の Python プロセスでない)。
 - `poll.txt`: 別ポーリングの最大値 1 行 (python WorkingSet 最大・空き物理メモリ最小・GPU 最大)。採取スクリプトは未回収で、開始時刻の記載も無い。
 - `health.py` / `health.log` / `health.json`: 研究機で実行した tf-bf16 物差しの健全性確認 (block {0,15,25,27} の出力 FP32 vs tfbf16 の rel_l2・cos 等)。
+
+### `prep/` (準備段 A2-P の R-a・回収 commit `93ece21`)
+- R-a = P1 物差し (`scripts/dollma_anima_a2_ruler.py`)・P2 名前対応表 (`scripts/dollma_anima_name_map.py`) の研究機実走 (スクリプト `ef510d9`)。
+  各 `*.log` 冒頭に `HEAD: ef510d9` と status 欄 (空)。CPU のみ・機械名・日付は `93ece21` 本文の記載で、ログには無い。
+- `p1/`・`p2/`・`ra.status`: 1 回目。`ra.status` の **`peakRAM_MB=4` は無効** (`93ece21` 本文の説明では venv ランチャーの親プロセスを測った)。所要秒は P1 40s / P2 449s。
+- `ram/`: 2 回目 (同じ内容の再走)。`ram/ra.status` の peak RAM (P1 2788MB / P2 12664MB) を台帳で採用 (有効性の根拠も `93ece21` 本文)。
+  `p1/` 配下の 5 ファイルは 2 系統でバイト同一・`anima_name_map.json` は `elapsed_sec` だけが異なる。
+- `p1/p1.log` (= 冒頭 3 行の HEAD 欄 + `p1.out`・`p1.out` と `ruler.txt` は同一): FP32 恒等式・massive token・tfbf16 vs FP32 の枝別指標・block25 logit の表。`ruler.json` は同じ値の機械可読版・
+  `ruler_manifest.json` は使用キーの tensor 内容 sha256 (68 キー)。`p1.err` は空。
+- `p2/p2.log` (= 冒頭 3 行の HEAD 欄 + `p2.out`): 規則被覆・bf16 bit 一致の集計。`anima_name_map.json` = Cosmos 名 → diffusers 名の対応表 (685 件・shape・dtype・bit_exact)。
+  `p2.err` は optimum の重複配布の警告 1 行のみ。
+
+### `prep/rb0/` (R-b の途中確認 R-b0・台帳 §5.3「結果」R-b0 と同じ commit で追加)
+- K1〜K4・K6 (`8b1f92c`) を含む研究機ビルドと meson test。R-b の完了ではない。6 ファイル:
+  - `compile.log`: ビルド (meson 再設定 + ninja) の出力 (exit code の記載なし)。
+  - `meson_test.log`: meson test 62 本走行のサマリと FAIL の出力 (呼び出しコマンドはログに無い・並列実行は実行者報告)。62 本中 OK 61 / FAIL 1 (groupnorm の multi-block 帯域ゲート)。
+  - `testlog.txt`: **groupnorm 単独再実行のほうの** testlog (meson が上書きするため 62 本走行の testlog は残っていない)。
+  - `groupnorm_solo.log`: groupnorm 単独再実行のサマリ (1/1 OK)。
+  - `k6_golden_golden_a2.log` / `k6_golden_golden.log`: `DOLLAMA_ANIMA_GOLDEN` を golden_a2 / golden に向けた `meson test anima_rope` の別走。
+    冒頭 l.1-4 に HEAD (`93ece21`)・`porcelain: []`・golden パス・date・host (ラッパ出力)。
+- 上の 4 ファイル (compile〜groupnorm_solo) には HEAD・porcelain の記載が無い (HEAD `93ece21`・clean は実行者報告)。
 
 ## このディレクトリに無いもの
 

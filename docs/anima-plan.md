@@ -18,13 +18,13 @@
 - ライセンス: CircleStone Labs Non-Commercial License v1.2 + NVIDIA Open Model License。個人研究で研究利用可
   (`THIRD_PARTY_NOTICES.md` §2 の Anima 行)。
 
-## 2. 段一覧 (状態は 2026-10-27 時点)
+## 2. 段一覧 (状態は 2026-10-27 時点・A2 行の A2-P R-a / R-b0 分のみ 2026-10-30 追記)
 
 | 段 | 内容 | 状態 |
 |---|---|---|
 | A0 | 参照 golden ダンプ (FP32) + 活性値表 + VAE conv3d→conv2d 検証 | ✅ 完了 (研究機実走 2026-10-22/23・スクリプト `b605f2a`・ログ `30a7a61`) |
 | A1 | Qwen3 TE の OV IR 変換 + NPU/iGPU/CPU ベンチ + tokenizer 変換 | 変換・ベンチは完了 (同上)。**C++ グルー (`qwen3_encoder.hpp`)・test_anima_te は未着手** (計画上は A1 に含む)。グルーは A2 計画に含まれず未割当 (回収段は A3 以降の計画再提示時に決める) |
-| A2 | DiT 部品カーネル (A2-0 → A0' ∥ A2-1 → A2-2 → A2-3) | **A2 計画 = 2026-10-23 ユーザー承認** (依頼者申告・承認の一次記録は repo 外)。**A2-0 / A0' / A2-1 は研究機実走済 (2026-10-27・§5.1)**・A2-0 の期待「0 化 0 件」は未充足。**A2-2 は未着手** (parity ハーネス未実装・A2-2 計画自体は 10-23 承認済みだが、2026-10-27 の A2 レビュー (§5.2) で物差し・部品の不足が指摘されたため (部品不足はソース確認済み・物差しの不足はレビューの算術 + 推測 + 判断)、先に準備段 A2-P (§5.3・2026-10-27 承認・実装中) を行い、その後ハーネス設計案をユーザーに提示してから着手)。本書 = A2-3 の前半 |
+| A2 | DiT 部品カーネル (A2-0 → A0' ∥ A2-1 → A2-2 → A2-3) | **A2 計画 = 2026-10-23 ユーザー承認** (依頼者申告・承認の一次記録は repo 外)。**A2-0 / A0' / A2-1 は研究機実走済 (2026-10-27・§5.1)**・A2-0 の期待「0 化 0 件」は未充足。**A2-2 は未着手** (parity ハーネス未実装・A2-2 計画自体は 10-23 承認済みだが、2026-10-27 の A2 レビュー (§5.2) で物差し・部品の不足が指摘されたため (部品不足はソース確認済み・物差しの不足はレビューの算術 + 推測 + 判断)、先に準備段 A2-P (§5.3・2026-10-27 承認・実装中) を行い、その後ハーネス設計案をユーザーに提示してから着手)。A2-P のうち R-a (P1 物差し・P2 名前対応表の研究機実走) は済 = P1 FP32 恒等式 PASS・P2 685/685 bit 一致 PASS・P6 は「要」と判定され未実施 (§5.3「結果」・スクリプト `ef510d9`・ログ `93ece21`)。R-b の途中確認 R-b0 (K1〜K4・K6 = `8b1f92c` のビルド + meson test) は済 = 62 本中 OK 61 / FAIL 1 (groupnorm の multi-block 帯域ゲート 244.173 < 300 GB/s・単独再実行は OK)・K 部品の test は全 OK・K6 の golden 突合は別走で合格 (golden_a2 / golden の 2 本とも max\|diff\| 2.08616e-06 ≤ 目安 1e-5)・**R-b は未完了** (§5.3「結果」R-b0・ログ `docs/logs/anima-a2/prep/rb0/`)。本書 = A2-3 の前半 |
 | A3 | DiT 全段 + adapter + flow sampler (`anima_dit.cu`・`flow_scheduler.hpp`) | 未着手。**A3 以降は計画未承認** (A2-2 の結果を見て再提示する想定) |
 | A4 | VAE decoder (`anima_vae.cu`・conv2d 畳み込み版) | 未着手 |
 | A5 | backend 結線 (`AnimaBackend`・`DOLLAMA_BACKEND=anima` / `--preset anima-base` のみ・既定 SDXL 不変) + 研究機 e2e | 未着手 |
@@ -231,7 +231,7 @@ FP32 のまま渡す前提)。照合の記録は `docs/logs/anima-a2/r0.log` (�
   | 27 | 3.75e-3 | 0.9999932 | 40,084 | なし |
 
   block 出力は残差が支配する量 (§7) なので、これは A2-2 の比較量 (delta・gate⊙y) ではなく物差しが壊れていないかの確認に留まる。
-  **b0 だけ rel_l2 が他より大きい理由**: レビュー (§5.2 重大 1) の説明は「残差が小さく、枝の誤差が露出する唯一の block だから」で、**推測** (再計算で確認可・未実施)。
+  **b0 だけ rel_l2 が他より大きい理由**: レビュー (§5.2 重大 1) の説明は「残差が小さく、枝の誤差が露出する唯一の block だから」で、**推測** (再計算で確認可・未実施)。→ 2026-10-30 追記: R-a (P1) の数値で検討した結果は §5.3「結果」の「b0 仮説」(「残差が小さく delta の誤差が out に露出」までは整合・「枝の誤差」と「唯一」は不支持)。
   b0 の出力 max\|ref\| (32.8) が他 block (最小 14,477) より 2 桁以上小さいことはログで確認済み。逆に b15/b25/b27 の値は bf16 残差丸めに支配されている見込み (§5.2)。
   → **この表 (block 出力の rel_l2) を A2-2 の閾値に使わない**。物差しは §5.3 の準備段 P1 で枝ごとに作り直す。
 - GPU used peak (nvidia-smi 3 秒ポーリング・GPU 全体の used で他プロセス分を含む・`gpu.status`): 再ダンプ 11641 / a2 12335 / a2_b 11549 MiB。
@@ -291,7 +291,7 @@ FP32 のまま渡す前提)。照合の記録は `docs/logs/anima-a2/r0.log` (�
 - 残差加算が bf16 で行われているのは**推測**。計画 (§5) は FP32 残差なので、out / delta を閾値にすると**甘い**。
 - tf-bf16 は block 入力の浮動小数 tensor をすべて bf16 化しており、embedded_timestep / temb も bf16 になる (rope だけ FP32)
   (`scripts/dollma_dump_anima_golden.py` `register_tf_bf16` の `cast_floats`・record-writer 確認) → gate の丸めが物差しに入る。
-- b0 が悪く見えるのは、残差が小さく枝の誤差が露出する唯一の block だから (**推測**・再計算で確認可)。
+- b0 が悪く見えるのは、残差が小さく枝の誤差が露出する唯一の block だから (**推測**・再計算で確認可)。→ 2026-10-30 追記: R-a (P1) の数値で検討した結果は §5.3「結果」の「b0 仮説」(「残差が小さく delta の誤差が out に露出」までは整合・「枝の誤差」と「唯一」は不支持)。
 - 対策 (再走不要): golden_a2 にある tfbf16 キー (`norm{1,2,3}_gate`・`attn1_out`・`attn2_out`・`ff_out`・キーの存在は meta `saved_keys` で確認) から
   FP32 で Σ gate⊙y を組み、枝ごとの rel_l2 を出して閾値を作り直す (レビューの対策案 → §5.3 の P1 で行う)。
 
@@ -335,7 +335,7 @@ FP32 のまま渡す前提)。照合の記録は `docs/logs/anima-a2/r0.log` (�
 ### 5.3 A2-P 準備段 (2026-10-27 承認)
 
 > 転記元: 開発機の plan ファイル `~/.claude/plans/misty-enchanting-hejlsberg.md` (**版管理外**・本節に転記した範囲が正本)。
-> 承認 = 2026-10-27 ユーザー (依頼者申告・承認の一次記録は repo 外)。K4 も計画承認で了承済み。状態: **実装中** (結果なし)。
+> 承認 = 2026-10-27 ユーザー (依頼者申告・承認の一次記録は repo 外)。K4 も計画承認で了承済み。状態: **実装中** (結果は R-a = P1・P2 の研究機実走・R-b の途中確認 R-b0 (K1〜K4・K6 のビルド + meson test)・K6 golden 突合の別走の分のみ・本節末尾「結果」)。
 
 **目的**: §5.2 の指摘 3 点 (物差しが甘い・バグ検出器が無い・部品不足) に対し、「物差し 2 層 + 不足部品 + A2-2 用の軽量 golden」を揃え、
 成果物をそのまま A2-2 ハーネスで使う。A2-2 ハーネス本体の設計 (この後別に提示) と A3 以降は範囲外。
@@ -380,7 +380,139 @@ fast_math 既定変更・push。K4 は計画承認で了承済み。
 標本が step0 cond・B=1・1 prompt のみ (B≥2 は K2 の合成テスト頼み・CFG 実データは A3) / RAM (P2 / P3 / P5 は数〜十数 GB) /
 embedding_gather の T5 weights 位置は A3 に持ち越し (準備段では触らない)。
 
-**結果**: (未実施)
+**結果**: R-a (P1・P2 の研究機実走) と R-b の途中確認 R-b0 (K1〜K4・K6 のビルド + meson test・本欄末尾) を記載。P3〜P6・K5・K7 の結果は本欄に無い (P6 は未実施・他は後段で記録)。
+
+> 出典の書式: ログは `docs/logs/anima-a2/prep/` からの相対パスと行番号 (l.N)。R-a のログ (`p1/`・`p2/`・`ram/`・`ra.status`) は回収 commit `93ece21`、
+> R-b0 のログ (`rb0/`) は本記録と同じ commit で入る。スクリプトの行番号は
+> `scripts/dollma_anima_a2_ruler.py` / `scripts/dollma_anima_name_map.py` (いずれも `ef510d9` から HEAD まで無変更 = `git diff ef510d9 HEAD -- scripts/` が空)。
+> 「算術」= record-writer がログの数値から計算した値 (スクリプトの出力ではない)。
+
+**R-a 実走条件**
+- コード: `p1/p1.log` l.1・`p2/p2.log` l.1 に `HEAD: ef510d9`。続く l.2 は空行・l.3 が `--- (end head/status)` で、status 出力欄は空と読める。
+  ただしこの見出しを書いたラッパは repo に無く、空行が `git status --porcelain` の空出力であることは一次で未確認
+  (「作業ツリー clean」は `93ece21` 本文の記載 = 二次)。
+- 機械・デバイス・実走日: ログに記載なし。`93ece21` 本文は「研究機 KIK-WIN-RTX58・CPU のみ・2026-10-27/28」(二次)。
+- 入力: P1 = `models\anima\golden_a2\anima_io.safetensors` (`p1/p1.log` l.4)・使用キーの sha256 manifest は `p1/ruler_manifest.json` (68 キー)。
+  P2 = `models\anima\split_files\diffusion_models\anima-base-v1.0.safetensors` (`p2/anima_name_map.json` l.3)。
+- 走行は 2 系統: 1 回目 = `p1/`・`p2/`・`ra.status` / 2 回目 = `ram/p1/`・`ram/p2/`・`ram/ra.status` (1 回目 / 2 回目の呼び分けは `93ece21` 本文による・ログに実行時刻は無い)。
+  - 出力の同一性 (開発機で `cmp` / `diff`): `p1.log`・`p1.out`・`ruler.json`・`ruler.txt`・`ruler_manifest.json` は 2 系統で**バイト同一**。
+    `anima_name_map.json` は `elapsed_sec` (l.14: 1 回目 445.3 / 2 回目 304.3) の 1 行だけが異なり、他は同一。本欄は 1 回目 (`p1/`・`p2/`) の行番号で引く (2 回目も同じ行に同じ値)。
+  - 所要秒・peak RAM は 2 回目 `ram/ra.status` の値を採る: P1 exit=0・**41s・2788MB** (l.1) / P2 exit=0・**307s・12664MB** (l.2)。
+    2 回目の値が有効 (python プロセスの WorkingSet 最大を測った) という根拠も `93ece21` 本文 (二次) で、計測ラッパは repo に無く一次未確認。
+    P2 の秒は 1 回目 449s → 2 回目 307s。2 回目はファイルキャッシュが温まっていた**疑い**があり (未確認)、307s をコスト見積りに使うと過小になりうる。
+    1 回目 `ra.status` は P1 40s / P2 449s・peakRAM_MB=4 (l.1-2) で、この peakRAM は無効 (`93ece21` 本文の説明では venv ランチャーの親プロセスを測っていた・計測ラッパは repo に無く一次未確認)。
+  - `p2/p2.err` は optimum の重複配布の警告 1 行のみ (l.1・2 回目も同じ)。`p1/p1.err` は空。
+
+**P1 物差し作り直し** — 合否: **FP32 恒等式 PASS (4 block)**・止める条件 (> 1e-4) には当たらず・**P6 = 要**
+- 凍結定数 (`p1/p1.log` l.5・`p1/ruler.json` l.3-7): massive = FP32 in_hidden の行 max\|x\| > **32** × median_t (行 max\|x\|)・
+  合格 rel_l2 ≤ **1e-6**・止める **1e-4**・(計画からの逸脱として追加された) ulp 救済基準 8.0 (`ruler.json` `IDENT_ULP_OK`)。
+- [1] FP32 恒等式 out − in vs Σ g⊙y (`p1/p1.log` l.9-12):
+
+  | block | rel_l2 | ulp_err (要素) | rel_l2 (vs out) | verdict |
+  |---|---|---|---|---|
+  | b0 | 1.687e-07 | 3.36 | 1.644e-07 | PASS |
+  | b15 | 3.411e-07 | 2.89 | 3.535e-08 | PASS |
+  | b25 | 3.499e-07 | 3.26 | 5.979e-08 | PASS |
+  | b27 | 5.766e-08 | 2.96 | 4.713e-08 | PASS |
+
+  4 本とも `PASS(ulp)` ではなく `PASS` = rel_l2 ≤ 1e-6 の分岐で通っている (判定順はスクリプト `analyze_block` の verdict 分岐・ulp 救済は使われていない)。
+- [2] massive token (`p1/p1.log` l.15-18): **該当は b15 の 12/4096 のみ** (b0 / b25 / b27 は 0/4096)。
+  b15 の行 max の median 6.043e+03・最大 2.512e+05・idx 先頭 8 個 = 4, 631, 829, 958, 1020, 2046, 2812, 3368 (l.16)。gate shape は 4 block とも `[1, 1, 2048]`。
+- [3] tfbf16 vs FP32・群 all の rel_l2 (4 block × 3 枝。cos・max_abs・token p99/max・rmsMAE と tfbf16 gate 版・massive / 非 massive 群は `p1/p1.log` の各 block 節):
+
+  | 量 | b0 (l.20-37) | b15 (l.67-84) | b25 (l.114-131) | b27 (l.161-178) |
+  |---|---|---|---|---|
+  | out_max_abs | 3.282e+01 | 2.515e+05 | 1.448e+04 | 4.008e+04 |
+  | in 行 max の median ([2] l.15-18) | 8.324e-01 | 6.043e+03 | 1.234e+04 | 8.922e+03 |
+  | tfbf16 恒等式 (bf16 残差丸め量) | 1.074e-02 | 2.659e-02 | 2.283e-02 | 3.815e-03 |
+  | bf16 丸め下限 (FP32 out を bf16 化) | 1.707e-03 | 1.396e-03 | 1.504e-03 | 1.652e-03 |
+  | out | 1.323e-02 | 2.863e-03 | 4.812e-03 | 3.753e-03 |
+  | delta (out − in) | 1.357e-02 | 2.624e-02 | 2.795e-02 | 4.574e-03 |
+  | Σ (fp32 gate) | 9.456e-03 | 9.463e-03 | 1.799e-02 | 2.538e-03 |
+  | attn1 y | 3.156e-03 | 5.807e-03 | 3.850e-03 | 2.085e-03 |
+  | attn2 y | 7.206e-03 | 8.695e-03 | 3.169e-02 | 2.557e-02 |
+  | ff y | 7.233e-03 | 5.969e-03 | 8.079e-03 | 4.723e-03 |
+  | attn1 g\*y (fp32 gate) | 1.532e-03 | 3.629e-03 | 2.810e-03 | 1.800e-03 |
+  | attn2 g\*y (fp32 gate) | 6.804e-03 | 8.488e-03 | 3.269e-02 | 4.083e-02 |
+  | ff g\*y (fp32 gate) | 3.143e-03 | 8.798e-03 | 1.000e-02 | 6.185e-03 |
+
+  b15 の massive 群 (12 token) では delta の rel_l2 が 9.876e-02 (l.87) で、非 massive 群 1.788e-02 (l.101) より大きい。
+- **b0 仮説** (§5.2「b0 が悪く見えるのは、残差が小さく枝の誤差が露出する唯一の block だから」= 推測) に対してログが示す範囲:
+  - スクリプトは b0 仮説の自動判定を出さない (`p1/p1.log` l.212-213 の [5] 判定は恒等式と P6 のみ)。以下は上表の数値の読みで、合否基準は計画に無い。
+  - b0 の枝 y の rel_l2 は 3.156e-03〜7.233e-03 で、他 3 block の枝 y (2.085e-03〜3.169e-02) の範囲内 = **枝の誤差が b0 だけ大きいわけではない**。
+  - out / delta の rel_l2 比 (算術): b0 0.97・b15 0.11・b25 0.17・b27 0.82。b0 では delta の誤差がほぼそのまま out に出ている
+    (in による希釈がほぼ無い)。言えるのはここまで。
+  - ★delta の誤差は枝の誤差だけではない: tfbf16 の delta には bf16 の残差加算丸めが入る (tfbf16 恒等式 = tfbf16 側の out − in と Σ g⊙y の不一致・
+    `dollma_anima_a2_ruler.py` l.329-332)。b0 では残差丸め量 1.074e-02 (l.21) と Σ (tf gate) 9.962e-03 (l.27) が同程度で、
+    out 1.323e-02・delta 1.357e-02 (l.25-26) は両者が混ざった値。よって「**枝の**誤差が露出」とは言えない (§5.2 の文言のうち「残差が小さく、delta の誤差が out に露出する」までがログと整合)。
+    計画方式 (§5) は FP32 残差なので、この丸め分は C++ 側では出ない前提 (計画の前提であって未実測)。
+  - 代理指標の注意: in の大きさ (行 max の median・絶対値) から比 (相対量) は予測できない。b27 は median 8.922e+03 (l.18) と大きいのに比 0.82
+    (out 3.753e-03・delta 4.574e-03・l.166-167)。in の絶対値が小さいことを b0 の比の説明に使っていない。
+  - 「**唯一の** block」の部分は支持されない: b27 も比 0.82。
+- [4] block25 attn1 logit (step0 cond・オフライン = q/k_normed + RoPE) (`p1/p1.log` l.209-210・`p1/ruler.json` l.1728-1750):
+  オフライン max **216.1411** (head, q, k) = (13, 1851, 64)・min −14.3237 / golden running max (全 step・meta) **216.7466**・min −19.5520。
+  オフライン max < running で一致せず → スクリプトの判定は「M0 < running = 最大は別 step か uncond (P6 要)」(l.210)・`p6_state` = **要**。
+  (判定規則 = `run` の logit 判定・許容 `LOGIT_MATCH_RTOL` 1e-4 (l.46): max が running max を許容超で上回るか min が running min を許容超で下回れば STOP (RoPE 適用 / layout の推定誤り)・max が許容超で下回れば「要」。STOP には当たっていない。)
+  - **P6 (GPU 1 本で step 特定) は未実施**。step0 以外だった場合の新 golden 追加はユーザー決裁で、**未決**。
+    最大がどの step / cond・uncond かはまだ分からない (スクリプトの文言は候補を述べたもので、特定ではない)。
+  - ★「要」はオフライン計算の正しさを検証していない: 判定は**超過だけを STOP にする非対称**で (`dollma_anima_a2_ruler.py` l.448-456)、
+    オフライン計算 (RoPE 適用・layout は `ef510d9` 本文で「推定のまま」) が誤って下振れしても「要」になる。
+    オフライン計算が正しいと言えるのは、**in-graph の step0 cond の最大がオフライン値 216.1411 と許容内で一致するときだけ**である
+    (スクリプトは running max / min としか比べておらず (l.453-456)、step0 cond の in-graph 値とは比べていない)。
+    したがって P6 では **step0 cond の in-graph 最大と 216.1411 の一致を必須の確認**とし、一致しなければ、全体の最大がどの step / cond・uncond にあるかに
+    かかわらずオフライン計算 (RoPE 適用 / layout) の誤りとする。一致した場合に限り、216.7466 の所在 (step0 以外の step か uncond) をスクリプトの文言どおりに読む
+    (2026-10-30 の再監査指摘による読み方。P6 の手順 (§5.3 計画表の P6 行) への反映は P6 着手時)。
+
+**P2 名前対応表** — 合否: **PASS** (全件 bf16 bit 一致)・止める条件 (名前変換以外の処理) には当たらず
+- 規則被覆 **685/685**・未対応 0・衝突 0 (`p2/p2.log` l.4)。bf16 bit 一致 **685/685** (l.5・`p2/anima_name_map.json` l.11 `n_bit_exact`)・PASS (l.6)。
+- 接頭辞: on-disk (Cosmos) 側の 685 件はすべて `net.` 始まり (JSON `map` のキー・例 `net.blocks.0.adaln_modulation_cross_attn.1.weight` = JSON l.16)。
+  ログ / JSON の `{'core': 'core.', 'llm_adapter': 'llm_adapter.'}` (l.5・JSON l.7-10) の `core` / `llm_adapter` は**スクリプト内部の root ラベル**で、on-disk の接頭辞ではない
+  (`dollma_anima_name_map.py` l.43 `ONDISK_PREFIX = "net."`・`cosmos_to_diffusers` l.76-95 が `net.` を外して root を決める・`detect_prefixes` l.131-145 が root ごとの diffusers 側接頭辞を候補から自動検出)。
+  実際の写像は `net.blocks.N.*` と `net.<top>` → diffusers **`core.*`** (`blocks` → `transformer_blocks` 等の書き換え込み)・`net.llm_adapter.*` → diffusers **`llm_adapter.*`** (残りの属性名は同一)。
+  件数 (算術・JSON `map` を開発機で集計): `core.*` 行き 567・`llm_adapter.*` 行き 118 (計 685)。
+- 1:1: on-disk 685・diffusers state_dict 685 (JSON l.4-5)・diffusers 側にだけある名前 0 件 (`diffusers_only` = [] ・JSON l.13)・`fails` = [] (JSON l.12)。
+  (注: ログ l.5 の「685 件 1:1」は表示用 f-string の固定文字列 (`dollma_anima_name_map.py` l.282) で計算値ではない。1:1 の根拠は上の JSON の値。)
+- 名前変換以外の処理 (reshape・分割・転置) の有無: **無し**。検証は対応先ごとに 存在 → 形状一致 → dtype 一致 → bf16 を int16 で view した `torch.equal` の順に行い、
+  どれか 1 つでも外れれば `fails` に理由付きで入る (`verify_against_state_dict`・l.148-186)。`fails` が空なので、685 件すべて同形状・同 dtype・bit 一致。
+- diffusers 側の state_dict は diffusers_anima で bf16 のまま CPU load した transformer のもの (`load_diffusers_transformer_sd`・l.199-211)。
+- 対応表の JSON (`p2/anima_name_map.json`) は `93ece21` で commit 済み (計画の「JSON を commit」)。
+
+**R-b0 (R-b の途中確認・K1〜K4・K6 = `8b1f92c` のビルドと meson test)** — **R-b の完了ではない** (K5・波 2 (P3 / P4 / P5) は未実装の段階での途中確認)
+> 出典: `docs/logs/anima-a2/prep/rb0/` (6 ファイル: `compile.log` / `meson_test.log` / `testlog.txt` / `groupnorm_solo.log` / `k6_golden_golden_a2.log` / `k6_golden_golden.log`)。
+
+- 実走条件: 機械は `testlog.txt` の継承環境 `COMPUTERNAME=KIK-WIN-RTX58`・`SSH_CONNECTION` あり (l.3)。日時 2026-10-30T19:31:42 は `testlog.txt` l.1 で、
+  これは**単独再実行 (groupnorm) の testlog** (meson は testlog.txt を上書きするため、62 本走行の testlog は残っていない)。
+  研究機 HEAD `93ece21` (`ef510d9..anima-a2` を bundle で同期・ff-only)・研究機での修正 commit 0・前後の `git status --porcelain` 空・`GPU_BUSY.txt` 削除は
+  **実行者報告 (二次)**。62 本走行と groupnorm 単独のログ (`compile.log`・`meson_test.log`・`testlog.txt`・`groupnorm_solo.log`) に HEAD・porcelain の記載は無い
+  (K6 golden 別走の `k6_golden_*.log` には l.1-2 にある・下の小項目)。
+- ビルド: `compile.log` に `FAILED` 0 件・`[94/95] Linking target src/test_cli_generate.exe` (l.1257) まで出力・続く meson test が `ninja: no work to do` (`meson_test.log` l.2)。
+  exit code はログに記載なし (compile exit 0 は実行者報告)。`fast_math: --use_fast_math (cuda) 有効`・`nvcc 13.3.33`・`sm_120` (`compile.log` 冒頭の meson 設定出力)。
+- meson test (並列・`meson_test.log`): **62 本中 OK 61 / FAIL 1** (l.110-111)。
+  - FAIL = **groupnorm** (l.23): 数値テスト (known / random / affine / inplace / edges / mb_parity / mb_bitexact / silu BIT-EXACT) は全 PASS (l.30-52) で、
+    落ちたのは multi-block 帯域ゲート `multi-block BW 244.173 GB/s < 300 GB/s (gate)` (l.57・l.62)。
+  - 単独再実行: `groupnorm_solo.log` で 1/1 OK (l.4-7)・同じ bench は **468.114 GB/s** (`testlog.txt` l.39)。
+  - groupnorm のソース・閾値は無変更: `git log ef510d9..93ece21 -- src/kernels/groupnorm.cu src/tests/test_groupnorm.cu` は空・閾値 300 は `src/tests/test_groupnorm.cu` l.752。
+    原因は**未確定**。並列実行の負荷という見方は推測で (並列 244.173 / 単独 468.114 の対比以上の切り分けはしていない)、反証側の一次データもある:
+    A2-1 の並列 meson test (HEAD `7c9462e`) では同じゲートが **443.11 GB/s で PASS** (`docs/logs/anima-a2/a2-1/testlog.txt` l.458・l.462・`a2-1/test1.log` l.29 で groupnorm OK)。
+    並列実行でも通ったり落ちたりする flaky なゲートの可能性がある (これも推測)。
+  - K 部品の test (`8b1f92c` が触った test): K1 `attention_fast` OK (l.81)・K2 `ln_modulate` OK (l.25)・`gated_residual_add` OK (l.67)・K3 `activation` OK (l.21)・
+    K4 `gemm_f32out` OK (l.76)・K6 `anima_rope` OK (l.13)。OK の test は stdout が `meson_test.log` に出ないため、ケース別の値はこのログからは読めない。
+  - ★K6 の **golden 突合 (`dit_rope_cos/sin`) は走ったか未確認**: `test_anima_rope.cpp` の `test_golden` は `DOLLAMA_ANIMA_GOLDEN` 未設定なら `[SKIP]` で抜けて OK になる (l.246-252)。
+    62 本走行の環境はログに無く、単独再実行の継承環境 (`testlog.txt` l.3) にも `DOLLAMA_ANIMA_GOLDEN` は無い。§5.3 K6 の合格 (golden と max\|diff\| ≤ 1e-5) は**未判定**として扱う。
+    → **2026-10-30 の別走で golden 突合を実行・K6 合格** (下の小項目)。上の「62 本走行で走ったか未確認」は 62 本走行についての記録として残す。
+  - **K6 golden 突合 (別走・`rb0/k6_golden_golden_a2.log` / `rb0/k6_golden_golden.log`)**: 各ログ冒頭 (l.1-4) に HEAD `93ece21e7e6c8b5005e4e54986debdd58f2a8255`・
+    `porcelain: []`・`DOLLAMA_ANIMA_GOLDEN` のパス・date (2026-10-30T19:42:54 / 19:42:57 +09:00)・host `KIK-WIN-RTX58` (ラッパ出力なので HEAD・porcelain はここでは一次)。
+    golden は 2 本: `models\anima\golden_a2\anima_io.safetensors` と `models\anima\golden\anima_io.safetensors` (各 l.3)。`meson test anima_rope` 1 本ずつ (ビルドは `ninja: no work to do`・l.6)。
+    - 結果は 2 本とも同一: `[golden] shape cos=[4096,128] elements=524288` (l.15)・**max\|diff\| = 2.08616e-06** at flat index 7852 (row 61, col 44) (l.16)・
+      `[test_anima_rope] ALL PASSED` (l.17)・1/1 OK (l.19, l.22-23)・WARN 行なし。
+    - max\|diff\| は cos と sin の両方の差の最大 (`src/tests/test_anima_rope.cpp` l.273-284)・判定は > 1e-4 で FAIL / > 1e-5 で WARN (l.287-294)。
+      2.08616e-06 は計画 K6 の目安 ≤ 1e-5 以内 = **K6 合格** (止める条件 > 1e-4 には当たらず)。
+    - 純 C++ test (CUDA 不要) のため `GPU_BUSY.txt` は立てていない (実行者報告)。
+  - 既知例外 (§5.1 の `tokenizers.dll` SKIP 2 本・`scheduler` TIMEOUT): `scheduler` は OK 26.92s (l.89) で TIMEOUT は出ていない・`meson_test.log` に meson 判定の SKIP / TIMEOUT 行は無い。
+    ただし `tokenizers.dll` の `[SKIP]` は過去も exit 0 = OK 扱いの test 内出力で、OK test の stdout はこのログに出ないため、`text_conditioner` (l.4)・`txt2img` (l.102) が今回内部で SKIP したかは**ログからは不明**
+    (「今回出ず」は実行者報告)。
+
+**この時点で未実施・未決のもの** (順序 ③ 以降): P3 / P4 / P5・K5・R-b (R-b0 は途中確認のみ)・**P6 の実行**・P6 の新 golden 追加の決裁・枝出力 FP16 / FP32 の決定・A2-2 ハーネス設計案の提示。
 
 
 ## 6. 構造の確定値 (diffusers 0.38.0 現物照合・A2-2 の golden 突合で最終確認)
@@ -438,6 +570,21 @@ embedding_gather の T5 weights 位置は A3 に持ち越し (準備段では触
   §5.3 と整合 (枝出力は P3 で推奨・最終決定はユーザー)。重大 1 を「レビューの見立て」とし、delta は health.py で測っていない旨を追記。「判明」→「指摘」。
 - 2026-10-27 (3 回目監査の是正・record-writer): §5.3 P4 の往復集合を 3 通りに (計画原文の「2,246」を引用し、qk-norm 重み FP16 確定の経緯を注記)・P3 に qk-norm FP16 を明記・
   方針に計画「検証」節から脱落していた 2 点 (HEAD 一致 + `git status --porcelain` 空の報告・CPU 重実走の時間ずらし) を追加。
+- 2026-10-30 (R-a 記録・record-writer): §5.3「結果」に A2-P R-a (P1・P2 の研究機実走・研究機 HEAD `ef510d9`・ログ `93ece21`) を記載
+  (数値はすべて `docs/logs/anima-a2/prep/` から行番号付きで転記・peak RAM / 秒は 2 回目 `ram/ra.status` を採用・1 回目の peakRAM 4MB は無効と明記・
+  2 系統の出力は `anima_name_map.json` の elapsed_sec 以外同一)。P1 = FP32 恒等式 4 block PASS・massive は b15 の 12/4096 のみ・b0 仮説は「残差が小さく露出」と整合するが
+  「唯一」は不支持 (b27)・P6 は「要」と判定・**未実施**。P2 = 685/685 bf16 bit 一致 PASS・名前変換以外の処理なし。§5.3 冒頭の状態と §2 の A2 行を最小限更新。K 系の結果は記載しない (後段)。
+  同日 record-auditor 指摘 (条件付き PASS・中 3 / 軽微 3) の是正: P2 接頭辞の向き (on-disk は全件 `net.`・`core` / `llm_adapter` は root ラベル) を是正・
+  b0 仮説の読みを「delta の誤差が out に露出」までに限定 (delta に bf16 残差丸めが混在・in の絶対値は比の代理にならない b27 反例を明記)・
+  P6「要」がオフライン計算の正しさを検証しない非対称判定である旨と P6 の 2 つの選択肢を追記・2 回目 `ra.status` の有効性も二次である旨と
+  P2 秒 307s のキャッシュ疑いを注記・§5.1 / §5.2 の b0 仮説に §5.3 への参照を追記 (旧文は残す)・R-b0 (K1〜K4・K6 のビルド + meson test 62 中 61 OK / groupnorm 帯域ゲート FAIL・単独 OK) を記録
+  (スコープ拡大は依頼者の許可による・R-b の完了ではない・K6 golden 突合は未確認)。
+  同日追記: §2 の見出しと A2 行に R-b0 を 1 文追記・K6 golden 突合の別走 (`rb0/k6_golden_*.log`・2 本とも max|diff| 2.08616e-06・合格) を §5.3 R-b0 に記録し、§2 と「未実施・未決」一覧から「K6 golden 突合 未判定 / の確認」を外した。
+  同日 再監査 (条件付き PASS・中 2 / 軽微 3) の是正: §5.3 冒頭の状態行を R-a・R-b0・K6 golden 別走を含む内容に更新・P6 の読み方を「step0 cond の in-graph 最大と
+  216.1411 の一致を必須確認・不一致なら最大の所在によらずオフライン計算の誤り」に書き直し (旧「選択肢は 2 つ」は網羅でなかった)・rb0 の HEAD / porcelain 不記載の対象を
+  62 本走行と groupnorm 単独のログに限定・groupnorm 帯域ゲート FAIL に A2-1 の並列 PASS (443.11 GB/s) を反証側として併記 (原因は未確定)・
+  rb0 ログが本記録と同じ commit で入る前提で「未追跡 / 未 commit」の文言を外し、出典の書式を R-a (`93ece21`) と R-b0 (同一 commit) に分けた。
+  `docs/logs/anima-a2/README.md` に `prep/` と `prep/rb0/` の節を追記。
 - 2026-10-27: A0' 行と A2-2 行の bf16 物差しを実装 (`scripts/dollma_dump_anima_golden.py` の `register_tf_bf16`・`validate_args`・`compare_common`) に合わせて是正。旧記述「bf16 実行版を同 capture で 1 本」は full-bf16 run (`--dtype bf16`) と読め、A2 判定に使うのは teacher-forcing (`--tf-bf16`) のほう。数値は未実走のため無し。
 
 - 2026-10-23: record-auditor 指摘 (重大 1・中 3・軽微 5) の是正。A1 を「完了」から「変換・ベンチ完了 / グルー未着手」へ、A2 承認主体・A3 以降未承認を明記、git status の列挙を削除、ライセンス除外 (b) を追記、TE token0 の記述・変調経路 FP32 の機序を補正。
