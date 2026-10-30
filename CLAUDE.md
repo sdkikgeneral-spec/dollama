@@ -178,23 +178,12 @@ CLIP-L/G は NPU なので VRAM を食わず、自作 LM 33M は ~66MB。probe10
 | A1 Qwen3 0.6B TE → OV FP16 IR `[1,128]` | 中央値 (N=100・n=41) **NPU 56.2ms** / iGPU 62.6 / CPU 128.8ms・rel_max NPU 1.1% (cos_min 0.99987) / CPU 7.2e-5・tokenizer E-1 16 本一致・L=64 は未測定 (A5) | (dollma_convert_anima_text_encoder) |
 | A2-0 / A0' / A2-1 (研究機 2026-10-27・HEAD `7c9462e`) | A2-0: 685 tensor 全 BF16・inf 0・FP16 cast で 0 化 **7,945** (期待「0 化 0」**未充足**・方式判断は A2-2 後にユーザー) / A0': 既存 golden と 166/166・プロセス跨ぎ 670/670 BIT-EXACT・tf-bf16 物差し 4 block・追加 hook 段は全て FP16 可 (max 399) / A2-1: 新規 6 test 全 PASS・meson 60/61 OK (うち SKIP 2 本 = tokenizers.dll・exit 0 / scheduler TIMEOUT・単独 OK)・部品ベンチは性能値にしない (台帳 §5.1) | (dollma_check_anima_weight_range / dollma_dump_anima_golden) / 新規 test 6 本 (test_ln_modulate 等) |
 
-## 次のタスク (現在地・2026-10-20)
+## 次のタスク
 
-> 完了済みの段は `docs/roadmap.md` の各 Phase 節と上の計測表。状態の正本は各台帳。ただし `docs/image-quality-plan.md` 項目一覧の
-> E-2.5「未 commit」は陳腐化しており、下の記述 (2026-10-20 に git で確認) のほうが新しい (E-4 行は 2026-10-22 に台帳側を更新済)。
+**正本は `docs/roadmap.md` 冒頭 3 節** (マイルストーン (今どこ) / あなたの判断待ち / 次にエージェントがやること) と、その下の「トラックの状態」表 (トラックごとに 状態 / 今の段 / 次の 1 手 / 待ち)。作業を始める前にまずそこを読む。
+状態・数値の正本は各台帳 (表の各行からリンク)。本書には次の一手を書かない (二重管理しない・2026-10-30 ユーザー決裁)。
 
-- **Anima 研究トラック (2026-10-22 採用・開発機セッションの中心)**: A0 参照 golden → A1 TE を NPU → A2 DiT 部品カーネル → A3 DiT 全段+flow sampler →
-  A4 VAE decoder → A5 backend 結線 (明示選択時のみ・既定 SDXL 不変) → A6 記録。**A0 完了・A1 は変換/ベンチ完了** (C++ グルー `qwen3_encoder.hpp`・test_anima_te は未着手) (スクリプト `b605f2a`・研究機ログ `30a7a61`)・**A2 計画 = 2026-10-23 ユーザー承認**・**A2-0 / A0' / A2-1 は研究機実走済 (2026-10-27・A2-0 の 0 化期待は未充足)**・**A2-2 は未着手** (2026-10-27 レビューで物差し・部品の不足を指摘 → **準備段 A2-P 承認済・実装中** → ハーネス設計案をユーザーに提示してから着手・台帳 §5.2/§5.3)・**A3 以降は計画未承認** (A2-2 結果を見て再提示する想定)。台帳 `docs/anima-plan.md`。
-- **速度 — G-14k (attention FA2・`docs/g14k-plan.md`)**: S0 実施中・**S1〜S4 未着手** (2026-09-20 合流時点・以後 commit なし)。resnet ≤0.95s は未達。
-- **画質 — E 系 (`docs/image-quality-plan.md`)**: E-0 ✅ `2d442b3` / E-1 merge 済 (DoD 判定未実施) / E-2 ✅ `4ad8f87` / E-2.5 T1 merge 済 `2fa0c95` (レビュー記録なし・判定なし) /
-  E-3・E-5 は発火条件充足 (**着手決裁ではない**) / **E-4 = 評価走行・記録済 (2026-10-22・既定変更なし)**: 旧 v1/v2 比較は VAE scaling 交絡で無効 → scaling 2 値 × SDXL 4 preset 再走。3 軸を通った preset 差 0・DoD 3 未充足・どちらの scaling が正しいかは未確定 (台帳 E-4 節「現況 (2026-10-22)」)。
-  2-6 残件: HTTP API の preset フィールド / UI の preset 選択 (未着手)。
-- **Phase 4 (`docs/f0b-reverification-plan.md`)**: F-0b 再検証の残 = GPU 実走 (σ_seed 算出済・未起票) / anatomy 死軸の分解能診断 / 次レバー (reward 設計・日本語条件付け・SDXL seed 制御) / 自作 LM 段の結線。
-- **四肢崩れの切り分け (2026-10-22 ユーザー指示で計画入り・未着手・Anima A0/A1 の後に研究機で)**: 疑い = negative の重複 (評価ハーネスの `NEGATIVE_COMMON` (`scripts/dollma_eval_image_grid.py` l.75-78) と preset `negative_prefix` の重複・出荷経路の `join_preset_prefix` は単純連結・例 `docs/logs/e4-rerun/*/log/animagine-xl-4__p1__seed1000__cfg0.log` l.19) / 評価走行は全 preset で既定 CFG 7.5 (未指定時の既定・`sdxl_backend.hpp:57`)・20 step (ノブは E-2 で露出済・E-2 T2 は illustrious-xl のみ・recall 主・worst_anatomy は参考 (0.18215 下)) / sampler は Euler のみ (`scheduler.hpp`) / VAE scaling で worst_anatomy (Limbs 単軸) が 1 桁動いた / 全身も 1024² 正方形 / 自作 vs diffusers の最終画像比較が未実施。
-  切り分け方法は**案 (未承認・ユーザー指示は計画入りのみ)**: 同 seed で ① diffusers 推奨設定 ② diffusers を dollama 同条件 ③ dollama の 3 本を比べ、モデル限界・設定要因・自作実装要因を分ける。物差し = Limbs 軸 (妥当性未検証・他 7 軸は死軸) + Strata VLM 判定 or ユーザー目視ラベル。
-- バックログ: 部位構造化プロンプト (**未起票**)。
-
-台帳索引: `docs/roadmap.md` (全体) / `docs/fast-mode-plan.md` (G-0〜G-8k) / `docs/g10k-plan.md` (G-10k・陰性) / `docs/g14k-plan.md` (G-14k) /
+台帳索引: `docs/roadmap.md` (地図・次の一手) / `docs/roadmap-completed.md` (完了段の段表) / `docs/fast-mode-plan.md` (G-0〜G-8k) / `docs/g10k-plan.md` (G-10k・陰性) / `docs/g14k-plan.md` (G-14k) /
 `docs/image-quality-plan.md` (E-0〜E-5) / `docs/f0b-reverification-plan.md` (Z-1〜Z-5) / `docs/q2-quality-branch-plan.md` (Q-2) / `docs/anima-plan.md` (Anima A0〜A6) / `docs/measurements-log.md` (計測全文)
 
 ## 実装作業のルール
@@ -204,6 +193,9 @@ CLIP-L/G は NPU なので VRAM を食わず、自作 LM 33M は ~66MB。probe10
 3. **ゴールが設定された場合、各段の承認は `project-leader` が行ってよい** (ユーザーへの判断依頼は PL が迷ったときのみ)。ただし **① 既定値の変更** (既定 preset・既定ノブ・VAE scaling 等、出荷画像のビットが変わるもの) **② 正典の差し替え** (正典重み・golden) **③ push ④ ライセンス判断** はユーザー決裁を要し、PL も承認できない。エージェントは実数値と推奨の提示までに留め、**中継された承認を根拠にしない** (`docs/image-quality-plan.md` E-0 DoD 3 と同旨)。
 4. **記録 (docs / CLAUDE.md 計測表 / commit 本文) の執筆・是正は `record-writer`、その検査は `record-auditor` に分ける。** 同一主体に書かせて検査させない (G-8k S5 で是正が新しい誤りを持ち込む形が 5 ラウンド連続で起き、毎回この分離が検出した)。
 5. **コンポーネントを実装したら、必ずテストも実装し、緑を確認してから完了とする。** C++/`.cu` = `src/tests/test_<component>.*` + `meson test -C build` / C# = `ui.Tests/` + `dotnet test ui.Tests/Dollama.Ui.Tests.csproj` / Python = `scripts/test_dollma_*.py`・`scripts/tests/` (`python -m pytest <file> -q`・torch 依存のものは `py -3.12 -m pytest`)。規約は `docs/testing.md`。
+6. **`docs/roadmap.md` は地図**。冒頭 3 節 (マイルストーン / あなたの判断待ち / 次にエージェントがやること) と「トラックの状態」表を常に最新に保ち、段が進んだ・決裁が出たときは**同じ commit で**更新する。
+   各セル 1〜2 文の平易な日本語。出典・但し書き・数値は各台帳へ、完了した段の段表・経緯は `docs/roadmap-completed.md` / `docs/roadmap-decisions.md` へ**移す** (消さない)。
+   状態の正本は各台帳、次の一手の正本は roadmap の冒頭 3 節と同表 (本書「次のタスク」節はポインタのみ)。roadmap と台帳が食い違えば台帳に合わせて roadmap を直す。
 
 ## コーディング規約
 

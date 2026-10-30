@@ -1,0 +1,57 @@
+HEAD=c777281
+porcelain=[]
+date=2026-10-30T20:05:38.9617985+09:00
+host=KIK-WIN-RTX58
+[gated_residual_add f16-y B2 T4096 C2048] PASSED (max_abs=0.625 max diff/allow=0.593902)
+[gated_residual_add f32-y B2 T4096 C2048] PASSED (max_abs=0.515625 max diff/allow=0.591759)
+[gated_residual_add f16-y B2 T512 C1024] PASSED (max_abs=0.355835 max diff/allow=0.582372)
+[gated_residual_add f32-y B1 T3 C7 (odd)] PASSED (max_abs=0.06604 max diff/allow=0.424961)
+[gated_residual_add_ld f16-y B2 T256 C2048 ld=3C] PASSED (max_abs=0.125 max diff/allow=0.29796)
+[gated_residual_add_ld f32-y B2 T256 C2048 ld=3C] PASSED (max_abs=0.125 max diff/allow=0.297681)
+[gated_residual_add frozen(7c9462e) vs old-port f16-y bit-exact B=1 T=64 C=2048] PASSED
+[gated_residual_add frozen(7c9462e) vs ld-port(ld=C) f16-y bit-exact B=1 T=64 C=2048] PASSED
+[gated_residual_add frozen(7c9462e) vs old-port f16-y bit-exact B=2 T=64 C=2048] PASSED
+[gated_residual_add frozen(7c9462e) vs ld-port(ld=C) f16-y bit-exact B=2 T=64 C=2048] PASSED
+[gated_residual_add frozen(7c9462e) vs old-port f16-y bit-exact B=3 T=17 C=2048] PASSED
+[gated_residual_add frozen(7c9462e) vs ld-port(ld=C) f16-y bit-exact B=3 T=17 C=2048] PASSED
+[gated_residual_add frozen(7c9462e) vs old-port f16-y bit-exact B=1 T=1 C=1] PASSED
+[gated_residual_add frozen(7c9462e) vs ld-port(ld=C) f16-y bit-exact B=1 T=1 C=1] PASSED
+[gated_residual_add frozen(7c9462e) vs old-port f16-y bit-exact B=1 T=5 C=33] PASSED
+[gated_residual_add frozen(7c9462e) vs ld-port(ld=C) f16-y bit-exact B=1 T=5 C=33] PASSED
+[gated_residual_add frozen(7c9462e) vs old-port f16-y bit-exact B=2 T=3 C=255] PASSED
+[gated_residual_add frozen(7c9462e) vs ld-port(ld=C) f16-y bit-exact B=2 T=3 C=255] PASSED
+[gated_residual_add frozen(7c9462e) vs old-port f16-y bit-exact B=1 T=4 C=256] PASSED
+[gated_residual_add frozen(7c9462e) vs ld-port(ld=C) f16-y bit-exact B=1 T=4 C=256] PASSED
+[gated_residual_add frozen(7c9462e) vs old-port f16-y bit-exact B=2 T=4 C=257] PASSED
+[gated_residual_add frozen(7c9462e) vs ld-port(ld=C) f16-y bit-exact B=2 T=4 C=257] PASSED
+[gated_residual_add frozen(7c9462e) vs old-port f16-y bit-exact B=1 T=7 C=513] PASSED
+[gated_residual_add frozen(7c9462e) vs ld-port(ld=C) f16-y bit-exact B=1 T=7 C=513] PASSED
+[gated_residual_add frozen(7c9462e) vs old-port f16-y bit-exact B=2 T=3 C=4097] PASSED
+[gated_residual_add frozen(7c9462e) vs ld-port(ld=C) f16-y bit-exact B=2 T=3 C=4097] PASSED
+[gated_residual_add frozen(7c9462e) vs old-port f16-y bit-exact B=2 T=4096 C=2048] PASSED
+[gated_residual_add frozen(7c9462e) vs ld-port(ld=C) f16-y bit-exact B=2 T=4096 C=2048] PASSED
+[gated_residual_add frozen(7c9462e) vs old-port f32-y bit-exact B=1 T=64 C=2048] PASSED
+[gated_residual_add frozen(7c9462e) vs ld-port(ld=C) f32-y bit-exact B=1 T=64 C=2048] PASSED
+[gated_residual_add frozen(7c9462e) vs old-port f32-y bit-exact B=2 T=64 C=2048] PASSED
+[gated_residual_add frozen(7c9462e) vs ld-port(ld=C) f32-y bit-exact B=2 T=64 C=2048] PASSED
+[gated_residual_add frozen(7c9462e) vs old-port f32-y bit-exact B=3 T=17 C=2048] PASSED
+[gated_residual_add frozen(7c9462e) vs ld-port(ld=C) f32-y bit-exact B=3 T=17 C=2048] PASSED
+[gated_residual_add frozen(7c9462e) vs old-port f32-y bit-exact B=1 T=1 C=1] PASSED
+[gated_residual_add frozen(7c9462e) vs ld-port(ld=C) f32-y bit-exact B=1 T=1 C=1] PASSED
+[gated_residual_add frozen(7c9462e) vs old-port f32-y bit-exact B=1 T=5 C=33] PASSED
+[gated_residual_add frozen(7c9462e) vs ld-port(ld=C) f32-y bit-exact B=1 T=5 C=33] PASSED
+[gated_residual_add frozen(7c9462e) vs old-port f32-y bit-exact B=2 T=3 C=255] PASSED
+[gated_residual_add frozen(7c9462e) vs ld-port(ld=C) f32-y bit-exact B=2 T=3 C=255] PASSED
+[gated_residual_add frozen(7c9462e) vs old-port f32-y bit-exact B=1 T=4 C=256] PASSED
+[gated_residual_add frozen(7c9462e) vs ld-port(ld=C) f32-y bit-exact B=1 T=4 C=256] PASSED
+[gated_residual_add frozen(7c9462e) vs old-port f32-y bit-exact B=2 T=4 C=257] PASSED
+[gated_residual_add frozen(7c9462e) vs ld-port(ld=C) f32-y bit-exact B=2 T=4 C=257] PASSED
+[gated_residual_add frozen(7c9462e) vs old-port f32-y bit-exact B=1 T=7 C=513] PASSED
+[gated_residual_add frozen(7c9462e) vs ld-port(ld=C) f32-y bit-exact B=1 T=7 C=513] PASSED
+[gated_residual_add frozen(7c9462e) vs old-port f32-y bit-exact B=2 T=3 C=4097] PASSED
+[gated_residual_add frozen(7c9462e) vs ld-port(ld=C) f32-y bit-exact B=2 T=3 C=4097] PASSED
+[gated_residual_add frozen(7c9462e) vs old-port f32-y bit-exact B=2 T=4096 C=2048] PASSED
+[gated_residual_add frozen(7c9462e) vs ld-port(ld=C) f32-y bit-exact B=2 T=4096 C=2048] PASSED
+[bench_gated_residual_add] f16-y B=2 T=4096 C=2048 median=0.20144 ms BW=832.864 GB/s (N=20)
+[test_gated_residual_add] ALL PASSED
+exit=0

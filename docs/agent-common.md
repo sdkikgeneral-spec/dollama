@@ -140,7 +140,7 @@ MESON="/c/Users/sdkik/AppData/Local/Python/pythoncore-3.14-64/Scripts/meson.exe"
 |---|---|
 | `CLAUDE.md` | 芯の確定事項と代表数値のみ (肥大させない) |
 | `docs/measurements-log.md` | 計測の全文・条件・採否理由 |
-| `docs/roadmap.md` | Phase ごとの段・状態・経緯 |
+| `docs/roadmap.md` | 地図: 冒頭「マイルストーン (今どこ)」「あなたの判断待ち」「次にエージェントがやること」+ 詳細側の「トラックの状態」表と各トラックの段 (経緯は `docs/roadmap-decisions.md`・完了 Phase の段表は `docs/roadmap-completed.md`) |
 | `docs/training-spec.md` / `docs/dataset-spec.md` | 訓練・データの手順と再現コマンド |
 | `docs/testing.md` | テスト規約 |
 | `docs/character-bible-spec.md` | キャラ設定の構造・出力仕様 |

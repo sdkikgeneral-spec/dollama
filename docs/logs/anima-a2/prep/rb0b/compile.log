@@ -1,0 +1,1148 @@
+HEAD=c777281
+porcelain=[]
+date=2026-10-30T20:00:53.4276750+09:00
+host=KIK-WIN-RTX58
+ninja: Entering directory `E:/Develop/Projects/dollama/build'
+[1/89] Compiling C++ object src/test_anima_rope.exe.p/tests_test_anima_rope.cpp.obj
+../src/tests/test_anima_rope.cpp(248): warning C4996: 'getenv': This function or variable may be unsafe. Consider using _dupenv_s instead. To disable deprecation, use _CRT_SECURE_NO_WARNINGS. See online help for details.
+[2/89] Compiling Cuda object src/test_vae_decode.exe.p/kernels_gemm.cu.obj
+cl : コマンド ライン warning D9025 : '/std:c++20' より '/std:c++14' が優先されます。
+gemm.cu
+cl : コマンド ライン warning D9025 : '/std:c++20' より '/std:c++14' が優先されます。
+gemm.cu
+gemm.cu
+cl : コマンド ライン warning D9025 : '/std:c++20' より '/std:c++14' が優先されます。
+tmpxft_00007d14_00000000-7_gemm.cudafe1.cpp
+[3/89] Compiling Cuda object src/dollama.exe.p/kernels_conv2d.cu.obj
+cl : コマンド ライン warning D9025 : '/std:c++20' より '/std:c++14' が優先されます。
+conv2d.cu
+cl : コマンド ライン warning D9025 : '/std:c++20' より '/std:c++14' が優先されます。
+conv2d.cu
+conv2d.cu
+cl : コマンド ライン warning D9025 : '/std:c++20' より '/std:c++14' が優先されます。
+tmpxft_00001838_00000000-7_conv2d.cudafe1.cpp
+[4/89] Compiling Cuda object src/test_unet.exe.p/kernels_gemm.cu.obj
+cl : コマンド ライン warning D9025 : '/std:c++20' より '/std:c++14' が優先されます。
+gemm.cu
+cl : コマンド ライン warning D9025 : '/std:c++20' より '/std:c++14' が優先されます。
+gemm.cu
+gemm.cu
+cl : コマンド ライン warning D9025 : '/std:c++20' より '/std:c++14' が優先されます。
+tmpxft_00002a9c_00000000-7_gemm.cudafe1.cpp
+[5/89] Compiling Cuda object src/test_gemm_f32out.exe.p/kernels_gemm.cu.obj
+cl : コマンド ライン warning D9025 : '/std:c++20' より '/std:c++14' が優先されます。
+gemm.cu
+cl : コマンド ライン warning D9025 : '/std:c++20' より '/std:c++14' が優先されます。
+gemm.cu
+gemm.cu
+cl : コマンド ライン warning D9025 : '/std:c++20' より '/std:c++14' が優先されます。
+tmpxft_0000813c_00000000-7_gemm.cudafe1.cpp
+[6/89] Compiling Cuda object src/dollama.exe.p/kernels_gemm.cu.obj
+cl : コマンド ライン warning D9025 : '/std:c++20' より '/std:c++14' が優先されます。
+gemm.cu
+cl : コマンド ライン warning D9025 : '/std:c++20' より '/std:c++14' が優先されます。
+gemm.cu
+gemm.cu
+cl : コマンド ライン warning D9025 : '/std:c++20' より '/std:c++14' が優先されます。
+tmpxft_00004fe4_00000000-7_gemm.cudafe1.cpp
+[7/89] Compiling Cuda object src/test_conv2d.exe.p/kernels_gemm.cu.obj
+cl : コマンド ライン warning D9025 : '/std:c++20' より '/std:c++14' が優先されます。
+gemm.cu
+cl : コマンド ライン warning D9025 : '/std:c++20' より '/std:c++14' が優先されます。
+gemm.cu
+gemm.cu
+cl : コマンド ライン warning D9025 : '/std:c++20' より '/std:c++14' が優先されます。
+tmpxft_00001708_00000000-7_gemm.cudafe1.cpp
+[8/89] Compiling Cuda object src/test_pipeline_factory.exe.p/kernels_gemm.cu.obj
+cl : コマンド ライン warning D9025 : '/std:c++20' より '/std:c++14' が優先されます。
+gemm.cu
+cl : コマンド ライン warning D9025 : '/std:c++20' より '/std:c++14' が優先されます。
+gemm.cu
+gemm.cu
+cl : コマンド ライン warning D9025 : '/std:c++20' より '/std:c++14' が優先されます。
+tmpxft_00002b7c_00000000-7_gemm.cudafe1.cpp
+[9/89] Compiling Cuda object src/test_gemm.exe.p/kernels_gemm.cu.obj
+cl : コマンド ライン warning D9025 : '/std:c++20' より '/std:c++14' が優先されます。
+gemm.cu
+cl : コマンド ライン warning D9025 : '/std:c++20' より '/std:c++14' が優先されます。
+gemm.cu
+gemm.cu
+cl : コマンド ライン warning D9025 : '/std:c++20' より '/std:c++14' が優先されます。
+tmpxft_00006fd8_00000000-7_gemm.cudafe1.cpp
+[10/89] Compiling Cuda object src/test_vae_decode.exe.p/kernels_conv2d.cu.obj
+cl : コマンド ライン warning D9025 : '/std:c++20' より '/std:c++14' が優先されます。
+conv2d.cu
+cl : コマンド ライン warning D9025 : '/std:c++20' より '/std:c++14' が優先されます。
+conv2d.cu
+conv2d.cu
+cl : コマンド ライン warning D9025 : '/std:c++20' より '/std:c++14' が優先されます。
+tmpxft_00005ed0_00000000-7_conv2d.cudafe1.cpp
+[11/89] Compiling Cuda object src/test_unet.exe.p/kernels_conv2d.cu.obj
+cl : コマンド ライン warning D9025 : '/std:c++20' より '/std:c++14' が優先されます。
+conv2d.cu
+cl : コマンド ライン warning D9025 : '/std:c++20' より '/std:c++14' が優先されます。
+conv2d.cu
+conv2d.cu
+cl : コマンド ライン warning D9025 : '/std:c++20' より '/std:c++14' が優先されます。
+tmpxft_00006db4_00000000-7_conv2d.cudafe1.cpp
+[12/89] Compiling Cuda object src/test_activation.exe.p/tests_test_activation.cu.obj
+cl : コマンド ライン warning D9025 : '/std:c++20' より '/std:c++14' が優先されます。
+test_activation.cu
+cl : コマンド ライン warning D9025 : '/std:c++20' より '/std:c++14' が優先されます。
+test_activation.cu
+test_activation.cu
+cl : コマンド ライン warning D9025 : '/std:c++20' より '/std:c++14' が優先されます。
+tmpxft_00004c88_00000000-7_test_activation.cudafe1.cpp
+[13/89] Compiling Cuda object src/test_conv2d.exe.p/kernels_conv2d.cu.obj
+cl : コマンド ライン warning D9025 : '/std:c++20' より '/std:c++14' が優先されます。
+conv2d.cu
+cl : コマンド ライン warning D9025 : '/std:c++20' より '/std:c++14' が優先されます。
+conv2d.cu
+conv2d.cu
+cl : コマンド ライン warning D9025 : '/std:c++20' より '/std:c++14' が優先されます。
+tmpxft_000030ec_00000000-7_conv2d.cudafe1.cpp
+[14/89] Compiling Cuda object src/test_pipeline_factory.exe.p/kernels_conv2d.cu.obj
+cl : コマンド ライン warning D9025 : '/std:c++20' より '/std:c++14' が優先されます。
+conv2d.cu
+cl : コマンド ライン warning D9025 : '/std:c++20' より '/std:c++14' が優先されます。
+conv2d.cu
+conv2d.cu
+cl : コマンド ライン warning D9025 : '/std:c++20' より '/std:c++14' が優先されます。
+tmpxft_00005a68_00000000-7_conv2d.cudafe1.cpp
+[15/89] Compiling Cuda object src/test_gated_residual_add.exe.p/tests_test_gated_residual_add.cu.obj
+cl : コマンド ライン warning D9025 : '/std:c++20' より '/std:c++14' が優先されます。
+test_gated_residual_add.cu
+cl : コマンド ライン warning D9025 : '/std:c++20' より '/std:c++14' が優先されます。
+test_gated_residual_add.cu
+test_gated_residual_add.cu
+cl : コマンド ライン warning D9025 : '/std:c++20' より '/std:c++14' が優先されます。
+tmpxft_00005518_00000000-7_test_gated_residual_add.cudafe1.cpp
+[16/89] Compiling Cuda object src/test_ln_modulate.exe.p/tests_test_ln_modulate.cu.obj
+cl : コマンド ライン warning D9025 : '/std:c++20' より '/std:c++14' が優先されます。
+test_ln_modulate.cu
+cl : コマンド ライン warning D9025 : '/std:c++20' より '/std:c++14' が優先されます。
+test_ln_modulate.cu
+test_ln_modulate.cu
+cl : コマンド ライン warning D9025 : '/std:c++20' より '/std:c++14' が優先されます。
+tmpxft_00006b48_00000000-7_test_ln_modulate.cudafe1.cpp
+[17/89] Compiling Cuda object src/test_gemm_f32out.exe.p/tests_test_gemm_f32out.cu.obj
+cl : コマンド ライン warning D9025 : '/std:c++20' より '/std:c++14' が優先されます。
+test_gemm_f32out.cu
+cl : コマンド ライン warning D9025 : '/std:c++20' より '/std:c++14' が優先されます。
+test_gemm_f32out.cu
+test_gemm_f32out.cu
+cl : コマンド ライン warning D9025 : '/std:c++20' より '/std:c++14' が優先されます。
+tmpxft_00008348_00000000-7_test_gemm_f32out.cudafe1.cpp
+[18/89] Compiling Cuda object src/test_pipeline_factory.exe.p/kernels_vae_decode.cu.obj
+cl : コマンド ライン warning D9025 : '/std:c++20' より '/std:c++14' が優先されます。
+vae_decode.cu
+cl : コマンド ライン warning D9025 : '/std:c++20' より '/std:c++14' が優先されます。
+vae_decode.cu
+E:\Develop\Projects\dollama\src\kernels\vae_decode.cu(450): warning #177-D: function "dollama::launch_conv2d_f32" was declared but never referenced
+  static void launch_conv2d_f32(const float* d_in, const __half* d_weight, const __half* d_bias,
+              ^
+
+Remark: The warnings can be suppressed with "-diag-suppress <warning-number>"
+
+vae_decode.cu
+cl : コマンド ライン warning D9025 : '/std:c++20' より '/std:c++14' が優先されます。
+tmpxft_0000460c_00000000-7_vae_decode.cudafe1.cpp
+[19/89] Compiling Cuda object src/test_gemm.exe.p/tests_test_gemm.cu.obj
+cl : コマンド ライン warning D9025 : '/std:c++20' より '/std:c++14' が優先されます。
+test_gemm.cu
+cl : コマンド ライン warning D9025 : '/std:c++20' より '/std:c++14' が優先されます。
+test_gemm.cu
+test_gemm.cu
+cl : コマンド ライン warning D9025 : '/std:c++20' より '/std:c++14' が優先されます。
+tmpxft_000054bc_00000000-7_test_gemm.cudafe1.cpp
+[20/89] Compiling Cuda object src/test_conv2d.exe.p/tests_test_conv2d.cu.obj
+cl : コマンド ライン warning D9025 : '/std:c++20' より '/std:c++14' が優先されます。
+test_conv2d.cu
+cl : コマンド ライン warning D9025 : '/std:c++20' より '/std:c++14' が優先されます。
+test_conv2d.cu
+test_conv2d.cu
+cl : コマンド ライン warning D9025 : '/std:c++20' より '/std:c++14' が優先されます。
+tmpxft_000054dc_00000000-7_test_conv2d.cudafe1.cpp
+[21/89] Compiling Cuda object src/dollama.exe.p/kernels_vae_decode.cu.obj
+cl : コマンド ライン warning D9025 : '/std:c++20' より '/std:c++14' が優先されます。
+vae_decode.cu
+cl : コマンド ライン warning D9025 : '/std:c++20' より '/std:c++14' が優先されます。
+vae_decode.cu
+E:\Develop\Projects\dollama\src\kernels\vae_decode.cu(450): warning #177-D: function "dollama::launch_conv2d_f32" was declared but never referenced
+  static void launch_conv2d_f32(const float* d_in, const __half* d_weight, const __half* d_bias,
+              ^
+
+Remark: The warnings can be suppressed with "-diag-suppress <warning-number>"
+
+vae_decode.cu
+cl : コマンド ライン warning D9025 : '/std:c++20' より '/std:c++14' が優先されます。
+tmpxft_000073a8_00000000-7_vae_decode.cudafe1.cpp
+[22/89] Compiling Cuda object src/test_unet_fast.exe.p/kernels_conv2d.cu.obj
+cl : コマンド ライン warning D9025 : '/std:c++20' より '/std:c++14' が優先されます。
+conv2d.cu
+cl : コマンド ライン warning D9025 : '/std:c++20' より '/std:c++14' が優先されます。
+conv2d.cu
+conv2d.cu
+cl : コマンド ライン warning D9025 : '/std:c++20' より '/std:c++14' が優先されます。
+tmpxft_00001e30_00000000-7_conv2d.cudafe1.cpp
+[23/89] Compiling Cuda object src/test_vae_decode.exe.p/kernels_vae_decode.cu.obj
+cl : コマンド ライン warning D9025 : '/std:c++20' より '/std:c++14' が優先されます。
+vae_decode.cu
+cl : コマンド ライン warning D9025 : '/std:c++20' より '/std:c++14' が優先されます。
+vae_decode.cu
+E:\Develop\Projects\dollama\src\kernels\vae_decode.cu(450): warning #177-D: function "dollama::launch_conv2d_f32" was declared but never referenced
+  static void launch_conv2d_f32(const float* d_in, const __half* d_weight, const __half* d_bias,
+              ^
+
+Remark: The warnings can be suppressed with "-diag-suppress <warning-number>"
+
+vae_decode.cu
+cl : コマンド ライン warning D9025 : '/std:c++20' より '/std:c++14' が優先されます。
+tmpxft_00005398_00000000-7_vae_decode.cudafe1.cpp
+[24/89] Compiling Cuda object src/test_unet_fast.exe.p/infer_unet.cu.obj
+cl : コマンド ライン warning D9025 : '/std:c++20' より '/std:c++14' が優先されます。
+unet.cu
+cl : コマンド ライン warning D9025 : '/std:c++20' より '/std:c++14' が優先されます。
+unet.cu
+unet.cu
+cl : コマンド ライン warning D9025 : '/std:c++20' より '/std:c++14' が優先されます。
+tmpxft_000070d4_00000000-7_unet.cudafe1.cpp
+[25/89] Compiling Cuda object src/test_unet.exe.p/infer_unet.cu.obj
+cl : コマンド ライン warning D9025 : '/std:c++20' より '/std:c++14' が優先されます。
+unet.cu
+cl : コマンド ライン warning D9025 : '/std:c++20' より '/std:c++14' が優先されます。
+unet.cu
+unet.cu
+cl : コマンド ライン warning D9025 : '/std:c++20' より '/std:c++14' が優先されます。
+tmpxft_00001358_00000000-7_unet.cudafe1.cpp
+[26/89] Compiling Cuda object src/test_pipeline_factory.exe.p/infer_unet.cu.obj
+cl : コマンド ライン warning D9025 : '/std:c++20' より '/std:c++14' が優先されます。
+unet.cu
+cl : コマンド ライン warning D9025 : '/std:c++20' より '/std:c++14' が優先されます。
+unet.cu
+unet.cu
+cl : コマンド ライン warning D9025 : '/std:c++20' より '/std:c++14' が優先されます。
+tmpxft_00008354_00000000-7_unet.cudafe1.cpp
+[27/89] Compiling Cuda object src/dollama.exe.p/infer_unet.cu.obj
+cl : コマンド ライン warning D9025 : '/std:c++20' より '/std:c++14' が優先されます。
+unet.cu
+cl : コマンド ライン warning D9025 : '/std:c++20' より '/std:c++14' が優先されます。
+unet.cu
+unet.cu
+cl : コマンド ライン warning D9025 : '/std:c++20' より '/std:c++14' が優先されます。
+tmpxft_0000282c_00000000-7_unet.cudafe1.cpp
+[28/89] Compiling Cuda object src/test_lora_runtime.exe.p/kernels_conv2d.cu.obj
+cl : コマンド ライン warning D9025 : '/std:c++20' より '/std:c++14' が優先されます。
+conv2d.cu
+cl : コマンド ライン warning D9025 : '/std:c++20' より '/std:c++14' が優先されます。
+conv2d.cu
+conv2d.cu
+cl : コマンド ライン warning D9025 : '/std:c++20' より '/std:c++14' が優先されます。
+tmpxft_00002ff8_00000000-7_conv2d.cudafe1.cpp
+[29/89] Compiling Cuda object src/prof_unet_fast_warm.exe.p/kernels_conv2d.cu.obj
+cl : コマンド ライン warning D9025 : '/std:c++20' より '/std:c++14' が優先されます。
+conv2d.cu
+cl : コマンド ライン warning D9025 : '/std:c++20' より '/std:c++14' が優先されます。
+conv2d.cu
+conv2d.cu
+cl : コマンド ライン warning D9025 : '/std:c++20' より '/std:c++14' が優先されます。
+tmpxft_00006968_00000000-7_conv2d.cudafe1.cpp
+[30/89] Compiling Cuda object src/test_diffusion.exe.p/kernels_conv2d.cu.obj
+cl : コマンド ライン warning D9025 : '/std:c++20' より '/std:c++14' が優先されます。
+conv2d.cu
+cl : コマンド ライン warning D9025 : '/std:c++20' より '/std:c++14' が優先されます。
+conv2d.cu
+conv2d.cu
+cl : コマンド ライン warning D9025 : '/std:c++20' より '/std:c++14' が優先されます。
+tmpxft_000028cc_00000000-7_conv2d.cudafe1.cpp
+[31/89] Compiling Cuda object src/prof_unet_fast_warm.exe.p/kernels_gemm.cu.obj
+cl : コマンド ライン warning D9025 : '/std:c++20' より '/std:c++14' が優先されます。
+gemm.cu
+cl : コマンド ライン warning D9025 : '/std:c++20' より '/std:c++14' が優先されます。
+gemm.cu
+gemm.cu
+cl : コマンド ライン warning D9025 : '/std:c++20' より '/std:c++14' が優先されます。
+tmpxft_00007da8_00000000-7_gemm.cudafe1.cpp
+[32/89] Compiling Cuda object src/test_unet_fast.exe.p/kernels_gemm.cu.obj
+cl : コマンド ライン warning D9025 : '/std:c++20' より '/std:c++14' が優先されます。
+gemm.cu
+cl : コマンド ライン warning D9025 : '/std:c++20' より '/std:c++14' が優先されます。
+gemm.cu
+gemm.cu
+cl : コマンド ライン warning D9025 : '/std:c++20' より '/std:c++14' が優先されます。
+tmpxft_00003878_00000000-7_gemm.cudafe1.cpp
+[33/89] Compiling Cuda object src/test_lora_runtime.exe.p/kernels_gemm.cu.obj
+cl : コマンド ライン warning D9025 : '/std:c++20' より '/std:c++14' が優先されます。
+gemm.cu
+cl : コマンド ライン warning D9025 : '/std:c++20' より '/std:c++14' が優先されます。
+gemm.cu
+gemm.cu
+cl : コマンド ライン warning D9025 : '/std:c++20' より '/std:c++14' が優先されます。
+tmpxft_00006fc0_00000000-7_gemm.cudafe1.cpp
+[34/89] Compiling Cuda object src/test_diffusion.exe.p/kernels_gemm.cu.obj
+cl : コマンド ライン warning D9025 : '/std:c++20' より '/std:c++14' が優先されます。
+gemm.cu
+cl : コマンド ライン warning D9025 : '/std:c++20' より '/std:c++14' が優先されます。
+gemm.cu
+gemm.cu
+cl : コマンド ライン warning D9025 : '/std:c++20' より '/std:c++14' が優先されます。
+tmpxft_00005bb8_00000000-7_gemm.cudafe1.cpp
+[35/89] Compiling Cuda object src/prof_arena_e2e.exe.p/kernels_conv2d.cu.obj
+cl : コマンド ライン warning D9025 : '/std:c++20' より '/std:c++14' が優先されます。
+conv2d.cu
+cl : コマンド ライン warning D9025 : '/std:c++20' より '/std:c++14' が優先されます。
+conv2d.cu
+conv2d.cu
+cl : コマンド ライン warning D9025 : '/std:c++20' より '/std:c++14' が優先されます。
+tmpxft_00006734_00000000-7_conv2d.cudafe1.cpp
+[36/89] Compiling Cuda object src/prof_e0_vae_scaling.exe.p/kernels_conv2d.cu.obj
+cl : コマンド ライン warning D9025 : '/std:c++20' より '/std:c++14' が優先されます。
+conv2d.cu
+cl : コマンド ライン warning D9025 : '/std:c++20' より '/std:c++14' が優先されます。
+conv2d.cu
+conv2d.cu
+cl : コマンド ライン warning D9025 : '/std:c++20' より '/std:c++14' が優先されます。
+tmpxft_0000604c_00000000-7_conv2d.cudafe1.cpp
+[37/89] Compiling Cuda object src/prof_arena_e2e.exe.p/kernels_gemm.cu.obj
+cl : コマンド ライン warning D9025 : '/std:c++20' より '/std:c++14' が優先されます。
+gemm.cu
+cl : コマンド ライン warning D9025 : '/std:c++20' より '/std:c++14' が優先されます。
+gemm.cu
+gemm.cu
+cl : コマンド ライン warning D9025 : '/std:c++20' より '/std:c++14' が優先されます。
+tmpxft_00002c60_00000000-7_gemm.cudafe1.cpp
+[38/89] Compiling Cuda object src/test_diffusion_batch2.exe.p/kernels_conv2d.cu.obj
+cl : コマンド ライン warning D9025 : '/std:c++20' より '/std:c++14' が優先されます。
+conv2d.cu
+cl : コマンド ライン warning D9025 : '/std:c++20' より '/std:c++14' が優先されます。
+conv2d.cu
+conv2d.cu
+cl : コマンド ライン warning D9025 : '/std:c++20' より '/std:c++14' が優先されます。
+tmpxft_000061f8_00000000-7_conv2d.cudafe1.cpp
+[39/89] Compiling Cuda object src/prof_e0_vae_scaling.exe.p/kernels_gemm.cu.obj
+cl : コマンド ライン warning D9025 : '/std:c++20' より '/std:c++14' が優先されます。
+gemm.cu
+cl : コマンド ライン warning D9025 : '/std:c++20' より '/std:c++14' が優先されます。
+gemm.cu
+gemm.cu
+cl : コマンド ライン warning D9025 : '/std:c++20' より '/std:c++14' が優先されます。
+tmpxft_0000530c_00000000-7_gemm.cudafe1.cpp
+[40/89] Linking target src/dollama.exe
+main.cpp.obj
+server_api.cpp.obj
+server_diffusion_backend.cpp.obj
+server_matter_runner.cpp.obj
+server_scorer_runner.cpp.obj
+server_pipeline_generator_factory.cu.obj
+server_diffusion_runner.cu.obj
+infer_diffusion.cu.obj
+infer_unet.cu.obj
+kernels_vae_decode.cu.obj
+kernels_conv2d.cu.obj
+kernels_device_arena.cu.obj
+kernels_groupnorm.cu.obj
+kernels_layernorm.cu.obj
+kernels_activation.cu.obj
+kernels_geglu.cu.obj
+kernels_attention.cu.obj
+kernels_attention_fast.cu.obj
+kernels_gemm.cu.obj
+kernels_elementwise.cu.obj
+kernels_bias_add.cu.obj
+kernels_timeembed.cu.obj
+openvino.lib
+cudart.lib
+cublas.lib
+kernel32.lib
+user32.lib
+gdi32.lib
+winspool.lib
+shell32.lib
+ole32.lib
+oleaut32.lib
+uuid.lib
+comdlg32.lib
+advapi32.lib
+[41/89] Compiling Cuda object src/test_diffusion.exe.p/kernels_vae_decode.cu.obj
+cl : コマンド ライン warning D9025 : '/std:c++20' より '/std:c++14' が優先されます。
+vae_decode.cu
+cl : コマンド ライン warning D9025 : '/std:c++20' より '/std:c++14' が優先されます。
+vae_decode.cu
+E:\Develop\Projects\dollama\src\kernels\vae_decode.cu(450): warning #177-D: function "dollama::launch_conv2d_f32" was declared but never referenced
+  static void launch_conv2d_f32(const float* d_in, const __half* d_weight, const __half* d_bias,
+              ^
+
+Remark: The warnings can be suppressed with "-diag-suppress <warning-number>"
+
+vae_decode.cu
+cl : コマンド ライン warning D9025 : '/std:c++20' より '/std:c++14' が優先されます。
+tmpxft_0000796c_00000000-7_vae_decode.cudafe1.cpp
+[42/89] Compiling Cuda object src/prof_arena_e2e.exe.p/kernels_vae_decode.cu.obj
+cl : コマンド ライン warning D9025 : '/std:c++20' より '/std:c++14' が優先されます。
+vae_decode.cu
+cl : コマンド ライン warning D9025 : '/std:c++20' より '/std:c++14' が優先されます。
+vae_decode.cu
+E:\Develop\Projects\dollama\src\kernels\vae_decode.cu(450): warning #177-D: function "dollama::launch_conv2d_f32" was declared but never referenced
+  static void launch_conv2d_f32(const float* d_in, const __half* d_weight, const __half* d_bias,
+              ^
+
+Remark: The warnings can be suppressed with "-diag-suppress <warning-number>"
+
+vae_decode.cu
+cl : コマンド ライン warning D9025 : '/std:c++20' より '/std:c++14' が優先されます。
+tmpxft_00001d54_00000000-7_vae_decode.cudafe1.cpp
+[43/89] Compiling Cuda object src/prof_e0_vae_scaling.exe.p/kernels_vae_decode.cu.obj
+cl : コマンド ライン warning D9025 : '/std:c++20' より '/std:c++14' が優先されます。
+vae_decode.cu
+cl : コマンド ライン warning D9025 : '/std:c++20' より '/std:c++14' が優先されます。
+vae_decode.cu
+E:\Develop\Projects\dollama\src\kernels\vae_decode.cu(450): warning #177-D: function "dollama::launch_conv2d_f32" was declared but never referenced
+  static void launch_conv2d_f32(const float* d_in, const __half* d_weight, const __half* d_bias,
+              ^
+
+Remark: The warnings can be suppressed with "-diag-suppress <warning-number>"
+
+vae_decode.cu
+cl : コマンド ライン warning D9025 : '/std:c++20' より '/std:c++14' が優先されます。
+tmpxft_00005684_00000000-7_vae_decode.cudafe1.cpp
+[44/89] Compiling Cuda object src/prof_unet_fast_warm.exe.p/infer_unet.cu.obj
+cl : コマンド ライン warning D9025 : '/std:c++20' より '/std:c++14' が優先されます。
+unet.cu
+cl : コマンド ライン warning D9025 : '/std:c++20' より '/std:c++14' が優先されます。
+unet.cu
+unet.cu
+cl : コマンド ライン warning D9025 : '/std:c++20' より '/std:c++14' が優先されます。
+tmpxft_00007394_00000000-7_unet.cudafe1.cpp
+[45/89] Linking target src/test_anima_rope.exe
+[46/89] Compiling Cuda object src/test_diffusion_batch2.exe.p/kernels_gemm.cu.obj
+cl : コマンド ライン warning D9025 : '/std:c++20' より '/std:c++14' が優先されます。
+gemm.cu
+cl : コマンド ライン warning D9025 : '/std:c++20' より '/std:c++14' が優先されます。
+gemm.cu
+gemm.cu
+cl : コマンド ライン warning D9025 : '/std:c++20' より '/std:c++14' が優先されます。
+tmpxft_000082a0_00000000-7_gemm.cudafe1.cpp
+[47/89] Compiling Cuda object src/test_diffusion_batch2.exe.p/kernels_vae_decode.cu.obj
+cl : コマンド ライン warning D9025 : '/std:c++20' より '/std:c++14' が優先されます。
+vae_decode.cu
+cl : コマンド ライン warning D9025 : '/std:c++20' より '/std:c++14' が優先されます。
+vae_decode.cu
+E:\Develop\Projects\dollama\src\kernels\vae_decode.cu(450): warning #177-D: function "dollama::launch_conv2d_f32" was declared but never referenced
+  static void launch_conv2d_f32(const float* d_in, const __half* d_weight, const __half* d_bias,
+              ^
+
+Remark: The warnings can be suppressed with "-diag-suppress <warning-number>"
+
+vae_decode.cu
+cl : コマンド ライン warning D9025 : '/std:c++20' より '/std:c++14' が優先されます。
+tmpxft_000020b0_00000000-7_vae_decode.cudafe1.cpp
+[48/89] Compiling Cuda object src/test_lora_runtime.exe.p/infer_unet.cu.obj
+cl : コマンド ライン warning D9025 : '/std:c++20' より '/std:c++14' が優先されます。
+unet.cu
+cl : コマンド ライン warning D9025 : '/std:c++20' より '/std:c++14' が優先されます。
+unet.cu
+unet.cu
+cl : コマンド ライン warning D9025 : '/std:c++20' より '/std:c++14' が優先されます。
+tmpxft_00007c48_00000000-7_unet.cudafe1.cpp
+[49/89] Compiling Cuda object src/test_diffusion.exe.p/infer_unet.cu.obj
+cl : コマンド ライン warning D9025 : '/std:c++20' より '/std:c++14' が優先されます。
+unet.cu
+cl : コマンド ライン warning D9025 : '/std:c++20' より '/std:c++14' が優先されます。
+unet.cu
+unet.cu
+cl : コマンド ライン warning D9025 : '/std:c++20' より '/std:c++14' が優先されます。
+tmpxft_00005884_00000000-7_unet.cudafe1.cpp
+[50/89] Compiling Cuda object src/prof_arena_e2e.exe.p/infer_unet.cu.obj
+cl : コマンド ライン warning D9025 : '/std:c++20' より '/std:c++14' が優先されます。
+unet.cu
+cl : コマンド ライン warning D9025 : '/std:c++20' より '/std:c++14' が優先されます。
+unet.cu
+unet.cu
+cl : コマンド ライン warning D9025 : '/std:c++20' より '/std:c++14' が優先されます。
+tmpxft_00002478_00000000-7_unet.cudafe1.cpp
+[51/89] Linking target src/test_gemm.exe
+tests_test_gemm.cu.obj
+kernels_gemm.cu.obj
+openvino.lib
+cudart.lib
+cublas.lib
+kernel32.lib
+user32.lib
+gdi32.lib
+winspool.lib
+shell32.lib
+ole32.lib
+oleaut32.lib
+uuid.lib
+comdlg32.lib
+advapi32.lib
+[52/89] Compiling Cuda object src/prof_e0_vae_scaling.exe.p/infer_unet.cu.obj
+cl : コマンド ライン warning D9025 : '/std:c++20' より '/std:c++14' が優先されます。
+unet.cu
+cl : コマンド ライン warning D9025 : '/std:c++20' より '/std:c++14' が優先されます。
+unet.cu
+unet.cu
+cl : コマンド ライン warning D9025 : '/std:c++20' より '/std:c++14' が優先されます。
+tmpxft_00001148_00000000-7_unet.cudafe1.cpp
+[53/89] Linking target src/test_activation.exe
+tests_test_activation.cu.obj
+kernels_activation.cu.obj
+openvino.lib
+cudart.lib
+cublas.lib
+kernel32.lib
+user32.lib
+gdi32.lib
+winspool.lib
+shell32.lib
+ole32.lib
+oleaut32.lib
+uuid.lib
+comdlg32.lib
+advapi32.lib
+[54/89] Linking target src/test_ln_modulate.exe
+tests_test_ln_modulate.cu.obj
+kernels_ln_modulate.cu.obj
+openvino.lib
+cudart.lib
+cublas.lib
+kernel32.lib
+user32.lib
+gdi32.lib
+winspool.lib
+shell32.lib
+ole32.lib
+oleaut32.lib
+uuid.lib
+comdlg32.lib
+advapi32.lib
+[55/89] Compiling Cuda object src/test_diffusion_batch2.exe.p/infer_unet.cu.obj
+cl : コマンド ライン warning D9025 : '/std:c++20' より '/std:c++14' が優先されます。
+unet.cu
+cl : コマンド ライン warning D9025 : '/std:c++20' より '/std:c++14' が優先されます。
+unet.cu
+unet.cu
+cl : コマンド ライン warning D9025 : '/std:c++20' より '/std:c++14' が優先されます。
+tmpxft_00004688_00000000-7_unet.cudafe1.cpp
+[56/89] Linking target src/test_gemm_f32out.exe
+tests_test_gemm_f32out.cu.obj
+kernels_gemm.cu.obj
+openvino.lib
+cudart.lib
+cublas.lib
+kernel32.lib
+user32.lib
+gdi32.lib
+winspool.lib
+shell32.lib
+ole32.lib
+oleaut32.lib
+uuid.lib
+comdlg32.lib
+advapi32.lib
+[57/89] Linking target src/test_gated_residual_add.exe
+tests_test_gated_residual_add.cu.obj
+kernels_gated_residual_add.cu.obj
+openvino.lib
+cudart.lib
+cublas.lib
+kernel32.lib
+user32.lib
+gdi32.lib
+winspool.lib
+shell32.lib
+ole32.lib
+oleaut32.lib
+uuid.lib
+comdlg32.lib
+advapi32.lib
+[58/89] Compiling Cuda object src/test_pipeline_generator.exe.p/kernels_conv2d.cu.obj
+cl : コマンド ライン warning D9025 : '/std:c++20' より '/std:c++14' が優先されます。
+conv2d.cu
+cl : コマンド ライン warning D9025 : '/std:c++20' より '/std:c++14' が優先されます。
+conv2d.cu
+conv2d.cu
+cl : コマンド ライン warning D9025 : '/std:c++20' より '/std:c++14' が優先されます。
+tmpxft_0000374c_00000000-7_conv2d.cudafe1.cpp
+[59/89] Linking target src/test_conv2d.exe
+tests_test_conv2d.cu.obj
+kernels_conv2d.cu.obj
+kernels_gemm.cu.obj
+kernels_device_arena.cu.obj
+openvino.lib
+cudart.lib
+cublas.lib
+kernel32.lib
+user32.lib
+gdi32.lib
+winspool.lib
+shell32.lib
+ole32.lib
+oleaut32.lib
+uuid.lib
+comdlg32.lib
+advapi32.lib
+[60/89] Compiling Cuda object src/test_txt2img.exe.p/kernels_conv2d.cu.obj
+cl : コマンド ライン warning D9025 : '/std:c++20' より '/std:c++14' が優先されます。
+conv2d.cu
+cl : コマンド ライン warning D9025 : '/std:c++20' より '/std:c++14' が優先されます。
+conv2d.cu
+conv2d.cu
+cl : コマンド ライン warning D9025 : '/std:c++20' より '/std:c++14' が優先されます。
+tmpxft_000032ac_00000000-7_conv2d.cudafe1.cpp
+[61/89] Compiling Cuda object src/test_pipeline_generator.exe.p/kernels_vae_decode.cu.obj
+cl : コマンド ライン warning D9025 : '/std:c++20' より '/std:c++14' が優先されます。
+vae_decode.cu
+cl : コマンド ライン warning D9025 : '/std:c++20' より '/std:c++14' が優先されます。
+vae_decode.cu
+E:\Develop\Projects\dollama\src\kernels\vae_decode.cu(450): warning #177-D: function "dollama::launch_conv2d_f32" was declared but never referenced
+  static void launch_conv2d_f32(const float* d_in, const __half* d_weight, const __half* d_bias,
+              ^
+
+Remark: The warnings can be suppressed with "-diag-suppress <warning-number>"
+
+vae_decode.cu
+cl : コマンド ライン warning D9025 : '/std:c++20' より '/std:c++14' が優先されます。
+tmpxft_000082ec_00000000-7_vae_decode.cudafe1.cpp
+[62/89] Compiling Cuda object src/test_pipeline_generator.exe.p/kernels_gemm.cu.obj
+cl : コマンド ライン warning D9025 : '/std:c++20' より '/std:c++14' が優先されます。
+gemm.cu
+cl : コマンド ライン warning D9025 : '/std:c++20' より '/std:c++14' が優先されます。
+gemm.cu
+gemm.cu
+cl : コマンド ライン warning D9025 : '/std:c++20' より '/std:c++14' が優先されます。
+tmpxft_000032b4_00000000-7_gemm.cudafe1.cpp
+[63/89] Linking target src/test_vae_decode.exe
+tests_test_vae_decode.cu.obj
+kernels_vae_decode.cu.obj
+kernels_conv2d.cu.obj
+kernels_device_arena.cu.obj
+kernels_groupnorm.cu.obj
+kernels_activation.cu.obj
+kernels_attention.cu.obj
+kernels_gemm.cu.obj
+kernels_elementwise.cu.obj
+openvino.lib
+cudart.lib
+cublas.lib
+kernel32.lib
+user32.lib
+gdi32.lib
+winspool.lib
+shell32.lib
+ole32.lib
+oleaut32.lib
+uuid.lib
+comdlg32.lib
+advapi32.lib
+[64/89] Linking target src/test_pipeline_factory.exe
+tests_test_pipeline_factory.cpp.obj
+server_pipeline_generator_factory.cu.obj
+infer_diffusion.cu.obj
+infer_unet.cu.obj
+kernels_vae_decode.cu.obj
+kernels_conv2d.cu.obj
+kernels_device_arena.cu.obj
+kernels_groupnorm.cu.obj
+kernels_layernorm.cu.obj
+kernels_activation.cu.obj
+kernels_geglu.cu.obj
+kernels_attention.cu.obj
+kernels_attention_fast.cu.obj
+kernels_gemm.cu.obj
+kernels_elementwise.cu.obj
+kernels_bias_add.cu.obj
+kernels_timeembed.cu.obj
+openvino.lib
+cudart.lib
+cublas.lib
+kernel32.lib
+user32.lib
+gdi32.lib
+winspool.lib
+shell32.lib
+ole32.lib
+oleaut32.lib
+uuid.lib
+comdlg32.lib
+advapi32.lib
+[65/89] Compiling Cuda object src/test_txt2img.exe.p/kernels_gemm.cu.obj
+cl : コマンド ライン warning D9025 : '/std:c++20' より '/std:c++14' が優先されます。
+gemm.cu
+cl : コマンド ライン warning D9025 : '/std:c++20' より '/std:c++14' が優先されます。
+gemm.cu
+gemm.cu
+cl : コマンド ライン warning D9025 : '/std:c++20' より '/std:c++14' が優先されます。
+tmpxft_00000f20_00000000-7_gemm.cudafe1.cpp
+[66/89] Compiling Cuda object src/test_pipeline_generator.exe.p/infer_unet.cu.obj
+cl : コマンド ライン warning D9025 : '/std:c++20' より '/std:c++14' が優先されます。
+unet.cu
+cl : コマンド ライン warning D9025 : '/std:c++20' より '/std:c++14' が優先されます。
+unet.cu
+unet.cu
+cl : コマンド ライン warning D9025 : '/std:c++20' より '/std:c++14' が優先されます。
+tmpxft_00007eb0_00000000-7_unet.cudafe1.cpp
+[67/89] Compiling Cuda object src/prof_e0_txt2img.exe.p/kernels_conv2d.cu.obj
+cl : コマンド ライン warning D9025 : '/std:c++20' より '/std:c++14' が優先されます。
+conv2d.cu
+cl : コマンド ライン warning D9025 : '/std:c++20' より '/std:c++14' が優先されます。
+conv2d.cu
+conv2d.cu
+cl : コマンド ライン warning D9025 : '/std:c++20' より '/std:c++14' が優先されます。
+tmpxft_000074f8_00000000-7_conv2d.cudafe1.cpp
+[68/89] Compiling Cuda object src/prof_e0_txt2img.exe.p/kernels_gemm.cu.obj
+cl : コマンド ライン warning D9025 : '/std:c++20' より '/std:c++14' が優先されます。
+gemm.cu
+cl : コマンド ライン warning D9025 : '/std:c++20' より '/std:c++14' が優先されます。
+gemm.cu
+gemm.cu
+cl : コマンド ライン warning D9025 : '/std:c++20' より '/std:c++14' が優先されます。
+tmpxft_00005e8c_00000000-7_gemm.cudafe1.cpp
+[69/89] Compiling Cuda object src/test_txt2img.exe.p/kernels_vae_decode.cu.obj
+cl : コマンド ライン warning D9025 : '/std:c++20' より '/std:c++14' が優先されます。
+vae_decode.cu
+cl : コマンド ライン warning D9025 : '/std:c++20' より '/std:c++14' が優先されます。
+vae_decode.cu
+E:\Develop\Projects\dollama\src\kernels\vae_decode.cu(450): warning #177-D: function "dollama::launch_conv2d_f32" was declared but never referenced
+  static void launch_conv2d_f32(const float* d_in, const __half* d_weight, const __half* d_bias,
+              ^
+
+Remark: The warnings can be suppressed with "-diag-suppress <warning-number>"
+
+vae_decode.cu
+cl : コマンド ライン warning D9025 : '/std:c++20' より '/std:c++14' が優先されます。
+tmpxft_000031ac_00000000-7_vae_decode.cudafe1.cpp
+[70/89] Compiling Cuda object src/test_cli_generate.exe.p/kernels_gemm.cu.obj
+cl : コマンド ライン warning D9025 : '/std:c++20' より '/std:c++14' が優先されます。
+gemm.cu
+cl : コマンド ライン warning D9025 : '/std:c++20' より '/std:c++14' が優先されます。
+gemm.cu
+gemm.cu
+cl : コマンド ライン warning D9025 : '/std:c++20' より '/std:c++14' が優先されます。
+tmpxft_00007cec_00000000-7_gemm.cudafe1.cpp
+[71/89] Generating src/copy_openvino_dlls with a custom command (wrapped by meson to set PATH)
+[72/89] Compiling Cuda object src/test_cli_generate.exe.p/kernels_conv2d.cu.obj
+cl : コマンド ライン warning D9025 : '/std:c++20' より '/std:c++14' が優先されます。
+conv2d.cu
+cl : コマンド ライン warning D9025 : '/std:c++20' より '/std:c++14' が優先されます。
+conv2d.cu
+conv2d.cu
+cl : コマンド ライン warning D9025 : '/std:c++20' より '/std:c++14' が優先されます。
+tmpxft_00000518_00000000-7_conv2d.cudafe1.cpp
+[73/89] Linking target src/test_unet_fast.exe
+tests_test_unet_fast.cu.obj
+infer_unet.cu.obj
+kernels_conv2d.cu.obj
+kernels_device_arena.cu.obj
+kernels_groupnorm.cu.obj
+kernels_layernorm.cu.obj
+kernels_activation.cu.obj
+kernels_geglu.cu.obj
+kernels_attention.cu.obj
+kernels_attention_fast.cu.obj
+kernels_gemm.cu.obj
+kernels_elementwise.cu.obj
+kernels_bias_add.cu.obj
+kernels_timeembed.cu.obj
+openvino.lib
+cudart.lib
+cublas.lib
+kernel32.lib
+user32.lib
+gdi32.lib
+winspool.lib
+shell32.lib
+ole32.lib
+oleaut32.lib
+uuid.lib
+comdlg32.lib
+advapi32.lib
+[74/89] Linking target src/prof_unet_fast_warm.exe
+tests_prof_unet_fast_warm.cu.obj
+infer_unet.cu.obj
+kernels_conv2d.cu.obj
+kernels_device_arena.cu.obj
+kernels_groupnorm.cu.obj
+kernels_layernorm.cu.obj
+kernels_activation.cu.obj
+kernels_geglu.cu.obj
+kernels_attention.cu.obj
+kernels_attention_fast.cu.obj
+kernels_gemm.cu.obj
+kernels_elementwise.cu.obj
+kernels_bias_add.cu.obj
+kernels_timeembed.cu.obj
+openvino.lib
+cudart.lib
+cublas.lib
+kernel32.lib
+user32.lib
+gdi32.lib
+winspool.lib
+shell32.lib
+ole32.lib
+oleaut32.lib
+uuid.lib
+comdlg32.lib
+advapi32.lib
+[75/89] Compiling Cuda object src/prof_e0_txt2img.exe.p/kernels_vae_decode.cu.obj
+cl : コマンド ライン warning D9025 : '/std:c++20' より '/std:c++14' が優先されます。
+vae_decode.cu
+cl : コマンド ライン warning D9025 : '/std:c++20' より '/std:c++14' が優先されます。
+vae_decode.cu
+E:\Develop\Projects\dollama\src\kernels\vae_decode.cu(450): warning #177-D: function "dollama::launch_conv2d_f32" was declared but never referenced
+  static void launch_conv2d_f32(const float* d_in, const __half* d_weight, const __half* d_bias,
+              ^
+
+Remark: The warnings can be suppressed with "-diag-suppress <warning-number>"
+
+vae_decode.cu
+cl : コマンド ライン warning D9025 : '/std:c++20' より '/std:c++14' が優先されます。
+tmpxft_00004160_00000000-7_vae_decode.cudafe1.cpp
+[76/89] Linking target src/test_unet.exe
+tests_test_unet.cu.obj
+infer_unet.cu.obj
+kernels_conv2d.cu.obj
+kernels_device_arena.cu.obj
+kernels_groupnorm.cu.obj
+kernels_layernorm.cu.obj
+kernels_activation.cu.obj
+kernels_geglu.cu.obj
+kernels_attention.cu.obj
+kernels_attention_fast.cu.obj
+kernels_gemm.cu.obj
+kernels_elementwise.cu.obj
+kernels_bias_add.cu.obj
+kernels_timeembed.cu.obj
+openvino.lib
+cudart.lib
+cublas.lib
+kernel32.lib
+user32.lib
+gdi32.lib
+winspool.lib
+shell32.lib
+ole32.lib
+oleaut32.lib
+uuid.lib
+comdlg32.lib
+advapi32.lib
+[77/89] Linking target src/prof_e0_vae_scaling.exe
+tests_prof_e0_vae_scaling.cu.obj
+infer_diffusion.cu.obj
+infer_unet.cu.obj
+kernels_vae_decode.cu.obj
+kernels_conv2d.cu.obj
+kernels_device_arena.cu.obj
+kernels_groupnorm.cu.obj
+kernels_layernorm.cu.obj
+kernels_activation.cu.obj
+kernels_geglu.cu.obj
+kernels_attention.cu.obj
+kernels_attention_fast.cu.obj
+kernels_gemm.cu.obj
+kernels_elementwise.cu.obj
+kernels_bias_add.cu.obj
+kernels_timeembed.cu.obj
+openvino.lib
+cudart.lib
+cublas.lib
+kernel32.lib
+user32.lib
+gdi32.lib
+winspool.lib
+shell32.lib
+ole32.lib
+oleaut32.lib
+uuid.lib
+comdlg32.lib
+advapi32.lib
+[78/89] Linking target src/test_pipeline_generator.exe
+tests_test_pipeline_generator.cu.obj
+infer_diffusion.cu.obj
+infer_unet.cu.obj
+kernels_vae_decode.cu.obj
+kernels_conv2d.cu.obj
+kernels_device_arena.cu.obj
+kernels_groupnorm.cu.obj
+kernels_layernorm.cu.obj
+kernels_activation.cu.obj
+kernels_geglu.cu.obj
+kernels_attention.cu.obj
+kernels_attention_fast.cu.obj
+kernels_gemm.cu.obj
+kernels_elementwise.cu.obj
+kernels_bias_add.cu.obj
+kernels_timeembed.cu.obj
+openvino.lib
+cudart.lib
+cublas.lib
+kernel32.lib
+user32.lib
+gdi32.lib
+winspool.lib
+shell32.lib
+ole32.lib
+oleaut32.lib
+uuid.lib
+comdlg32.lib
+advapi32.lib
+[79/89] Linking target src/test_diffusion_batch2.exe
+tests_test_diffusion_batch2.cu.obj
+infer_diffusion.cu.obj
+infer_unet.cu.obj
+kernels_vae_decode.cu.obj
+kernels_conv2d.cu.obj
+kernels_device_arena.cu.obj
+kernels_groupnorm.cu.obj
+kernels_layernorm.cu.obj
+kernels_activation.cu.obj
+kernels_geglu.cu.obj
+kernels_attention.cu.obj
+kernels_attention_fast.cu.obj
+kernels_gemm.cu.obj
+kernels_elementwise.cu.obj
+kernels_bias_add.cu.obj
+kernels_timeembed.cu.obj
+openvino.lib
+cudart.lib
+cublas.lib
+kernel32.lib
+user32.lib
+gdi32.lib
+winspool.lib
+shell32.lib
+ole32.lib
+oleaut32.lib
+uuid.lib
+comdlg32.lib
+advapi32.lib
+[80/89] Linking target src/test_lora_runtime.exe
+tests_test_lora_runtime.cu.obj
+infer_unet.cu.obj
+kernels_conv2d.cu.obj
+kernels_device_arena.cu.obj
+kernels_groupnorm.cu.obj
+kernels_layernorm.cu.obj
+kernels_activation.cu.obj
+kernels_geglu.cu.obj
+kernels_attention.cu.obj
+kernels_attention_fast.cu.obj
+kernels_gemm.cu.obj
+kernels_elementwise.cu.obj
+kernels_bias_add.cu.obj
+kernels_timeembed.cu.obj
+openvino.lib
+cudart.lib
+cublas.lib
+kernel32.lib
+user32.lib
+gdi32.lib
+winspool.lib
+shell32.lib
+ole32.lib
+oleaut32.lib
+uuid.lib
+comdlg32.lib
+advapi32.lib
+[81/89] Linking target src/test_diffusion.exe
+tests_test_diffusion.cu.obj
+infer_diffusion.cu.obj
+infer_unet.cu.obj
+kernels_vae_decode.cu.obj
+kernels_conv2d.cu.obj
+kernels_device_arena.cu.obj
+kernels_groupnorm.cu.obj
+kernels_layernorm.cu.obj
+kernels_activation.cu.obj
+kernels_geglu.cu.obj
+kernels_attention.cu.obj
+kernels_attention_fast.cu.obj
+kernels_gemm.cu.obj
+kernels_elementwise.cu.obj
+kernels_bias_add.cu.obj
+kernels_timeembed.cu.obj
+openvino.lib
+cudart.lib
+cublas.lib
+kernel32.lib
+user32.lib
+gdi32.lib
+winspool.lib
+shell32.lib
+ole32.lib
+oleaut32.lib
+uuid.lib
+comdlg32.lib
+advapi32.lib
+[82/89] Linking target src/prof_arena_e2e.exe
+tests_prof_arena_e2e.cu.obj
+infer_diffusion.cu.obj
+infer_unet.cu.obj
+kernels_vae_decode.cu.obj
+kernels_conv2d.cu.obj
+kernels_device_arena.cu.obj
+kernels_groupnorm.cu.obj
+kernels_layernorm.cu.obj
+kernels_activation.cu.obj
+kernels_geglu.cu.obj
+kernels_attention.cu.obj
+kernels_attention_fast.cu.obj
+kernels_gemm.cu.obj
+kernels_elementwise.cu.obj
+kernels_bias_add.cu.obj
+kernels_timeembed.cu.obj
+openvino.lib
+cudart.lib
+cublas.lib
+kernel32.lib
+user32.lib
+gdi32.lib
+winspool.lib
+shell32.lib
+ole32.lib
+oleaut32.lib
+uuid.lib
+comdlg32.lib
+advapi32.lib
+[83/89] Compiling Cuda object src/test_txt2img.exe.p/infer_unet.cu.obj
+cl : コマンド ライン warning D9025 : '/std:c++20' より '/std:c++14' が優先されます。
+unet.cu
+cl : コマンド ライン warning D9025 : '/std:c++20' より '/std:c++14' が優先されます。
+unet.cu
+unet.cu
+cl : コマンド ライン warning D9025 : '/std:c++20' より '/std:c++14' が優先されます。
+tmpxft_00001f04_00000000-7_unet.cudafe1.cpp
+[84/89] Compiling Cuda object src/prof_e0_txt2img.exe.p/infer_unet.cu.obj
+cl : コマンド ライン warning D9025 : '/std:c++20' より '/std:c++14' が優先されます。
+unet.cu
+cl : コマンド ライン warning D9025 : '/std:c++20' より '/std:c++14' が優先されます。
+unet.cu
+unet.cu
+cl : コマンド ライン warning D9025 : '/std:c++20' より '/std:c++14' が優先されます。
+tmpxft_00000f6c_00000000-7_unet.cudafe1.cpp
+[85/89] Compiling Cuda object src/test_cli_generate.exe.p/kernels_vae_decode.cu.obj
+cl : コマンド ライン warning D9025 : '/std:c++20' より '/std:c++14' が優先されます。
+vae_decode.cu
+cl : コマンド ライン warning D9025 : '/std:c++20' より '/std:c++14' が優先されます。
+vae_decode.cu
+E:\Develop\Projects\dollama\src\kernels\vae_decode.cu(450): warning #177-D: function "dollama::launch_conv2d_f32" was declared but never referenced
+  static void launch_conv2d_f32(const float* d_in, const __half* d_weight, const __half* d_bias,
+              ^
+
+Remark: The warnings can be suppressed with "-diag-suppress <warning-number>"
+
+vae_decode.cu
+cl : コマンド ライン warning D9025 : '/std:c++20' より '/std:c++14' が優先されます。
+tmpxft_00004fb4_00000000-7_vae_decode.cudafe1.cpp
+[86/89] Compiling Cuda object src/test_cli_generate.exe.p/infer_unet.cu.obj
+cl : コマンド ライン warning D9025 : '/std:c++20' より '/std:c++14' が優先されます。
+unet.cu
+cl : コマンド ライン warning D9025 : '/std:c++20' より '/std:c++14' が優先されます。
+unet.cu
+unet.cu
+cl : コマンド ライン warning D9025 : '/std:c++20' より '/std:c++14' が優先されます。
+tmpxft_00007964_00000000-7_unet.cudafe1.cpp
+[87/89] Linking target src/test_txt2img.exe
+tests_test_txt2img.cpp.obj
+server_diffusion_runner.cu.obj
+infer_diffusion.cu.obj
+infer_unet.cu.obj
+kernels_vae_decode.cu.obj
+kernels_conv2d.cu.obj
+kernels_device_arena.cu.obj
+kernels_groupnorm.cu.obj
+kernels_layernorm.cu.obj
+kernels_activation.cu.obj
+kernels_geglu.cu.obj
+kernels_attention.cu.obj
+kernels_attention_fast.cu.obj
+kernels_gemm.cu.obj
+kernels_elementwise.cu.obj
+kernels_bias_add.cu.obj
+kernels_timeembed.cu.obj
+openvino.lib
+cudart.lib
+cublas.lib
+kernel32.lib
+user32.lib
+gdi32.lib
+winspool.lib
+shell32.lib
+ole32.lib
+oleaut32.lib
+uuid.lib
+comdlg32.lib
+advapi32.lib
+[88/89] Linking target src/prof_e0_txt2img.exe
+tests_prof_e0_txt2img.cpp.obj
+server_diffusion_runner.cu.obj
+server_scorer_runner.cpp.obj
+infer_diffusion.cu.obj
+infer_unet.cu.obj
+kernels_vae_decode.cu.obj
+kernels_conv2d.cu.obj
+kernels_device_arena.cu.obj
+kernels_groupnorm.cu.obj
+kernels_layernorm.cu.obj
+kernels_activation.cu.obj
+kernels_geglu.cu.obj
+kernels_attention.cu.obj
+kernels_attention_fast.cu.obj
+kernels_gemm.cu.obj
+kernels_elementwise.cu.obj
+kernels_bias_add.cu.obj
+kernels_timeembed.cu.obj
+openvino.lib
+cudart.lib
+cublas.lib
+kernel32.lib
+user32.lib
+gdi32.lib
+winspool.lib
+shell32.lib
+ole32.lib
+oleaut32.lib
+uuid.lib
+comdlg32.lib
+advapi32.lib
+[89/89] Linking target src/test_cli_generate.exe
+tests_test_cli_generate.cpp.obj
+server_pipeline_generator_factory.cu.obj
+server_diffusion_runner.cu.obj
+server_diffusion_backend.cpp.obj
+server_matter_runner.cpp.obj
+server_scorer_runner.cpp.obj
+infer_diffusion.cu.obj
+infer_unet.cu.obj
+kernels_vae_decode.cu.obj
+kernels_conv2d.cu.obj
+kernels_device_arena.cu.obj
+kernels_groupnorm.cu.obj
+kernels_layernorm.cu.obj
+kernels_activation.cu.obj
+kernels_geglu.cu.obj
+kernels_attention.cu.obj
+kernels_attention_fast.cu.obj
+kernels_gemm.cu.obj
+kernels_elementwise.cu.obj
+kernels_bias_add.cu.obj
+kernels_timeembed.cu.obj
+openvino.lib
+cudart.lib
+cublas.lib
+kernel32.lib
+user32.lib
+gdi32.lib
+winspool.lib
+shell32.lib
+ole32.lib
+oleaut32.lib
+uuid.lib
+comdlg32.lib
+advapi32.lib
+Activating VS 18.11.3
+INFO: automatically activated MSVC compiler environment
+INFO: autodetecting backend as ninja
+INFO: calculating backend command to run: "C:\Program Files\Microsoft Visual Studio\18\Community\Common7\IDE\CommonExtensions\Microsoft\CMake\Ninja\ninja.EXE" -C E:/Develop/Projects/dollama/build
+compile exit=0

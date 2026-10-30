@@ -76,6 +76,19 @@ R0〜R3 は依頼者 (開発機セッション) の採番で、実行順を示�
   - `k6_golden_golden_a2.log` / `k6_golden_golden.log`: `DOLLAMA_ANIMA_GOLDEN` を golden_a2 / golden に向けた `meson test anima_rope` の別走。
     冒頭 l.1-4 に HEAD (`93ece21`)・`porcelain: []`・golden パス・date・host (ラッパ出力)。
 - 上の 4 ファイル (compile〜groupnorm_solo) には HEAD・porcelain の記載が無い (HEAD `93ece21`・clean は実行者報告)。
+- 注: この時点の K2 の新旧 bit 比較テストは自己比較だった (`prep/rb0b/` で是正後に再実走・台帳 §5.3「結果」R-b0b)。
+
+### `prep/rb0b/` (R-b0b = コードレビュー是正 `e839f7b`・`89aaa9f`・`c777281` 後の再実走・台帳 §5.3「結果」R-b0b と同じ commit で追加)
+- ハーネス `run_rb0b.ps1` が順に実行: ビルド → meson test → `testlog.txt` 複写 → `test_ln_modulate.exe` / `test_gated_residual_add.exe` 単独 →
+  `test_anima_rope.exe` を golden あり (`k6_ok`) / 存在しないパス (`k6_missing`) で単独。最後に `DONE` を書く。
+  `Hdr` を通る 6 本 (compile・meson_test・solo × 2・k6 × 2・`run_rb0b.ps1` l.12-31) は冒頭 l.1-4 に `HEAD=` (`c777281`)・`porcelain=[]`・date・host (ハーネスの `Hdr` が git から書く)、末尾に exit code。
+- `compile.log`: ビルド出力 + `compile exit=`。
+- `meson_test.log`: meson test のサマリ (62/62 OK) + `meson test exit=`。
+- `testlog.txt`: **62 本走行の** testlog (meson test 直後に複写。`prep/rb0/testlog.txt` と違い単独再実行のものではない)。
+- `solo_ln_modulate.log` / `solo_gated_residual_add.log`: K2 の `frozen(7c9462e)` 凍結版との bit 比較を含む単独実行の全出力。
+- `k6_ok.log` / `k6_missing.log`: K6 golden 突合の正常系 (golden = `models\anima\golden\anima_io.safetensors`) / 異常系 (存在しないパス → FAIL・exit 1)。
+- `DONE`: ハーネス完走の印 (`done` 1 行)。
+- 上の `testlog.txt` (meson が書いたログの複写) と `DONE` には HEAD・porcelain も exit code も無い (HEAD `c777281` は同じ走行の他 6 本の冒頭で確認できる)。
 
 ## このディレクトリに無いもの
 

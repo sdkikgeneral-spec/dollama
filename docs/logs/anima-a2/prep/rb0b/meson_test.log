@@ -1,0 +1,75 @@
+HEAD=c777281
+porcelain=[]
+date=2026-10-30T20:01:08.5273765+09:00
+host=KIK-WIN-RTX58
+ninja: Entering directory `E:\Develop\Projects\dollama\build'
+ninja: no work to do.
+Activating VS 18.11.3
+ 1/62 dollama:text_conditioner      OK               3.15s
+ 2/62 dollama:quality_gate          OK               2.29s
+ 3/62 dollama:scorer_runner         OK               0.83s
+ 4/62 dollama:scoring_postprocess   OK               0.78s
+ 5/62 dollama:fast_config           OK               0.55s
+ 6/62 dollama:affinity              OK               0.52s
+ 7/62 dollama:png                   OK               0.16s
+ 8/62 dollama:diffusion_backend     OK               1.44s
+ 9/62 dollama:preset                OK               1.38s
+10/62 dollama:pipeline_factory      OK               1.04s
+11/62 dollama:anima_rope            OK               1.09s
+12/62 dollama:png_meta              OK               1.20s
+13/62 dollama:character             OK               1.30s
+14/62 dollama:safetensors           OK               1.26s
+15/62 dollama:quality_scorer        OK               2.37s
+16/62 dollama:cpu_topology          OK               0.94s
+17/62 dollama:tokenizer             OK               1.58s
+18/62 dollama:activation            OK               1.03s
+19/62 dollama:layernorm             OK               0.60s
+20/62 dollama:timeembed             OK               0.39s
+21/62 dollama:elementwise           OK               1.37s
+22/62 dollama:geglu                 OK               1.35s
+23/62 dollama:ln_modulate           OK               1.23s
+24/62 dollama:rms_norm_rows         OK               1.25s
+25/62 dollama:rope_apply            OK               1.87s
+26/62 dollama:groupnorm             OK               4.05s
+27/62 dollama:multi_frame_pipeline  OK               5.52s
+28/62 dollama:cuda_smoke            OK               4.35s
+29/62 dollama:device_arena_pool_off OK               0.39s
+30/62 dollama:device_arena          OK               0.58s
+31/62 dollama:dit_misc              OK               2.47s
+32/62 dollama:gated_residual_add    OK               3.71s
+33/62 dollama:gemm                  OK               5.54s
+34/62 dollama:bias_add              OK               1.56s
+35/62 dollama:gemm_f32out           OK               3.29s
+36/62 dollama:tensor                OK              11.64s
+37/62 dollama:spsc_queue            OK              11.76s
+38/62 dollama:attention             OK               8.24s
+39/62 dollama:clip                  OK              12.90s
+40/62 dollama:conv2d                OK              10.33s
+41/62 dollama:allocator             OK              14.72s
+42/62 dollama:conv2d_batch_on       OK              10.97s
+43/62 dollama:attention_fast        OK              11.77s
+44/62 dollama:bitnet_int8           OK              16.52s
+45/62 dollama:bitnet_d80m           OK              18.49s
+46/62 dollama:matting               OK              21.56s
+47/62 dollama:scheduler             OK              20.81s
+48/62 dollama:pipeline              OK              25.66s
+49/62 dollama:bitnet_infer          OK              36.39s
+50/62 dollama:wd14                  OK              40.31s
+51/62 dollama:bitnet                OK              59.61s
+52/62 dollama:vae_decode            OK              15.48s
+53/62 dollama:unet                  OK              45.77s
+54/62 dollama:unet_fast             OK              14.06s
+55/62 dollama:lora_runtime          OK               0.33s
+56/62 dollama:diffusion             OK              42.15s
+57/62 dollama:diffusion_batch2      OK              66.94s
+58/62 dollama:pipeline_generator    OK               7.07s
+59/62 dollama:bitnet_gpu            OK               6.48s
+60/62 dollama:txt2img               OK               0.16s
+61/62 dollama:http                  OK               0.81s
+62/62 dollama:cli_generate          OK               6.51s
+
+Ok:                62  
+Fail:              0   
+
+Full log written to E:\Develop\Projects\dollama\build\meson-logs\testlog.txt
+meson test exit=0

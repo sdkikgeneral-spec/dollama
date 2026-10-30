@@ -18,13 +18,13 @@
 - ライセンス: CircleStone Labs Non-Commercial License v1.2 + NVIDIA Open Model License。個人研究で研究利用可
   (`THIRD_PARTY_NOTICES.md` §2 の Anima 行)。
 
-## 2. 段一覧 (状態は 2026-10-27 時点・A2 行の A2-P R-a / R-b0 分のみ 2026-10-30 追記)
+## 2. 段一覧 (状態は 2026-10-27 時点・A2 行の A2-P R-a / R-b0 / R-b0b 分のみ 2026-10-30 追記)
 
 | 段 | 内容 | 状態 |
 |---|---|---|
 | A0 | 参照 golden ダンプ (FP32) + 活性値表 + VAE conv3d→conv2d 検証 | ✅ 完了 (研究機実走 2026-10-22/23・スクリプト `b605f2a`・ログ `30a7a61`) |
 | A1 | Qwen3 TE の OV IR 変換 + NPU/iGPU/CPU ベンチ + tokenizer 変換 | 変換・ベンチは完了 (同上)。**C++ グルー (`qwen3_encoder.hpp`)・test_anima_te は未着手** (計画上は A1 に含む)。グルーは A2 計画に含まれず未割当 (回収段は A3 以降の計画再提示時に決める) |
-| A2 | DiT 部品カーネル (A2-0 → A0' ∥ A2-1 → A2-2 → A2-3) | **A2 計画 = 2026-10-23 ユーザー承認** (依頼者申告・承認の一次記録は repo 外)。**A2-0 / A0' / A2-1 は研究機実走済 (2026-10-27・§5.1)**・A2-0 の期待「0 化 0 件」は未充足。**A2-2 は未着手** (parity ハーネス未実装・A2-2 計画自体は 10-23 承認済みだが、2026-10-27 の A2 レビュー (§5.2) で物差し・部品の不足が指摘されたため (部品不足はソース確認済み・物差しの不足はレビューの算術 + 推測 + 判断)、先に準備段 A2-P (§5.3・2026-10-27 承認・実装中) を行い、その後ハーネス設計案をユーザーに提示してから着手)。A2-P のうち R-a (P1 物差し・P2 名前対応表の研究機実走) は済 = P1 FP32 恒等式 PASS・P2 685/685 bit 一致 PASS・P6 は「要」と判定され未実施 (§5.3「結果」・スクリプト `ef510d9`・ログ `93ece21`)。R-b の途中確認 R-b0 (K1〜K4・K6 = `8b1f92c` のビルド + meson test) は済 = 62 本中 OK 61 / FAIL 1 (groupnorm の multi-block 帯域ゲート 244.173 < 300 GB/s・単独再実行は OK)・K 部品の test は全 OK・K6 の golden 突合は別走で合格 (golden_a2 / golden の 2 本とも max\|diff\| 2.08616e-06 ≤ 目安 1e-5)・**R-b は未完了** (§5.3「結果」R-b0・ログ `docs/logs/anima-a2/prep/rb0/`)。本書 = A2-3 の前半 |
+| A2 | DiT 部品カーネル (A2-0 → A0' ∥ A2-1 → A2-2 → A2-3) | **A2 計画 = 2026-10-23 ユーザー承認** (依頼者申告・承認の一次記録は repo 外)。**A2-0 / A0' / A2-1 は研究機実走済 (2026-10-27・§5.1)**・A2-0 の期待「0 化 0 件」は未充足。**A2-2 は未着手** (parity ハーネス未実装・A2-2 計画自体は 10-23 承認済みだが、2026-10-27 の A2 レビュー (§5.2) で物差し・部品の不足が指摘されたため (部品不足はソース確認済み・物差しの不足はレビューの算術 + 推測 + 判断)、先に準備段 A2-P (§5.3・2026-10-27 承認・実装中) を行い、その後ハーネス設計案をユーザーに提示してから着手)。A2-P のうち R-a (P1 物差し・P2 名前対応表の研究機実走) は済 = P1 FP32 恒等式 PASS・P2 685/685 bit 一致 PASS・P6 は「要」と判定され未実施 (§5.3「結果」・スクリプト `ef510d9`・ログ `93ece21`)。R-b の途中確認 R-b0 (K1〜K4・K6 = `8b1f92c` のビルド + meson test) は済 = 62 本中 OK 61 / FAIL 1 (groupnorm の multi-block 帯域ゲート 244.173 < 300 GB/s・単独再実行は OK)・K 部品の test は全 OK・K6 の golden 突合は別走で合格 (golden_a2 / golden の 2 本とも max\|diff\| 2.08616e-06 ≤ 目安 1e-5)。ただし K2 の「B=1 旧口と新口 bit 一致」は R-b0 時点では自己比較で未検証だった → コードレビュー指摘の是正 3 本 (`e839f7b`・`89aaa9f`・`c777281`) 後の再実走 R-b0b で 7c9462e 凍結カーネルとの bit 一致を検証済み・meson test 62/62 OK・**R-b は未完了** (§5.3「結果」R-b0 / R-b0b・ログ `docs/logs/anima-a2/prep/rb0/`・`rb0b/`)。本書 = A2-3 の前半 |
 | A3 | DiT 全段 + adapter + flow sampler (`anima_dit.cu`・`flow_scheduler.hpp`) | 未着手。**A3 以降は計画未承認** (A2-2 の結果を見て再提示する想定) |
 | A4 | VAE decoder (`anima_vae.cu`・conv2d 畳み込み版) | 未着手 |
 | A5 | backend 結線 (`AnimaBackend`・`DOLLAMA_BACKEND=anima` / `--preset anima-base` のみ・既定 SDXL 不変) + 研究機 e2e | 未着手 |
@@ -335,7 +335,7 @@ FP32 のまま渡す前提)。照合の記録は `docs/logs/anima-a2/r0.log` (�
 ### 5.3 A2-P 準備段 (2026-10-27 承認)
 
 > 転記元: 開発機の plan ファイル `~/.claude/plans/misty-enchanting-hejlsberg.md` (**版管理外**・本節に転記した範囲が正本)。
-> 承認 = 2026-10-27 ユーザー (依頼者申告・承認の一次記録は repo 外)。K4 も計画承認で了承済み。状態: **実装中** (結果は R-a = P1・P2 の研究機実走・R-b の途中確認 R-b0 (K1〜K4・K6 のビルド + meson test)・K6 golden 突合の別走の分のみ・本節末尾「結果」)。
+> 承認 = 2026-10-27 ユーザー (依頼者申告・承認の一次記録は repo 外)。K4 も計画承認で了承済み。状態: **実装中** (結果は R-a = P1・P2 の研究機実走・R-b の途中確認 R-b0 (K1〜K4・K6 のビルド + meson test)・K6 golden 突合の別走・レビュー是正後の再実走 R-b0b の分のみ・本節末尾「結果」)。
 
 **目的**: §5.2 の指摘 3 点 (物差しが甘い・バグ検出器が無い・部品不足) に対し、「物差し 2 層 + 不足部品 + A2-2 用の軽量 golden」を揃え、
 成果物をそのまま A2-2 ハーネスで使う。A2-2 ハーネス本体の設計 (この後別に提示) と A3 以降は範囲外。
@@ -380,10 +380,10 @@ fast_math 既定変更・push。K4 は計画承認で了承済み。
 標本が step0 cond・B=1・1 prompt のみ (B≥2 は K2 の合成テスト頼み・CFG 実データは A3) / RAM (P2 / P3 / P5 は数〜十数 GB) /
 embedding_gather の T5 weights 位置は A3 に持ち越し (準備段では触らない)。
 
-**結果**: R-a (P1・P2 の研究機実走) と R-b の途中確認 R-b0 (K1〜K4・K6 のビルド + meson test・本欄末尾) を記載。P3〜P6・K5・K7 の結果は本欄に無い (P6 は未実施・他は後段で記録)。
+**結果**: R-a (P1・P2 の研究機実走) と R-b の途中確認 R-b0 (K1〜K4・K6 のビルド + meson test)・R-b0b (レビュー是正後の再実走) (いずれも本欄末尾) を記載。P3〜P6・K5・K7 の結果は本欄に無い (P6 は未実施・他は後段で記録)。
 
 > 出典の書式: ログは `docs/logs/anima-a2/prep/` からの相対パスと行番号 (l.N)。R-a のログ (`p1/`・`p2/`・`ram/`・`ra.status`) は回収 commit `93ece21`、
-> R-b0 のログ (`rb0/`) は本記録と同じ commit で入る。スクリプトの行番号は
+> R-b0 のログ (`rb0/`) は `3d90899`、R-b0b のログ (`rb0b/`) は R-b0b の記録と同じ commit で入る。スクリプトの行番号は
 > `scripts/dollma_anima_a2_ruler.py` / `scripts/dollma_anima_name_map.py` (いずれも `ef510d9` から HEAD まで無変更 = `git diff ef510d9 HEAD -- scripts/` が空)。
 > 「算術」= record-writer がログの数値から計算した値 (スクリプトの出力ではない)。
 
@@ -497,6 +497,7 @@ embedding_gather の T5 weights 位置は A3 に持ち越し (準備段では触
     並列実行でも通ったり落ちたりする flaky なゲートの可能性がある (これも推測)。
   - K 部品の test (`8b1f92c` が触った test): K1 `attention_fast` OK (l.81)・K2 `ln_modulate` OK (l.25)・`gated_residual_add` OK (l.67)・K3 `activation` OK (l.21)・
     K4 `gemm_f32out` OK (l.76)・K6 `anima_rope` OK (l.13)。OK の test は stdout が `meson_test.log` に出ないため、ケース別の値はこのログからは読めない。
+    → 後日判明: K2 の「B=1 旧口と新口 bit 一致」テストはこの時点では**自己比較**で、合格基準を検証していなかった (下の R-b0b)。上の「OK」は記録として残す。
   - ★K6 の **golden 突合 (`dit_rope_cos/sin`) は走ったか未確認**: `test_anima_rope.cpp` の `test_golden` は `DOLLAMA_ANIMA_GOLDEN` 未設定なら `[SKIP]` で抜けて OK になる (l.246-252)。
     62 本走行の環境はログに無く、単独再実行の継承環境 (`testlog.txt` l.3) にも `DOLLAMA_ANIMA_GOLDEN` は無い。§5.3 K6 の合格 (golden と max\|diff\| ≤ 1e-5) は**未判定**として扱う。
     → **2026-10-30 の別走で golden 突合を実行・K6 合格** (下の小項目)。上の「62 本走行で走ったか未確認」は 62 本走行についての記録として残す。
@@ -512,7 +513,45 @@ embedding_gather の T5 weights 位置は A3 に持ち越し (準備段では触
     ただし `tokenizers.dll` の `[SKIP]` は過去も exit 0 = OK 扱いの test 内出力で、OK test の stdout はこのログに出ないため、`text_conditioner` (l.4)・`txt2img` (l.102) が今回内部で SKIP したかは**ログからは不明**
     (「今回出ず」は実行者報告)。
 
-**この時点で未実施・未決のもの** (順序 ③ 以降): P3 / P4 / P5・K5・R-b (R-b0 は途中確認のみ)・**P6 の実行**・P6 の新 golden 追加の決裁・枝出力 FP16 / FP32 の決定・A2-2 ハーネス設計案の提示。
+**R-b0b (コードレビュー指摘の是正 3 本 → 研究機で再実走)** — **R-b の完了ではない** (K5・波 2 は未実装のまま)
+> 出典: `docs/logs/anima-a2/prep/rb0b/` (9 ファイル: `run_rb0b.ps1`・`compile.log`・`meson_test.log`・`testlog.txt`・`solo_ln_modulate.log`・`solo_gated_residual_add.log`・
+> `k6_ok.log`・`k6_missing.log`・`DONE`)。うち `Hdr` を通る 6 本 (`compile.log`・`meson_test.log`・`solo_*.log` 2 本・`k6_*.log` 2 本・`run_rb0b.ps1` l.12-31) は
+> 冒頭 l.1-4 に `HEAD=c777281`・`porcelain=[]`・date・`host=KIK-WIN-RTX58` (ハーネス `run_rb0b.ps1` l.6-10 の `Hdr` が `git rev-parse` / `git status --porcelain` を書く = 一次)・
+> 末尾に exit code。`testlog.txt` (meson が書いたログの複写・冒頭は `Log of Meson test suite run on 2026-10-30T20:01:10…`) と `DONE` には HEAD も exit code も無い。
+
+- **レビュー**: `8b1f92c` の Opus コードレビュー (機能バグ 0 = 依頼者申告・レビュー原文は repo 外)。指摘に対する是正 commit 3 本 (本文と diff は開発機で確認):
+  - `e839f7b` (K2): `8b1f92c` で旧口 `launch_ln_modulate` は `launch_ln_modulate_ld(..., C, ...)` を呼ぶだけのラッパになり (`8b1f92c:src/kernels/ln_modulate.cu` l.92-102)、
+    `test_ln_modulate_ld_old_vs_new` は同じカーネルを同じ引数で比べる**自己比較** (必ず通る) だった (`8b1f92c:src/tests/test_ln_modulate.cu` l.173-195・gated_residual_add も同型と `e839f7b` 本文)。
+    是正 = `7c9462e` 時点の旧カーネル本体をテスト内の `frozen_7c9462e` 名前空間に凍結コピーし、現行の旧口・`_ld` 口 (ld=C) と memcmp で比較 (自己比較テストは削除)。
+    凍結コピーと `7c9462e` の関係: 依頼者 (メインセッション) が該当行を突き合わせて確認したと申告。テスト内コメント (`test_ln_modulate.cu` l.179・`test_gated_residual_add.cu` l.151) は
+    R-b0b 実走時 (`c777281`) には「そのまま写している」と書いていたが**不正確**で、`ca84c49` (コメントのみの変更・diff で確認) で「カーネル本体と起動部を写している」に直った。record-auditor の diff (`git show 7c9462e:src/kernels/{ln_modulate,gated_residual_add}.cu`
+    vs テスト内 `frozen_7c9462e`・コメント除去) と record-writer の行集合の突き合わせ (両方向) で一致した内容:
+    - 凍結コピーに**無い**もの: ln_modulate = `LNM_MAX_C` (12256) 定数・`B/T/C <= 0` の早期 return・`C > LNM_MAX_C` の throw /
+      gated_residual_add = `B/T/C <= 0` の早期 return と f16 / f32 の公開ラッパ (`launch_gated_residual_add_f16/_f32`)。ほかに両方で名前空間の行・ln_modulate の起動関数への `static` 付与が異なる。
+    - **カーネル本体は一致**。凍結コピーが include する `kernels/dit_reduce.cuh`・`kernels/utils.cuh` は `7c9462e..HEAD` で無変更 (`git diff --stat` が空)。
+    - 差はガード行とラッパの省略だけで、テストケースはすべて B, T, C > 0 かつ C ≤ 12256 (= `LNM_MAX_C` ちょうどまで・throw 条件は `C >` なので掛からない) の
+      ガードに掛からない範囲なので、bit 一致の結論は変わらない。
+  - `89aaa9f` (K6): `DOLLAMA_ANIMA_GOLDEN` が設定されているのに golden を読めない場合、旧版は `[SKIP]` で抜けていた → `check(false, ...)` で FAIL に (未設定時のみ SKIP)。
+    R-b0 の K6 golden 別走 (`93ece21`) は読めて数値を出しているので、この変更の影響は受けない。
+  - `c777281`: コメントのみ (`gemm.cuh` の COMPUTE_32F → PEDANTIC・`test_activation.cu` の abs 1e-44 → FLT_MIN を実装に合わせる)。
+- ビルド: `compile.log` l.1148 `compile exit=0` (`FAILED` 0 件)。
+- meson test (`meson_test.log`): **62/62 OK・Fail 0** (l.71-72)・`meson test exit=0` (l.75)。K 部品: `anima_rope` (l.18)・`activation` (l.25)・`ln_modulate` (l.30)・
+  `gated_residual_add` (l.39)・`gemm_f32out` (l.42)・`attention_fast` (l.50) すべて OK。`testlog.txt` は今回は 62 本走行の全出力 (`run_rb0b.ps1` l.18 で meson test 直後に複写)。
+  - groupnorm も OK (l.33)・帯域ゲートは **384.15 GB/s** で PASS (`testlog.txt` l.486・l.490)。R-b0 の FAIL (244.173) とあわせ、並列実行で通ったり落ちたりする見方を補強するが、原因は未確定のまま。
+  - 既知例外: `tokenizers.dll` の `[SKIP]` が `text_conditioner` (`testlog.txt` l.12) と `txt2img` (l.1677) で出ている (いずれも OK 扱い)。`scheduler` は OK 20.81s (`meson_test.log` l.54)。
+  - meson 走行では `DOLLAMA_ANIMA_GOLDEN` が未設定で K6 の golden 突合は `[SKIP]` (`testlog.txt` l.157)。golden 突合は下の単独実行で見ている。
+- **K2 bit 比較 (単独実行)**: `solo_ln_modulate.log` l.12-37 = **13 ケース × 2 口 (旧口 / `_ld` 口 ld=C) = 26 件 全 PASS**・
+  `solo_gated_residual_add.log` l.11-54 = **11 ケース × 2 口 × y 型 2 (f16-y / f32-y) = 44 件 全 PASS**。いずれも `frozen(7c9462e) vs ...` の memcmp。
+  ケースは B=1 / 2 / 3・C は ln_modulate が 1〜12256・gated_residual_add が 1〜4097 (いずれも 256 境界の前後を含む・`solo_ln_modulate.log` l.12-37 / `solo_gated_residual_add.log` l.11-54)。両 test とも `ALL PASSED`・exit=0 (ln_modulate l.39-40 / gated_residual_add l.56-57)。
+  meson 走行の `testlog.txt` にも同じ `frozen(7c9462e)` 行が 70 件ある。
+  → §5.3 K2 の「B=1 旧口と新口 bit 一致」は、R-b0 時点では自己比較で**未検証**だったが、R-b0b で `7c9462e` 凍結版との比較により**検証済み** (B=2 / 3 も含む)。
+- **K6 正常系 / 異常系 (単独実行・`test_anima_rope.exe`)**:
+  - `k6_ok.log` (golden = `models\anima\golden\anima_io.safetensors`・`run_rb0b.ps1` l.25): max\|diff\| = **2.08616e-06** (l.10)・`ALL PASSED`・exit=0 (l.11-12)。golden_a2 では今回走らせていない。
+  - `k6_missing.log` (存在しないパス `...\golden\nonexistent.safetensors`・`run_rb0b.ps1` l.29): `FAIL: cannot read dit_rope_cos_f32 / dit_rope_sin_f32 from ...` (l.9)・`FAILED (1)`・**exit=1** (l.10-11)
+    = `89aaa9f` の「設定済みで読めなければ FAIL」が効いている。
+- GPU_BUSY.txt の扱いはログに無い。
+
+**この時点で未実施・未決のもの** (順序 ③ 以降): P3 / P4 / P5・K5・R-b (R-b0 / R-b0b は途中確認のみ)・**P6 の実行**・P6 の新 golden 追加の決裁・枝出力 FP16 / FP32 の決定・A2-2 ハーネス設計案の提示。
 
 
 ## 6. 構造の確定値 (diffusers 0.38.0 現物照合・A2-2 の golden 突合で最終確認)
@@ -585,6 +624,11 @@ embedding_gather の T5 weights 位置は A3 に持ち越し (準備段では触
   62 本走行と groupnorm 単独のログに限定・groupnorm 帯域ゲート FAIL に A2-1 の並列 PASS (443.11 GB/s) を反証側として併記 (原因は未確定)・
   rb0 ログが本記録と同じ commit で入る前提で「未追跡 / 未 commit」の文言を外し、出典の書式を R-a (`93ece21`) と R-b0 (同一 commit) に分けた。
   `docs/logs/anima-a2/README.md` に `prep/` と `prep/rb0/` の節を追記。
+  同日 R-b0b 記録: コードレビュー (`8b1f92c`) 指摘の是正 3 本 (`e839f7b`・`89aaa9f`・`c777281`) と研究機再実走 (`rb0b/`・HEAD `c777281`) を §5.3「結果」に R-b0b として記載。
+  K2 の B=1 新旧 bit 一致が R-b0 時点では自己比較で未検証だったこと (R-b0 の旧記述は残し後日判明の注記を追加) と、凍結版との比較で検証済みになったことを明記。
+  §2 見出し・A2 行・§5.3 状態行・結果冒頭行・出典の書式を最小限更新。R-b は未完了のまま。
+  同日 record-auditor 指摘の是正: 凍結コピーの「差は名前空間行と static のみ / 差なし」を、ガード行 (`LNM_MAX_C`・早期 return・throw) と公開ラッパの省略・カーネル本体は一致・
+  テストケースはガードに掛からない範囲、に訂正 (旧記述は片方向の行集合比較による誤り)。K2 のケースの C 範囲を ln_modulate / gated_residual_add で書き分けた。
 - 2026-10-27: A0' 行と A2-2 行の bf16 物差しを実装 (`scripts/dollma_dump_anima_golden.py` の `register_tf_bf16`・`validate_args`・`compare_common`) に合わせて是正。旧記述「bf16 実行版を同 capture で 1 本」は full-bf16 run (`--dtype bf16`) と読め、A2 判定に使うのは teacher-forcing (`--tf-bf16`) のほう。数値は未実走のため無し。
 
 - 2026-10-23: record-auditor 指摘 (重大 1・中 3・軽微 5) の是正。A1 を「完了」から「変換・ベンチ完了 / グルー未着手」へ、A2 承認主体・A3 以降未承認を明記、git status の列挙を削除、ライセンス除外 (b) を追記、TE token0 の記述・変調経路 FP32 の機序を補正。

@@ -1,0 +1,12 @@
+HEAD=c777281
+porcelain=[]
+date=2026-10-30T20:05:41.3185146+09:00
+host=KIK-WIN-RTX58
+[unit_circle] max|cos^2+sin^2-1| = 8.35417e-08
+[dit_layout] t identity dev=0 dup dev=0
+[dit_layout] theta_h=42870.9 f20(ntk)=3.87629e-05 f20(plain)=0.000155052
+[adapter] lowest freq=0.000133352 (expected ~1.3335e-4)
+[golden] shape cos=[4096,128] elements=524288
+[golden] max|diff| = 2.08616e-06 at flat index 7852 (row 61, col 44)
+[test_anima_rope] ALL PASSED
+exit=0

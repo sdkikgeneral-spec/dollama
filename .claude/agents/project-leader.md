@@ -26,8 +26,9 @@ effort: medium
 
 | 読むもの | 何が分かるか |
 |---|---|
-| CLAUDE.md | 芯の確定事項・計測ベースライン・「次のタスク」節 |
-| `docs/roadmap.md` | Phase ごとの段・状態・採否の経緯 |
+| CLAUDE.md | 芯の確定事項・計測ベースライン・作業ルール |
+| `docs/roadmap.md` | **冒頭 3 節 (マイルストーン / あなたの判断待ち / 次にエージェントがやること) と「トラックの状態」表 = 次の一手の正本**・進行中トラックの段と状態。段を進めたら同じ commit でこれらを更新させる (CLAUDE.md ルール 6) |
+| `docs/roadmap-completed.md` / `docs/roadmap-decisions.md` | 完了した段の段表 / 決裁・採否の経緯 |
 | `docs/measurements-log.md` | 計測の全文 (芯以外の数値) |
 | `docs/fast-mode-plan.md` | 自作カーネル高速化の分割タスク台帳 (G-0〜G-6k) |
 | `docs/f0b-rejection-sft-plan.md` / `docs/q2-quality-branch-plan.md` | Phase 4 F / Q の結論と次レバー |

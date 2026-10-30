@@ -1,200 +1,214 @@
-# dollama 実装ロードマップ
+# dollama ロードマップ
 
-**スコープ (確定)**: 生成対象は**キャラクターのみ**。背景は外部 (Grok/Gemini/SD) +
-CLIP Studio で合成し、出力は**切り抜き済み透過 PNG**。キャラ設定構造・切り抜き・
-手指品質・学習ループの設計は `docs/character-bible-spec.md` を参照。
+**目的**: 搭載 HW (CPU / NPU / iGPU / RTX5080) を全部使って、2D キャラの透過 PNG を自作実装で生成する
+(個人研究・背景は生成せず外部 (Grok / Gemini / SD) + CLIP Studio で合成)。最短実装ではなく、各 HW をどう活かし協調させるかが本題。
+スコープの全文は `CLAUDE.md` 冒頭、キャラ設定の構造・切り抜き・手指品質・学習ループの設計は `docs/character-bible-spec.md`。
 
-> **この文書は「今どこで次に何をやるか」の地図**。完了アイテムの経緯・決裁記録・実測の
-> 詳細ナラティブは `docs/roadmap-decisions.md` (決定・完了アーカイブ) に退避した。数値の
-> 完全版は `training-spec.md` / `dataset-spec.md` / `measurements-log.md`。各段の「状態」列は
-> 短い現状 + 詳細への→ポインタに留める。
+> 読み方: 上の 3 節 (マイルストーン / あなたの判断待ち / 次にエージェントがやること) だけで現在地が分かる。
+> その下は詳細で、数値・出典・判定の根拠は各台帳が正本。段が進んだ・決裁が出たときは同じ commit で上の 3 節と「トラックの状態」表を直す。
 
----
+## マイルストーン (今どこ)
 
-## Phase 1 — パイプライン骨格 ✅ 全完了
+凡例: ✅ 達成 / ▶ 進行中 / 🟡 途中 (一部済み・完了ではない) / ⏸ 止まっている・判断待ち / ○ 未着手
+M1〜M9 の区切りと下の「あなたの判断待ち」の急ぐ順は、2026-10-30 にユーザーが承認した骨格 (メイン経由・依頼者申告)。
 
-OpenVINO C++ API で動くパーツから順に実装し、スレッド骨格を完成させた (SDXL/BitNet 含まず)。
-
-| # | 実装物 | ファイル | 状態 |
+| | マイルストーン | 状態 | 詳細 |
 |---|---|---|---|
-| 0 | Meson ビルド + `src/` ディレクトリ構造 | `meson.build`, `src/` | ✅ |
-| 1 | Tensor クラス | `src/core/tensor.hpp` | ✅ |
-| 2 | メモリアロケーター | `src/core/allocator.hpp` | ✅ |
-| 3 | SPSC キュー | `src/core/queue.hpp` | ✅ |
-| 4 | CLIP NPU 推論 | `src/infer/clip.hpp` | ✅ NPU 7.82ms |
-| 5 | キャラ台帳 (CharacterBible, authored 層) | `src/core/character.hpp` | ✅ |
-| 6 | WD14 CPU 推論 | `src/infer/wd14.hpp` | ✅ CPU 105ms |
-| 7 | スレッド骨格 + CPU アフィニティ | `src/main.cpp` + `src/core/affinity.hpp` + `src/pipeline.hpp` | ✅ 9.13 fps (WD14 律速) |
+| ✅ | **M1** HW 協調パイプラインの骨格 | 達成 (Phase 1) | [完了した Phase・トラック](#完了した-phaseトラック) |
+| ✅ | **M2** 自作 C++/CUDA で SDXL 画像生成 | 達成 (Phase 2) | 同上 |
+| ✅ | **M3** HTTP サーバー + Web UI から生成 | 達成 (Phase 3・Blazor UI) | 同上 |
+| ✅ | **M4** 透過 PNG 出力 (matting) + 品質採点 | 達成 (matting と採点器 ScorerNet を生成器に結線済み・採点結果はログに出すだけ) | 同上 |
+| ▶ | **M5** Anima を自作実装して 1 枚生成する | **← 今ここ** (開発機セッションの中心となる研究トラック。出荷既定は SDXL のまま) | [Anima 研究トラック](#anima-研究トラック-開発機の中心) |
+| ⏸ | **M6** 速度 3.8 秒/枚 | 止まっている (台帳の最終更新 2026-09-20)。今は 10.65〜10.96 秒/枚 (`--fast` 構成・UNet+VAE のみでテキストエンコードと重みロードを除く・2026-09-04 計測)。3.8 秒は PyTorch/diffusers の参照値 (probe10) でテキストエンコードと VAE を含むので、条件は揃っていない | [速度 G-14k](#速度--g-14k-attention-の書き直し) |
+| ⏸ | **M7** 画質: 手足の崩れを減らす | 未着手 (切り分けを始めるかの判断待ち) | [手足の崩れの切り分け](#手足の崩れの切り分け-台帳ができるまでの仮置き) |
+| ○ | **M8** 自作タグ LM を生成経路につなぐ | 未着手 (Phase 4 の残り) | [Phase 4](#phase-4--自作タグ生成-lm) |
+| ○ | **M9** ポーズ・画角を指定して生成 | 未着手 (Phase 5) | [Phase 5](#phase-5--ポージングパース-コマ単位の自由な画角) |
 
-**完了の定義**: stub → CLIP(NPU) → queue → WD14(CPU) のループがマルチスレッドで回りタグ出力。
+M5 (Anima) の中の進み具合:
 
----
+**A0 ✅ ─ A1 🟡 (変換・ベンチ済・C++ 部分は実装中) ─ [A2 ▶] ─ A3 ─ A4 ─ A5 (ここで 1 枚生成) ─ A6**
 
-## Phase 2 — SDXL 自作 CUDA カーネル ✅ 完了
+- A2 = DiT (Anima の本体ネットワーク) の部品カーネル。準備段の前半 (波 1 の実装と研究機での確認) が済み、次は後半 (波 2) の実装。
+- A1 は変換とベンチが完了。C++ から呼ぶ部分 (`qwen3_encoder.hpp`・tokenizer グルー・test_anima_te) は **実装中 (A2 と並行・設計承認済)**。
 
-CUDA カーネルをゼロから書き diffusers なしで画像生成を実現。SDXL UNet/VAE は **FP16 dense**
-(ternary は Phase 4 BitNet へ)。**検証戦略**: Python(probe10) で中間テンソルをダンプ →
-C++ カーネルがロードして許容誤差比較する**ゴールデンテスト**を各段に置く。
+## あなたの判断待ち (急ぐ順)
 
-| 段 | 実装物 | ファイル | 状態 |
-|---|---|---|---|
-| 2-0/2-1 | Toolkit + meson CUDA 言語 + カーネル基盤 | `meson.build`, `src/kernels/utils.cuh` | ✅ CUDA 13.3 / sm_120 |
-| 2-2 | primitives (GEMM/活性化/GroupNorm/Conv2d/Attention) | `src/kernels/*.cu` | ✅ 全緑 (計測は CLAUDE.md 表) |
-| 2-3 | safetensors 重みローダー | `src/io/safetensors.hpp` | ✅ 19.0 µs/op・golden 突合 |
-| 2-4 | **VAE decode** (初の実画像) | `src/kernels/vae_decode.cu` | ✅ SSIM 0.999992 |
-| 2-5 | **SDXL UNet** + Euler/DDIM scheduler | `src/infer/unet.cu`/`.cuh`, `src/infer/scheduler.hpp` | ✅ noise_pred SSIM 0.999998・24段 golden 全緑 |
-| 2-6a | フル C++ 拡散パイプライン結線 + HTTP DI | `src/infer/diffusion.cu`, `src/server/pipeline_generator.hpp` | ✅ 20step **84.07s** (golden 埋め込み・CFG なし) |
-| 2-6 最適化 | direct conv→im2col/wmma・naive attn→flash | `unet.cu`/`vae_decode.cu`/`conv2d.cu`/`attention.cu` | 🟡 一旦クローズ **84s→11.30s** (7.44x)。残律速=UNet attn 4.60s (ライブラリ余地で保留)。本丸は Phase 4 へ。★**11.30s は 非CFG・B=1・`generate()` 経路・2026-06-22 = 出荷 txt2img の値ではない / pre-G-2k〜G-8k で陳腐化** (`docs/measurements-log.md` 2-6a 計測行) |
-| 2-6b | 本 txt2img: dual encoder (CLIP-L+G) + CFG + prompt→embeds 結線 (純 cpp interface **`IDiffusionRunner`** で OV/CUDA を隔離) | `infer/{clip_tokenizer,clip_encoder2,text_conditioner}.hpp`, `server/diffusion_runner.*` (`IDiffusionRunner` 宣言 = `.hpp` / 実体 = `.cu` / OV・CUDA 無効ビルド用 `_stub.cpp`), `server/txt2img_generator.hpp` | ✅ (c3b1dac)・NPU L/bigG・guidance 7.5・20step・PNG 1024²・test 35/35 緑。**prompt 供給元は将来 Phase 4 A の自作 LM に差し替える予定** (現状は `req.prompt` 直入力 = LM 段未結線) |
-| 2-6c | 拡散 backend プラグイン枠 `IDiffusionBackend` registry | `server/diffusion_backend.*`, `sdxl_backend.hpp`, `sd35_backend.hpp` (stub), `backend_image_generator.hpp` | ✅ (2026-07-02)・純 cpp 境界で OV/CUDA 隔離・env `DOLLAMA_BACKEND`・全 46 test 緑。**動機**: 品質天井は自作カーネルでなく拡散アーキ (重み) にあるため、prompt→RGB 境界を純 cpp interface `IDiffusionBackend` に切り出し registry (`make_backend` "sdxl"/"sd35") 化。`SDXLBackend` (OV+CUDA 隔離) + `SD35Backend` (拡張点 stub・`generate()` は throw) + `BackendImageGenerator` (解像度 reject / seed 決定 / 採点ログ / matting PNG 化 の共通後処理を集約)。段1 DI を `Txt2ImgGenerator` から `BackendImageGenerator` へ差し替え (`cli_generate.hpp`・env `DOLLAMA_BACKEND` で選択・既定 "sdxl")。ComfyUI 的 breadth は追わず「2D キャラ生成に要るアーキだけ芯を共有して差し替える」棲み分け ([[project-output-quality-over-features]]) |
-| 2-6d | **実 checkpoint 差し替え = アニメ特化 SDXL 3 preset** (NoobAI-XL 1.1 / Animagine XL 4.0 / Illustrious XL v0.1) | `server/preset.hpp` (preset→4 パス解決), `cli_generate.hpp` (`--preset` / env `DOLLAMA_BACKEND_PRESET`), `scripts/dollma_export_sdxl_preset.py` (変換), `THIRD_PARTY_NOTICES.md` | ✅ (2026-09-17・`f3101a3`〜`660e538`・旧ハッシュ対応表は measurements-log 「2-6d」節)。`models/presets/<name>/` の **unet/vae/text-encoder-l/g 4 ファイル**を差し替え・`SDXLBackend` 無改修。**既定 preset = illustrious-xl** (12 枚比較のユーザー目視 illustrious > noobai > animagine・`660e538`)・素 SDXL は `--preset base` 明示。変換は 3 preset とも epsilon・UNet 1680 キー名+shape 一致・tokenizer sha256 base 一致・TE 変換誤差 1e-5 台。**急所: 計画の「unet/vae 変換」では足りず TE-L/G も preset ごとに差し替える** (3 preset の TE OV bin sha256 は base と全て不一致 = checkpoint 固有)。2-6d 時点では preset.json の `prompt_prefix`/`negative_prefix` を **C++ 側で自動付与しない** (12 枚比較は CLI 引数で手動連結・自動付与は後続 2-6e で実装)。数値・照合・残債 (illustrious の VAE scaling_factor 0.18215 問題) は `docs/measurements-log.md` 「2-6d」節。**後続**: prompt_prefix の C++ 自動付与 = ✅ **2-6e** (2026-09-19・`4d4a405`・`backend_image_generator.hpp` が `prefix + ", " + user` で前置・既定 ON・OFF は CLI `--no-preset-prefix` / HTTP `preset_prefix:false`。研究機実走で自動付与後の prompt/negative 全文が 2-6d illustrious p1〜p3 の FULL_PROMPT/FULL_NEGATIVE と文字列一致 3/3・PNG sha256 一致 3/3 = 出荷経路が 2-6d 目視評価の条件と bit 同一。生ログ `docs/logs/2-6e/`・measurements-log 「2-6e」小節) / 未着手: HTTP API の preset フィールド / UI の preset 選択 (**複数エンドポイント切替 UI は ✅ 2-6f** = 下記「2-6f」節) |
-| 2-6f | **UI から複数 dollama サーバーを切替** + `model_id` への preset 載せ | `ui/Services/{EndpointRegistry,EndpointUrl,DollamaClient}.cs`, `ui/Program.cs`, `ui/appsettings.json`, `ui/Components/Pages/Generate.razor`, `server/sdxl_backend.hpp` (`compose_model_id`), `server/diffusion_backend.cpp` | ✅ (2026-09-19)・詳細は下記「2-6f」節 |
+1. **手足の崩れ**: 切り分けを始めるか (始めるなら、エージェントが計画 = 同じ seed で 3 本を比べる案を提示し、あなたが承認する。前提「Anima A0/A1 の後に」の読み方は要確認) → [詳細](#手足の崩れの切り分け-台帳ができるまでの仮置き)
+2. **画質 E 系**: E-3 (scheduler 拡張) / E-5 (LoRA を実重みで検証) に着手するか、保留か (着手の前提は満たしている) → [詳細](#画質--e-系)
+3. **UI の手動確認 24 件** (ブラウザで約 15 分) → [詳細](#ui-の手動確認と-preset-指定)
+4. **preset 指定 (HTTP / UI)** の優先度 → [詳細](#ui-の手動確認と-preset-指定)
+5. **速度 G-14k**: G-14k を先行させるユーザー決裁そのものが未解決 (repo 内に一次証拠なし)。進めるか・保留か → [詳細](#速度--g-14k-attention-の書き直し)
 
-**完了の定義**: フル C++ で 1024² 画像生成・probe10 (3.80s/20steps) 同等以上。
-**接続**: 生成画像は §11 品質スコアラ (Phase 4 B) の入口 (生成→採点→A へ FB)。
+## 次にエージェントがやること
 
-### 2-6f — UI から複数 dollama サーバーを切替 (2026-09-19)
-
-2-6d/2-6e で preset ごとに別の絵が出るようになった一方、UI (Blazor Server) の生成先は
-appsettings の `Dollama:BaseUrl` で**起動時に 1 個へ固定**されていた。別 preset / 別マシンで
-上げた dollama サーバーを見るにはプロセス再起動が要る。2-6f はこれを**実行時の切替**にする。
-あわせて「今どのサーバーに繋がっていて、そこで何が動いているか」を UI から識別できるよう、
-C++ 側の `model_id` に preset 名を載せる。
-
-**UI 側 (C#)**
-
-- `ui/Services/EndpointRegistry.cs` (singleton): エンドポイント一覧を 2 ソースからマージする。
-  ① appsettings `Dollama:Endpoints` (配列・`FromConfig=true`) — 無ければ `Dollama:BaseUrl`、
-  それも無ければ `http://127.0.0.1:8080` へフォールバック (後方互換)。
-  ② `ui/data/endpoints.json` (UI の `＋` が書く・`FromConfig=false`)。
-  **同名衝突時は URL だけ JSON 側が優先し、`FromConfig` フラグは config 側を維持する**
-  (= 設定由来の項目は UI から URL を上書きできても**削除はできない**)。
-  URL は「絶対 URL かつ scheme が http/https」だけ受理 — ただし**この検証が効くのは
-  `EndpointRegistry.Add()` (= UI の `＋` からの追加) だけ**で、appsettings 由来の URL は
-  name/url の空白チェックのみで無検証に通る (`LoadConfigEndpoints`)。
-  壊れた JSON は空扱いで起動を止めない。
-  書込は一時ファイル → `File.Move(overwrite)` (`FavoriteTagStore` と同じ流儀)。
-- `ui/Services/EndpointUrl.cs`: ベース URL とパスの結合だけを行う純関数 (両端のスラッシュ吸収)。
-- `ui/Services/DollamaClient.cs`: 固定 `BaseAddress` の型付き HttpClient をやめ、
-  `IHttpClientFactory("dollama")` + `EndpointRegistry.Current` の組に変更。リクエストごとに
-  URL を組み立てるため、切替が次のリクエストから効く。`ProbeAsync` を新設し
-  `/health` (200 かつ `status=="ok"`) → `/v1/models` (`data[0].id`) の順で叩いて
-  **到達可否とモデル ID を 1 回の呼び出しで返す**。`/v1/models` 側の失敗は到達性に影響させない
-  (到達性は `/health` で確定済みのため握りつぶす)。
-- `ui/Program.cs` / `ui/appsettings.json`: 名前付き HttpClient `"dollama"` (Timeout 5 分) +
-  `EndpointRegistry` singleton + `DollamaClient` scoped の DI 配線。appsettings に
-  `Dollama:Endpoints` を追加 (`Dollama:BaseUrl` は消さずフォールバックとして残置)。
-- `ui/Components/Pages/Generate.razor`: `<select>` + `＋` 追加 + `×` 削除。option ラベルは
-  「name — modelId」、未到達/未 Probe は「name — 未到達」。Probe の起動経路は
-  **初回描画 (`OnAfterRenderAsync`・全件並列)・切替時 (1 件)・追加/削除直後 (1 件)・
-  未接続時の「再接続」ボタン (`ReconnectAsync`・1 件)** の 4 つだけで、定期ポーリングはしない
-  (接続インジケータと同じ方針)。生成中 (`_busy`) は切替・追加・削除を禁止 (select の `disabled` と
-  各ハンドラ入口の二重ガード)。**ただし再接続ボタンだけはガード方針が異なり**、`_busy` を見ず
-  `_reconnecting` (二度押し防止) だけで守られている。なお `Generate.razor` の接続インジケータ
-  付近のコメントは再判定を「初回描画/生成の成否/このボタン の 3 経路のみ」と書いており
-  上の 4 経路と食い違うが、**コード側コメントの是正は 2-6f のスコープ外 (未修正)**。Probe は `OnInitializedAsync` ではなく `OnAfterRenderAsync` で走らせる
-  (プリレンダリング中に走らせると最初のバイトが返らずブラウザが読み込み失敗になる既知の罠)。
-
-**C++ 側**
-
-- `src/server/sdxl_backend.hpp` に純関数 `compose_model_id(preset)` を追加。preset が空なら
-  従来値 `"sdxl-1.0"`、preset 指定時は `"sdxl-1.0/<preset>"`。**`#ifdef HAVE_OPENVINO` の外**に置き、
-  OV 非依存で test から直接呼べるようにしている (`SDXLBackend` 本体は OV 依存のため)。
-- `src/server/diffusion_backend.cpp` の `make_backend()` が `cfg.preset` を `SDXLBackend` へ渡す。
-
-**既知の制約 (今回は直さないと決めたもの)**
-
-1. `EndpointRegistry` は **singleton** = Blazor Server の全回路で選択エンドポイントが共有される。
-   単一ユーザー運用の前提で許容しているが、**複数タブを開くと片方の切替がもう片方の生成先を
-   黙って変える**。`Changed` イベントは定義されているが**購読者が無く**、他回路の UI は切替に
-   追随しない (レビューで確認済みの既知動作)。
-2. **preset 付き `model_id` は `SDXLBackend` 経路のみ**。フォールバック系の
-   `txt2img_generator.hpp` / `pipeline_generator.hpp` / `stub_generator.hpp` は従来通り無印
-   `"sdxl-1.0"` を返す (今回は追随させていない)。
-3. **選択中のエンドポイントは永続化しない**。`endpoints.json` に書くのは一覧 (name/url) だけで、
-   選択は in-memory。プロセス再起動で一覧の先頭 (= appsettings/JSON 順の先頭) に戻る。
-4. `ui/data/` は `.gitignore` 対象 (`.gitignore` の `ui/data/`) のため `endpoints.json` は
-   コミットされない = ローカル専用。
-5. 旧 `DollamaClient.HealthAsync` は `ProbeAsync` に全置換され**呼び出し元が無い**が、公開 API の
-   ため残置している (デッドコードと承知の上)。
-6. `ProbeAsync` の**エンドポイント 1 件あたり 3 秒は設定したタイムアウト値であり、実測レイテンシ
-   ではない**。2-6f では到達確認・切替の速度を計測していない (速度が目的の機能ではないため
-   CLAUDE.md 計測表には行を追加していない)。
-7. **config 由来の URL を UI から上書きすると、UI からは元に戻せない**。同名で `＋` 保存すると
-   `Add()` が `endpoints.json` に書き、`Merge()` は同名衝突時に URL を JSON 側優先とする。
-   一方 `Remove()` は `FromConfig=true` の項目を削除できない (false を返す) ため、
-   appsettings の値へ戻す手段は **`ui/data/endpoints.json` の当該エントリを手で消すこと**
-   だけになる。
-
-**検証**
-
-- C#: `dotnet test ui.Tests` → **716/716 全緑・失敗 0** (本記録の作成時に再実行して確認)。
-  新規は `ui.Tests/EndpointRegistryTests.cs` / `EndpointUrlTests.cs`。異常系 (不正 URL・重複名・
-  `FromConfig` の削除不可・不明名の `Select`) を含む。実装中に見つかった不具合 (CSS 未定義 2・
-  状態残留 4・生成中に切替できたバグ 1・キャンセル時の入力欄残留 1・README 未更新) は
-  レビュー工程で是正済み。
-- C++: `test_diffusion_backend` (ケース 7 = `compose_model_id` の空/非空を検証) /
-  `test_preset` / `test_http` / `test_cli_generate` を**研究機で実走し ALL PASSED**
-  (実装・テスト工程の報告値。記録係はこのセッションでは C++ 側を再実行していない。
-  重い GPU フル拡散 test はスコープ外でスキップ)。
-- UI の使い方・`Dollama:Endpoints` / `ui/data/endpoints.json` の形式・`GET /v1/models` の契約は
-  `ui/README.md` の「機能」表の「エンドポイント切替 (2-6f)」行・「エンドポイント一覧の形式 (2-6f)」節・
-  「C++ サーバーとの連携 (API 契約)」節に記載済み。
-
-**残件**: 上記の制約 1・2 (他回路への切替波及 / フォールバック経路の `model_id`)、および
-2-6d から継続の「HTTP API の preset フィールド」「UI の preset 選択」。
+- Anima A2 の後半部品を実装 → 研究機で実走 → A2-2 (部品を組んだ試験) の設計案をあなたに提示。
+- 並行して Anima A1 の残り (C++ グルー `qwen3_encoder.hpp`・tokenizer グルー・test_anima_te) を実装 → 研究機で golden と突き合わせる。
 
 ---
 
-## Phase 3 — HTTP サーバー ✅ 完了
+## トラックの状態
 
-外部クライアントから呼べるようにする。**配管は自作しない** (HTTP/JSON は定番ヘッダオンリー・
-CLAUDE.md「実装方針」)。API 仕様: `docs/http-api-spec.md`。`POST /v1/images/generations` で
-OpenAI Images API 互換。
+凡例: ▶ 進行中 / ⏸ 判断待ち / ⏹ 停止中 (段表では ⏹ は留保も含む)。段表の ✅ は台帳が完了と書いている段だけで、途中のものは 🟡、未着手は ○。並びは 進行中 → 判断待ち → 停止中。最終更新は台帳の最終 commit 日 (台帳が無いものは指示日)。
 
-| # | 実装物 | ライブラリ / ファイル | 状態 |
-|---|---|---|---|
-| 1 | HTTP サーバー | **cpp-httplib 0.47.0** | ✅ |
-| 2 | JSON 入出力 | **nlohmann/json 3.12.0** | ✅ |
-| 3 | エンドポイント実装 | `src/server/api.cpp` | ✅ generations/health/models (edits=501) |
-| 4 | Base64 (PNG 返却) | `src/server/base64.hpp` | ✅ |
+| トラック | 状態 (最終更新) | 今いる段 | 次の 1 手 | 待ち |
+|---|---|---|---|---|
+| **Anima** | ▶ 進行中 (2026-10-30) | DiT 部品の準備段の前半が済んだ。並行して A1 の C++ 部分を実装中 (設計承認済)。 | 後半の部品 (模擬・重み変換・試験用の小さい参照データ・BF16 ローダ) を開発機で実装する。 | 待ちなし。後で決める事項 (枝出力の精度など) はユーザー決裁。 |
+| **手足の崩れの切り分け** | ⏸ 判断待ち (2026-10-22 指示) | 計画に入れただけ。 | 始めると決まったら、エージェントが切り分け計画を提示する。 | 始めるかのユーザー判断 → 計画のユーザー承認。前提「Anima A0/A1 の後に」の読み方は要確認。 |
+| **画質 E 系** | ⏸ 判断待ち (2026-10-23) | E-0・E-2 は完了。E-1・E-2.5 は merge 済みだが完了条件の判定は未実施。E-4 は判定済みで完了条件 3 だけ未充足 (残りはその処置)。既定は変えていない。 | 未定。E-3・E-5 は着手の前提 (台帳の発火条件) を満たしているが、着手するかはあなたの決裁。 | 着手するかのユーザー判断。 |
+| **UI の手動確認** | ⏸ 判断待ち (2026-08-21) | 確認 24 件がすべて未実施。 | ユーザーがブラウザで 1 パス確認する。 | ユーザーの実施。 |
+| **preset 指定 (HTTP / UI)** | ⏸ 判断待ち (2026-09-19) | 未着手。 | 着手するなら設計を出す。 | 優先度のユーザー判断。 |
+| **Phase 4** (自作タグ LM・品質ループ) | ⏹ 停止中 (2026-10-18) | 品質ループの最初の試みは不採用のまま。再検証 Z-1〜Z-5 は済んだが、再検証の保留行 (研究機 GPU での seed を固定した再測) は未起票。 | 保留行の GPU 実走を起票するか決める (必要枚数の材料 = seed 間のばらつきは算出済)。 | 起票と承認。 |
+| **速度 G-14k** | ⏹ 停止中 (2026-09-20) | 計画書の段 (S0) で止まっている。 | 新しい attention カーネルを研究機で追加する (S1)。 | S1 前の未決 2 件の PL 決裁 (下の「エージェント側の TODO」)。G-14k を先行させるかのユーザー判断 (上の「あなたの判断待ち」5)。 |
 
-**生成本体の抽象境界**: `src/server/generator.hpp` の `IImageGenerator` (純粋仮想) 越しに注入。
-生成器の責務は PNG バイト列まで・base64 化はサーバ層。**完了の定義**: `curl` で PNG(base64) が
-返る → ✅ (test_http 全緑・往復 2.11ms)。
+### エージェント側の TODO (ユーザー判断ではないもの)
+
+- **PL 決裁が要る**: G-14k の S1 前の未決 2 件 = `bench_pair` に B=2 の呼出を足すか / VAE mid attention をスコープに入れるか (`docs/g14k-plan.md` 冒頭注記・§12)。
+- **要確認 1**: G-14k の S0 (計画書) の監査が通ったか。台帳は「実施中」のまま。
+- **要確認 2**: 手足の崩れの切り分けは「研究機で Anima A0/A1 の後に」という指示。A1 の C++ 部分はまだ完了しておらず (A2 と並行で実装中)、この条件が満たされたかの読み方。
+- **要確認 3**: Phase 4 の残りのうち GPU 実走以外 (採点軸の分解能診断・次の改善策) が起票済みか。
 
 ---
 
-## Phase 4 — 自作タグ生成 LM (旧「BitNet b1.58 LLM」) — 進行中
+## トラック詳細
 
-現状の prompt 直入力 (LM 段なし・Qwen2 は Python probe 専用) を自作モデルで結線する。本線は「**dense で動くタグ生成 LM**」、
-その上に 拡張(A)・評価(B)・圧縮(#5 ternary) を積む。番号は実装 ID で不変。
+### Anima 研究トラック (開発機の中心)
+
+**目的**: SDXL とは別アーキの Anima (Cosmos-Predict2 2B ベースの DiT + Qwen3 0.6B TE + Qwen-Image VAE + llm_adapter) を自作 C++ / CUDA / OV で実装する。2026-10-22 ユーザー決裁で研究トラックとして採用。
+- **出荷既定は SDXL (`illustrious-xl`) のまま**。Anima は明示選択時のみ動かす計画で、既定の切替は別決裁。
+- **研究利用可と言えるのは Anima 本体のみ** (個人研究のため・`THIRD_PARTY_NOTICES.md` §2)。Qwen3 0.6B TE / Qwen-Image VAE / `hdae/diffusers-anima` のライセンスは**未取得**。
+- **A5 にライセンス関門がある** (表示の要否・HTTP 結線後に第三者へ出す構成の扱い)。ライセンス判断はユーザー決裁 (CLAUDE.md ルール 3 ④)。
+- 計画の承認は A2 = 2026-10-23・A2-P (準備段) = 2026-10-27 (承認記録の扱いは末尾「改訂メモ」)。
+
+| 段 | 内容 | 状態 |
+|---|---|---|
+| A0 | 参照 golden (正解データ・FP32) + 活性値表 | ✅ 完了 |
+| A1 | Qwen3 TE (テキストエンコーダ) を OV IR へ変換 + デバイス別ベンチ | 🟡 変換・ベンチは完了。C++ グルー (`qwen3_encoder.hpp`)・tokenizer グルー・test_anima_te は **実装中 (A2 と並行・設計承認済)**。あわせて meson の tokenizer DLL 検出パスの不具合 (既存の SKIP 2 本の原因とみられる) を直す予定 |
+| A2 | DiT 部品カーネル | ▶ 進行中。A2-0 / A0' / A2-1 は研究機実走済 (A2-0 の期待「0 化 0 件」は未充足)。いまは準備段 A2-P (下表)。A2-2 (部品を組んだ試験) は未着手 |
+| A3 | DiT 全段 + adapter + flow sampler | ○ 未着手・**計画未承認** (A2-2 の結果を見て再提示) |
+| A4 | VAE decoder | ○ 未着手 |
+| A5 | backend 結線 (明示選択時のみ) + 研究機 e2e = **ここで 1 枚生成** | ○ 未着手・ライセンス関門あり |
+| A6 | 記録 (roadmap・CLAUDE.md 計測表) | ○ 未着手 (台帳と本節は前倒しで作成済) |
+
+A2-P (準備段) の進み具合:
+
+| 小段 | 中身 | 状態 |
+|---|---|---|
+| 波 1 | P1 物差し (誤差の基準)・P2 名前対応表 (`ef510d9`)・K1〜K4 / K6 部品 (`8b1f92c`) | commit 済 (未コンパイルのまま commit。ビルドと test の緑は研究機の R-b0 / R-b0b で確認。台帳の手順「test 緑 → レビュー → commit」とは順序が違う) |
+| R-a (研究機での 1 回目の実走) | 研究機で P1・P2 を実走 | ✅ 済。P1・P2 とも PASS。P6 は「要」と判定 |
+| R-b0 (R-b 途中確認 1) | K 部品のビルド + meson test | ✅ 済。K 部品の test は全 OK・K6 の golden 突合も合格。既存の groupnorm 帯域ゲートが並列実行で 1 回 FAIL (単独再実行は OK・原因未確定)。ただし K2 の新旧一致テストは自己比較で検証になっていなかった (次行) |
+| R-b0b (R-b 途中確認 2) | コードレビュー指摘の是正 3 本の後に再実走 | ✅ 済。全テスト OK。K2 の新旧一致を凍結した旧カーネルとの比較で検証済みにし、K6 は golden が読めないとき FAIL になることも確認 |
+| 波 2 | P3 模擬 (計画方式を Python で再現)・P4 重み変換の寄与・P5 slim golden (A2-2 用の小さい参照データ)・K5 BF16 ローダ | ○ 未実装 |
+| R-b (研究機での 2 回目の実走) | 研究機で全テスト + P3〜P5・K5 実重みの実走 | ○ 未完了 |
+| P6 (logit 最大の step 特定・GPU 1 本) | 研究機の GPU で 1 本走らせる | ○ 未実施 |
+| 記録 → A2-2 ハーネス設計案をユーザーへ | | ○ 未 |
+
+台帳: **`docs/anima-plan.md`** (状態・数値・方式の正本。段一覧は §2・A2-P は §5.3)。計測の芯は CLAUDE.md 計測表「Anima 研究トラック」。
+研究機 GPU は排他 (`GPU_BUSY.txt`・CLAUDE.md「環境」節)。
+
+### 手足の崩れの切り分け (台帳ができるまでの仮置き)
+
+**目的**: 全身絵で四肢が崩れる原因を、モデルの限界・設定の要因・自作実装の要因に分ける。
+**状態**: ⏸ 計画に入れただけ・未着手 (2026-10-22 ユーザー指示・研究機で Anima A0/A1 の後に行う指示)。台帳はまだ無く、計画を承認したら起票して本節の中身を移す。
+
+**疑いの候補** (いずれも未検証):
+- negative が重複している (評価ハーネスの共通 negative と preset の `negative_prefix` が重なり、出荷経路は単純連結)。
+- 評価走行は全 preset で既定 CFG 7.5・20 step。
+- sampler は Euler のみ。
+- VAE scaling を変えると手足の採点値 (worst_anatomy) が 1 桁動いた。
+- 全身も 1024² の正方形で生成している。
+- 自作 vs diffusers の最終画像を比べていない。
+
+**切り分け方法の案** (未承認): 同じ seed で ① diffusers 推奨設定 ② diffusers を dollama と同条件 ③ dollama の 3 本を比べ、モデル限界・設定要因・自作実装要因を分ける。
+物差し = 手足の採点軸 (Limbs・妥当性未検証。他の 7 軸は値がほぼ動かない) + Strata VLM 判定 or ユーザー目視ラベル。
+
+出典 (行番号は 2026-10-30 に CLAUDE.md から移した時点のまま):
+- 共通 negative = `NEGATIVE_COMMON` (`scripts/dollma_eval_image_grid.py` l.75-78)。単純連結 = `join_preset_prefix`。例 `docs/logs/e4-rerun/*/log/animagine-xl-4__p1__seed1000__cfg0.log` l.19。
+- 既定 CFG 7.5 = 未指定時の既定 (`sdxl_backend.hpp:57`)。ノブは E-2 で露出済だが、E-2 T2 は illustrious-xl のみ・recall 主で、worst_anatomy は参考扱い (0.18215 下)。
+- Euler のみ = `scheduler.hpp`。worst_anatomy は Limbs 単軸。
+
+### 画質 — E 系
+
+**目的**: 出荷 SDXL 経路の絵を良くする (評価ハーネス・sampling ノブ・scheduler・checkpoint・LoRA)。
+**状態**: ⏸ 判断待ち。E-3・E-5 は着手の前提 (台帳の「発火条件」) を満たしているが、満たすことは着手の決裁ではない (着手するかはユーザーの決裁)。既定 preset や VAE scaling を変える判断はユーザー決裁 (CLAUDE.md ルール 3 ①)。
+
+| 項目 | 内容 | 状態 |
+|---|---|---|
+| E-0 | 既定 preset の VAE scaling をパラメータ化 | ✅ 完了 (`2d442b3`) |
+| E-1 | 多 seed 画質評価ハーネス | 🟡 main merge 済・完了条件 (DoD) の**判定は未実施** (台帳も「完了」ではなく「merge 済」と書く) |
+| E-2 | sampling ノブ (steps / CFG / seed) の露出 + スイープ | ✅ 完了 (`4ad8f87`) |
+| E-2.5 | 評価指標の連続値化 (soft recall) | 🟡 T1 は main merge 済 (`2fa0c95`)・レビュー記録なし・DoD の**判定は未実施** |
+| E-3 | scheduler 拡張 | ○ 未着手 (前提は充足・着手するかはユーザー判断) |
+| E-4 | 追加 checkpoint の調査 → 変換 → 評価 | 🟡 評価走行・記録済 (2026-10-22)。DoD は**判定済み** = 1・2・5 充足 / 4 実施 / 3 未充足 (残りは DoD 3 の処置)・既定変更なし・どちらの VAE scaling が正しいかは未確定 |
+| E-5 | ランタイム LoRA を実重みで e2e 検証 | ○ 未着手 (前提は充足・着手するかはユーザー判断) |
+
+台帳: **`docs/image-quality-plan.md`**。E-4 の中身 (旧 v1/v2 比較は VAE scaling 交絡で無効 → scaling 2 値 × SDXL 4 preset で再走・3 軸を通った preset 差 0・DoD 3 未充足) は同台帳 E-4 節「現況 (2026-10-22)」。
+
+### UI の手動確認と preset 指定
+
+- **UI の手動確認** (⏸ ユーザーの実施待ち): UI ブラッシュアップの確認 24 件 (M-01〜M-24) がすべて未実施。ブラウザで上から 1 パス (約 15 分)。M-14 以降は `dollama --http` の起動が要る。優先度「高」は M-01 (IME の確定) と M-23 (履歴サムネを押したとき画像・バッジ・保存名が揃って切り替わるか)。ブラウザ・IME の挙動はエージェントでは確かめられない。NG は PL へ。台帳 = `docs/ui-brushup-plan.md` §7「手動 (実施台帳)」。
+- **preset 指定** (⏸ 優先度の判断待ち): HTTP API の preset フィールドと UI の preset 選択が未着手 (preset 関連で HTTP が受け付けるのは `preset_prefix` だけ)。2-6f の既知制約 1・2 (UI のエンドポイント切替が全回路に波及する / フォールバック経路の `model_id` に preset が載らない) も残っている (`docs/roadmap-completed.md`「2-6f」節)。
+
+### Phase 4 — 自作タグ生成 LM
+
+**結論**: 自作タグ LM (33M) は単体では完成しているが、**生成経路にはまだつながっていない** (出荷 txt2img は prompt 直入力のまま)。品質ループ F の最初の試み (F-0b = 良い生成だけを選んで再学習) は効果を検出できず不採用で、再検証 (Z-1〜Z-5) もその判断を覆さなかった。**状態**: ⏹ 停止中 (再検証の台帳の最終更新 2026-10-18)。
+**目的**: いまの prompt 直入力 (LM 段なし) を自作の小型タグ生成 LM で結線し、A (同一性) と B (品質スコアラ) で 2D 特化の独自性を出す。
 
 > **方向性 (2026-06 レビュー)**: 核は decoder-only 小型タグ生成 LM (`bitnet.hpp` 33M)。**ternary
 > (b1.58) は目的でなく圧縮の研究軸に降格**。置き場は **GPU 第一** (自作 CUDA カーネル流用・拡散上流で
 > 逐次)・**CPU は代替**・**NPU は自己回帰不可で除外**。素の text→tags は DanTagGen/TIPO が既存 → 蒸留
 > 教師・品質基準として使う。**2D 特化の独自性 = ① 同一性条件付け (A) / ② 品質スコアラ (B, §11)**。
 
-| 段 | # | 実装物 | 状態 |
-|---|---|---|---|
-| 基盤 | 1 | 訓練データ収集 (user text → danbooru tags) | ✅ 5,000 ペア / vocab 4,994 / OOV0 (dataset-spec) |
-| 基盤 | 2 | モデル定義 `src/models/bitnet.hpp` | ✅ decoder-only LLaMA系 d512/L8/h8/ffn1792 = **32.98M**・純ホスト参照 forward |
-| dense | 3 | トークナイザー `src/io/tokenizer.hpp` | ✅ vocab.json 駆動・UNK 0・往復一致 (§6 正規化) |
-| dense | 4 | 訓練スクリプト `scripts/train_bitnet.py` | ✅ hard CE 6ep・val_loss 2.41・top10 recall 0.777 (training-spec §10) |
-| dense | 4-蒸留 | 蒸留 D2–D6 (recall 天井突破の探索) | 🔬 **全 4 路線で recall 利得は否定** (過学習抑制のみ・training-spec §10–12) |
-| dense | 6 | C++ 推論 CPU `src/infer/bitnet.hpp` | ✅ golden corr 1.0・greedy 5/5・~253ms→Tier1 で ~5x |
-| dense | 6-GPU | C++ GPU 推論 `src/infer/bitnet_gpu.cu`/`.cuh` | ✅ CPU 版と数値一致・forward 46.8–87.5x・test_bitnet_gpu 緑 |
-| 拡張 (A) | A | **同一性条件付けタグ生成** (character-bible 入力) | ✅ **クローズ (二分結論)**: diverse-val F1 は seed ノイズ・**identity retention 0.975 が機能基盤** (roadmap-decisions §A / training-spec §9.10) |
-| 評価 (B) | B | **アニメ品質スコアラ** (§11 蒸留 QA・生成画像を採点) | 🔄 Stage1 QualityGate ✅ / ScorerNet 訓練・OV/NPU 化 (B-3b〜c) ✅ (NPU 8.32ms 純 conv 実証) / C++ 結線 **B-3d〜B-5 完了** (`IScorer`/scorer_runner/scoring_postprocess で生成器結線・採点はログのみ)。quality は Q-2 で **CLIP-embed 別枝 (QualityMLP)** に分離・ScorerNet は anatomy 専用化 (F 決定ログ)。**残 = 消費者 F** |
-| 圧縮 | 5 | Ternary GEMM (重み{-1,0,+1}) — 圧縮実験 | ⏳ 降格 (dense 後の研究軸)。INT8 dense CPU 推論は別途完了 (`bitnet_int8.hpp`・training-spec §15) |
+| 段 | 状態 |
+|---|---|
+| dense LM 本体 (データ・モデル定義・トークナイザー・訓練・C++ CPU / GPU 推論) | ✅ 完了 |
+| A 同一性条件付け | ✅ クローズ (キャラ同一性の保持率が機能の土台) |
+| B 品質スコアラ | 🟡 C++ で生成器に結線済 (採点はログのみ)。quality は Q-2 で別の枝に分離。残 = 採点結果の使い手 (品質ループ F) |
+| 学習強化 C / B / A / D | ✅ 決着 (多様な入力での F1 を頑健に上げたのは B の入力多様化のみ・D の容量増は陰性) |
+| F 品質フィードバックループ | ⏹ F-0a 信号弱 → Q-2 で信号ゲート通過 → F-0b 不採用クローズ → 再検証は Z-1〜Z-4 算出済・Z-5 は Z-4 に統合 (Z-4 の判定 = 選抜方針 (reward) 起因) |
+| #5 ternary 圧縮 | ⏹ 降格 (dense 後の研究軸) |
+| 生成経路への結線 (= M8) | ○ 未 |
 
-**学習強化プログラム C/B/A/D/F の決着 (2026-06〜07)**: → 下記「タグ生成 LM 学習強化プログラム」節。
-**完了の定義**: user text → danbooru タグ変換が C++ (CPU/GPU) で動き、A が character-bible 入力で
-機能し、B が FB ループを閉じること。ternary 化は完了条件に含めない。
+残り: GPU 実走の起票 (seed 間のばらつきは算出済・設計と枚数は未決) / anatomy の死軸 (値がほぼ動かない採点軸) の分解能診断 / 次の改善策の候補 = reward 設計・日本語条件付け改修。「SDXL seed 制御」は画質 E-2 の HTTP seed と同一物として E-2 に取り込み済 (`docs/image-quality-plan.md` §1)。
+台帳: **`docs/f0b-reverification-plan.md`** (「現在地」節) / `docs/f0b-rejection-sft-plan.md` / `docs/q2-quality-branch-plan.md` / `docs/training-spec.md` / `docs/dataset-spec.md`。
+段表の全文は `docs/roadmap-completed.md`「Phase 4」「タグ生成 LM 学習強化プログラム」節、決着の経緯は `docs/roadmap-decisions.md`。
+
+### 速度 — G-14k (attention の書き直し)
+
+**目的**: attention を FlashAttention-2 級に書き直す (G-3k で部分実現した #4 レバーの続き)。速度の目標値 (probe10 3.80s) と現行値は CLAUDE.md 冒頭と計測表。
+**状態**: ⏹ 停止中 (台帳の最終更新 2026-09-20)。
+
+| 段 | 内容 | 状態 |
+|---|---|---|
+| S0 | 現物棚卸し + 計画書 + ゲート確定 (開発機) | ⏹ 実施中のまま (台帳の表記) |
+| S1 | wmma だけで新カーネルを純追加・単体ゲート (研究機) | ○ 未着手 |
+| S2 | 精度ゲート + 単体速度ゲート。頭打ちなら PTX 投入を **PL 再決裁** | ○ 未着手 |
+| S3 | call site 結線 (env) + e2e ゲート + 速度 A/B | ○ 未着手 |
+| S4 | 記録 | ○ 未着手 |
+
+resnet ≤0.95s ゲート (G-4k S2 由来) は G-10k 後も未達のまま (値は CLAUDE.md 計測表「conv2d 後段融合」行・扱いの注意は末尾「改訂メモ」)。
+台帳: **`docs/g14k-plan.md`** (冒頭の「合流時の前提差分」を先に読む)。それ以前の速度施策は `docs/fast-mode-plan.md` (G-0〜G-8k)・`docs/g10k-plan.md` (G-10k・陰性クローズ)。
 
 ---
 
-## Phase 5 — ポージング・パース (コマ単位の自由な画角)
+## 完了した Phase・トラック
+
+| 対象 | 1 行要約 | 詳細 |
+|---|---|---|
+| ✅ Phase 1 パイプライン骨格 (M1) | OpenVINO C++ で CLIP (NPU) → キュー → WD14 (CPU) のマルチスレッド骨格を作った。 | `docs/roadmap-completed.md`「Phase 1」 |
+| ✅ Phase 2 SDXL 自作 CUDA カーネル (M2) | diffusers なしで 1024² を生成 (VAE・UNet・CFG txt2img・backend 枠・アニメ 3 preset・UI 複数サーバー切替 = 2-6a〜2-6f)。ただし完了の定義にある速度 (probe10 3.80s 同等以上) には未達で、速度は M6 (G-14k) で続く。 | 同「Phase 2」「2-6f」 |
+| ✅ Phase 3 HTTP サーバー (M3) | cpp-httplib + nlohmann/json で OpenAI Images 互換の `POST /v1/images/generations` (edits は 501)。 | 同「Phase 3」・`docs/http-api-spec.md` |
+| ✅ マッティング (M-5 / M-6・M4) | iGPU の ISNet-anime で透過 PNG まで結線。 | 同「完了した構想・解消済みリスク」節 |
+| ✅ LoRA L-1 / L-2 | offline merge とランタイム LoRA (HTTP `loras`・UI チップ)。実重みでの e2e は画質 E-5 (未着手)。 | 同「LoRA 対応」・`docs/roadmap-decisions.md` |
+| 速度 G-0〜G-13k (G-14k より前の段) | ✅ G-0 / G-0b / G-2k / G-3k / G-3kf / G-4k (G-11k を吸収) / G-8k は完了 (`--fast` 系・VRAM アリーナ)。G-10k (conv 真 batch2) は陰性クローズ。**未着手のまま**: G-1k (条件付き降格)・G-5k (FP8)・G-6k (出荷判定)・G-7k (バックログ)・G-9k / G-12k / G-13k (調査で見つけた候補・着手決裁ではない)。 | `docs/fast-mode-plan.md` (分割タスク台帳・候補台帳) / `docs/g10k-plan.md` |
+| ✅ CPU 側 LM 推論 Tier 1・プレビュー用ドラフトモード | AVX2 で ~5x / 768² の下書き 2 ボタン。 | `docs/roadmap-completed.md`「完了した構想・解消済みリスク」節 |
+
+---
+
+## 未着手・構想
+
+以下は着手していない計画と構想 (Phase 5 → キャラクター品質 → バックログ → 技術的リスク)。状態の記号は ○ 未着手 / ⏹ 留保 に揃えた。
+
+### Phase 5 — ポージング・パース (コマ単位の自由な画角)
 
 **動機**: 漫画はコマごとに角度・パース (あおり/俯瞰/foreshortening)・ダイナミックポーズが変わる。
 拡散が最も苦手とする領域。**なぜタグ LM で解けないか**: ① danbooru は立ち・正面に偏り語彙が
@@ -215,9 +229,9 @@ OpenAI Images API 互換。
 
 | 段 | # | 実装物 | 内容 / 流用 | 状態 |
 |---|---|---|---|---|
-| 実測 | 5-1 | **崩壊境界 probe** | 固定キャラ × 画角/パースタグの直積を自作 SDXL 生成 → 既存 QualityGate 異常タグ hit 率で崩壊スコア化 → ヒートマップ。**採点器は新規不要**。`scripts/dollma_probe_pose_breakage.py` 想定 | ⏳ 未着手 (起点) |
-| 安価解 | 5-2 | **img2img 幾何注入** | 3D ソフトのアタリで構図/パース/骨格を幾何固定 → img2img 下絵 → 拡散は清書。**核心 = denoising strength スイートスポット** (ポーズ保存度 vs 清書品質のトレードオフ実測)。既存パス | ⏳ 未着手 (5-1 後) |
-| 本丸 | 5-3 | **構造条件付け (ControlNet)** | 骨格 (OpenPose)/深度/線画で構造強制。自作 UNet に制御ブランチ増設 + ControlNet 重みを既存ローダーで読む + 制御入力 OV グルー 1 段。VRAM +1.2GB で 16GB 内 | ⏳ 未着手 (5-2 で不足確認後・決裁要) |
+| 実測 | 5-1 | **崩壊境界 probe** | 固定キャラ × 画角/パースタグの直積を自作 SDXL 生成 → 既存 QualityGate 異常タグ hit 率で崩壊スコア化 → ヒートマップ。**採点器は新規不要**。`scripts/dollma_probe_pose_breakage.py` 想定 | ○ 未着手 (起点) |
+| 安価解 | 5-2 | **img2img 幾何注入** | 3D ソフトのアタリで構図/パース/骨格を幾何固定 → img2img 下絵 → 拡散は清書。**核心 = denoising strength スイートスポット** (ポーズ保存度 vs 清書品質のトレードオフ実測)。既存パス | ○ 未着手 (5-1 後) |
+| 本丸 | 5-3 | **構造条件付け (ControlNet)** | 骨格 (OpenPose)/深度/線画で構造強制。自作 UNet に制御ブランチ増設 + ControlNet 重みを既存ローダーで読む + 制御入力 OV グルー 1 段。VRAM +1.2GB で 16GB 内 | ○ 未着手 (5-2 で不足確認後・決裁要) |
 
 **他段との関係**: Phase 4 B (QualityGate = 5-1 採点器)・A (同一性・5-2/5-3 と直交)・LoRA (見た目/画風
 ロック・直交)・ポーズデータ取得方針 (下記バックログ = 5-3 条件入力源)・§11 解剖メタ整合検査 (数・位相のみ)。
@@ -225,7 +239,7 @@ OpenAI Images API 互換。
 **着手順**: 5-1 プラン化 → 5-2 denoise 実験 → 5-3 決裁。**完了の定義**: コマ単位で指定した画角の透過
 キャラ PNG を解剖破綻 QualityGate 許容内に抑えて出力。最低ライン = 5-1 + 5-2。
 
-### 5-D — デッサンモード (トレース用あたり生成・5-3 の応用)
+#### 5-D — デッサンモード (トレース用あたり生成・5-3 の応用)
 
 **動機 (2026-07-04)**: 本番生成とは別に、下書きのトレース元「デッサン人形のあたり図」を出したい。
 CLIP STUDIO の 3D 人形は 3D 操作が面倒 + 3DCG 臭い。dollama の勝ち筋は **3D をレンダせず拡散で最初から
@@ -239,138 +253,20 @@ ControlNet-OpenPose 一択** (2026-07-04 決裁・T2I-Adapter 却下・質優先
 (diffusers ControlNet-OpenPose + アニメ checkpoint で狙ったあたりが出るか) → ② 本結線 (5-3 の CUDA UNet
 統合 + preset + 頭身→骨長マッパー + UI + ポーズ検出 OV)。未着手 (5-3 に依存)。
 
----
-
-## キャラクター品質・一貫性 (画像生成後の段、Phase 2+ で並行)
+### キャラクター品質・一貫性 (画像生成後の段、Phase 2+ で並行)
 
 キャラを「コマ間でブレさせない」「手指を崩さない」段。設計は `docs/character-bible-spec.md`。
 authored 層 (character.hpp) は完了、以下は learned 層・後処理段。
 
+完了した 2 行 (切り抜き M-6・手指 L1) は `docs/roadmap-completed.md`「完了した構想・解消済みリスク」節へ移した。
+
 | 項目 | 内容 | spec | 状態 |
 |---|---|---|---|
-| 切り抜き (マッティング) | 透過 PNG 出力。ISNet-anime (Apache-2.0) | §3, §9 | ✅ **M-6 完了**: matting_device=iGPU (99.96ms・M-5 確定)・`IMatter`/make_matter で生成器結線・研究機 e2e 実走済 (透過 PNG 出力) |
-| 手指 L1 (予防) | 品質ネガティブ注入 | §10 | ✅ (器) |
-| 手指 L2/L3 (修復・検査) | 手検出→インペイント / 指数照合 | §10 | Phase 2 |
-| 学習層 `CharacterMemory` | 生成→学習→FB ループ (記憶層 → QA スコアラ → fine-tune) | §11 | Phase 2/3 |
-| 背景プラグイン | 外部背景生成 + 自動合成 | §9 | Phase 3 |
+| 手指 L2/L3 (修復・検査) | 手検出→インペイント / 指数照合 | §10 | ○ 未着手 (旧表記「Phase 2」) |
+| 学習層 `CharacterMemory` | 生成→学習→FB ループ (記憶層 → QA スコアラ → fine-tune) | §11 | ○ 未着手 (旧表記「Phase 2/3」) |
+| 背景プラグイン | 外部背景生成 + 自動合成 | §9 | ○ 未着手 (旧表記「Phase 3」) |
 
----
-
-## マイルストーン一覧
-
-| M | 内容 | 目標 |
-|---|---|---|
-| **M1** | Phase 1 完了: C++ でタグ抽出ループが動く | ✅ |
-| **M2** | Phase 2 完了: フル C++ で画像生成 | ✅ |
-| **M3** | Phase 3 完了: HTTP 経由で画像生成 | ✅ |
-| **M4** | Phase 4 完了: 自作 LM (dense) + A + B の end-to-end | dense→A/B 後 |
-| **M5** | Phase 5: 画角/パース指定で解剖破綻を抑えた透過キャラ | 5-1 + 5-2 (5-3 は拡張) |
-
----
-
-## 技術的リスク・未確定事項
-
-| 項目 | 状態 |
-|---|---|
-| ~~SDXL UNet 自作カーネル~~ | ✅ 解消 (2-5・SSIM 0.999998) |
-| ~~タグ生成 LM 基礎データ~~ | ✅ 解消 (#1・5,000 ペア) |
-| ~~A 同一性条件付けデータ~~ | ✅ 解消 (dataset-spec §13→a12k で retention 0.975 クローズ) |
-| B 品質スコアラの正解ラベル | 🟡 前進。§11 軸は WD14 soft 8 軸蒸留 (B-3b〜B-5 完了)・**quality は Q-2 で CLIP-embed 別枝 (QualityMLP) に分離** (ScorerNet=anatomy 専用・waifu 蒸留・F 決定ログ) |
-| ~~B の NPU 実行性~~ | ✅ 解消。純 conv は NPU 最速 (448² 4.62ms) |
-| ~~safetensors パーサー~~ | ✅ 解消 (2-3・19.0 µs/op) |
-| ~~Linux 対応 (HTTP)~~ | ✅ cpp-httplib が吸収 |
-
----
-
-## タグ生成 LM 学習強化プログラム (C/B/A/D/F)
-
-**背景 (診断)**: 蒸留 4 路線が top10 recall を動かせず (training-spec §10–12) = **33M は 4,500 ペアから
-学べる分を学び切った**。recall を上げる筋は ① データ ② 容量 ③ 測り方 に限られ、レシピ側は枯れた。
-現行評価 (固定 val 500・テンプレ 3 種・recall@10) は「テンプレに合うか」を測っており実用品質でない。
-
-**プログラム結論 (2026-06〜07)**: C (評価作り直し) の上で B/A/D を 4 seed sweep → **diverse-val F1 を
-頑健に押し上げたのは施策 B (入力多様化) のみ・~2,000 件で飽和**。**A は F1 非寄与だが identity retention
-0.975 の機能基盤**。**D (33M→80M) は陰性確定 (勝者 = 33M b2000∧identity)**。→ 残る低帯域 (diverse_a
-~0.31 / diverse_b ~0.36) はデータ件数でも容量でもない別軸 (多様性の質・アーキ・損失設計・本命 F の
-実品質信号) が次のフロンティア。**各施策の決着経緯・決裁記録は `docs/roadmap-decisions.md`**。
-
-```
-   C 評価を実目標に作り直す ──────────── 全施策の前提・最初・低コスト
-        │ これで初めて B/A/D の効果が「実は何点か」で測れる
-        ▼
-   B 入力(自然文)多様化 ──┐  C なしだと D2 の二の舞 (proxy 上は悪化に見える)
-   A 実ペア増 8200→数万 ──┤  ※法務/ToS ゲート (PL 経由・dataset-spec §1.3)
-        │                 │
-        ▼                 │
-   D 容量 33M→60-100M ─────┘  D は A と必ずセット (単独は過学習)
-        │
-        ▼
-   F 品質フィードバック学習 ── 到達点・本命。B スコアラ→生成→SDXL→採点→fine-tune
-```
-
-| 施策 | 機構 | 状態 |
-|---|---|---|
-| **C** 評価作り直し | テンプレ外の多様な val (tags-stay-real) で生成 set-F1。固定 val 500 は不変で加算的に追加 | ✅ 完了 (C-1〜4・training-spec §13) |
-| **B** 入力多様化 | タグ固定で自然文を多様化。テンプレ偏りを解消し実世界汎化 | ✅ 完了 (500→2,000→10,000・**~2,000 で飽和**・本線昇格決裁済・training-spec §14) |
-| **A** 実ペア増 | danbooru harvest 8,200→数万。**a12k でクローズ** (F1 は seed ノイズ・retention 0.975 が機能基盤) | ✅ 評価完了 (法務ゲート dataset-spec §1.3・`[B-merge-at-A]` で焼成済) |
-| **D** 容量増 | 33M→80M。**陰性確定・80M 不採用** (F1 seed ノイズ・retention 床割れ・勝者=33M) | ✅ クローズ (training-spec §16) |
-| **F** 品質ループ | B スコアラ→SDXL 画像→採点→報酬で LM fine-tune。recall でなく「良い絵を生む」方向へ | 🔄 進行 (F-0a/F-0b 下記) |
-| **F-0a** 信号ゲート | reward 収集 80/80 → **判定 = 信号弱** (std 0.038 / best−worst 0.203)。clean vs clutter で \|r\| 4倍分離 = 弱いが本物の勾配 | ✅ 実走・判定済 (roadmap-decisions) |
-| **F-0b** SFT | RAFT best-of-8→SFT を end-to-end 実走 → **効果を検出できず不採用クローズ** (reward Δ+0.017 は疑似反復補正後 **有意でない** = **同一プロンプト集約 unweighted cluster-mean t 検定 (G=47) t=0.955**・95%CI 0 を含む。**en46 (真に独立) のみでも Δ+0.0112 / t=0.915** で同結論。★**推定量を書かずに「クラスタ補正」とだけ引用しないこと** — cluster-robust sandwich (G=47) だと **t=2.73** と逆に出る / set-F1 −0.0174/−0.0241 は**同一 seed 20260620 のみ**・~~seed 間分散未測定で~~ seed noise 帯と識別不能 (2026-10-18 Z-4/Z-5: SFT シャッフル seed 8 本の分散は測定済で、退行はそれでは説明できない・ゼロからの再訓練の seed 分散は未測定) / 正典無改変)。**棄却は「anatomy 死軸の現 reward 設計・単一 seed・検出力不足」条件下の不検出であり手法一般の否定ではない** | ✅ クローズ (f0b-rejection-sft-plan.md)・再検証台帳は **Z-1〜Z-3 算出済・判定なし / ~~Z-4・Z-5 未実施~~ Z-4 ✅ 判定 ② 選抜方針起因 (射程限定・不採用は不変) / Z-5 ✅ Z-4 に統合 (定義変更付き)** (f0b-reverification-plan.md「### Z-1」〜「### Z-4」節) |
-
-**C と F は同じ軸の両端**: C = より良いオフライン proxy、F = 本物のオンライン信号。背骨は**物差しを
-proxy→実品質へ動かすこと**。**次レバー** (F-0b 後): reward 設計 / 日本語条件付け改修 / seed 制御。
-**F-0b の再検証** (手続き不備の是正・採用に仕向ける作業ではない) は `docs/f0b-reverification-plan.md` (Z-1〜Z-3 算出済・判定なし = 同「### Z-1」〜「### Z-3」節 / ~~Z-4・Z-5 🔲 未~~ → 2026-10-18 **Z-4 ✅ 判定 ② 選抜方針 (reward) 起因**・**Z-5 ✅ Z-4 に統合 (定義変更付き)** = 同「### Z-4」節の「Z-4 結果」)。★②/③ 境界は僅差で「P は退行しない」とは言えない・reward の中身とタグ長分布の違いは分離していない・R' の seed はシャッフル順のみ。**F-0b の不採用判断は覆さない**。
-**着手は CLAUDE.md ルール** (プランモード設計→承認→PL 振り分け)。
-
----
-
-## LoRA 対応 (生成エンジン拡張・本線)
-
-2D イラスト AI 生態系で LoRA は事実上の標準装備。tag ベース同一性 (Phase 4 A) だけでは OC を固定
-しきれず、**画風/OC を重みベースで持つ手段としてほぼ必須** (ユーザー 2026-06-24・本線昇格)。tag ベース
-同一性 (A) とは直交補完 (LoRA = 見た目/画風ロック・tag = シーン/ポーズ/表情)。研究機前提。
-
-| 段 | 実装物 | 難易度 | 状態 |
-|---|---|---|---|
-| L-1 | **offline merge**: LoRA を base に事前マージ (W′=W+scale·BA) → 合成 checkpoint ロード。**自作推論は無改修**・前処理ツール 1 本 (`scripts/dollma_merge_lora.py`) | 低 | ✅ 完了 (aec741e)・test 12/12 緑・**実マージ+実画像は研究機で別途** |
-| L-2 | **ランタイム LoRA**: 生成ごとに LoRA 選択/スタック/強度可変。kohya→diffusers 写像 (`load_lora_modules`) + 常駐重み apply-time マージ (`unet_apply_loras`: `launch_gemm_fp16` で delta=scale·BA → `launch_add` in-place) / `unet_clear_loras` bit-exact 復元。HTTP `loras:[{name,strength}]` 結線 (name allowlist で path traversal 封止) | 中 | ✅ **完了** (2dc4181 / path traversal 修正 4fa6ca5)・test_lora_runtime 全ゲート PASS (parity max_abs 4.9e-4・revert memcmp bit-exact・stack+revert bit-exact)・数値正典=L-1 offline merge。**UI (Blazor) 選択チップも完了**: 静的カタログ (`ui/wwwroot/loras.json`)・トグルチップ+強度スライダ (0.0–1.5)・空選択で `loras` キー非送出=従来経路無改変・ui.Tests 46 緑 (サーバー無改修) |
-
-**データ要件**: 使うだけなら学習データ不要 (既存 .safetensors を merge/適用)。**自分の OC/画風 LoRA を
-作る場合のみ画像が要る** (キャラ 10〜50 枚 or 自分の絵)。OC の鶏卵問題は ① 参照絵 ② 記憶層ブートストラップ
-(タグ+A で量産 → §11 品質ゲートで選別 → 学習) で解く。既存資産が効く (WD14=自動キャプション・品質ゲート=
-素材キュレーター)。進め方: **L-1 → L-2**。UI (Blazor) は L-2 で LoRA 選択/強度チップを流用。
-
----
-
-## Anima 研究トラック (A 系・非 SDXL 拡散アーキ) — 進行中
-
-**2026-10-22 ユーザー決裁で研究トラックとして採用**。**出荷既定は SDXL (`illustrious-xl`) のまま**
-(`DOLLAMA_BACKEND` 既定 "sdxl" 不変・既定の切替は別決裁)。Anima は Cosmos-Predict2 2B ベースの DiT
-(+ Qwen3 0.6B TE + Qwen-Image VAE + llm_adapter) で SDXL ではないため、自作 C++/CUDA/OV で新規実装する。
-ライセンス: **Anima 本体**は非商用 (CircleStone Labs Non-Commercial License v1.2 + NVIDIA Open Model License) だが、
-個人研究のため研究利用可 (`THIRD_PARTY_NOTICES.md` §2 の Anima 行)。**研究利用可と言えるのは Anima 本体のみ** —
-Qwen3 0.6B TE / Qwen-Image VAE / `hdae/diffusers-anima` のライセンスは**未取得** (`THIRD_PARTY_NOTICES.md`「未確認事項」節・
-anima-plan §7「ライセンス」項)。A5 の関門は下表 A5 行。ライセンス判断はユーザー決裁 (CLAUDE.md ルール 3 ④)。
-**状態・数値・方式の正本は `docs/anima-plan.md`** (本節は地図のみ・数値は同台帳と CLAUDE.md 計測表「Anima 研究トラック」)。
-
-状態は 2026-10-27 時点 (anima-plan §2「段一覧」準拠)・A2 行の A2-P 進捗のみ 2026-10-30 時点 (同 §2 A2 行と §5.3「結果」準拠)。
-
-| 段 | 実装物 | 状態 |
-|---|---|---|
-| A0 | 参照 golden ダンプ (FP32) + 活性値表 (`scripts/dollma_dump_anima_golden.py`) | ✅ 完了 (研究機実走・anima-plan §3) |
-| A1 | Qwen3 TE の OV IR 変換 + NPU/iGPU/CPU ベンチ + tokenizer 変換 (`scripts/dollma_convert_anima_text_encoder.py`) | 🟡 変換・ベンチは完了 (anima-plan §4)。**C++ グルー (`qwen3_encoder.hpp`)・test_anima_te は未着手** (計画上は A1 に含む)。グルーは A2 計画に含まれず未割当 (回収段は A3 以降の計画再提示時に決める) |
-| A2 | DiT 部品カーネル (A2-0 → A0' ∥ A2-1 → A2-2 → A2-3) | 🔄 A2 計画は 2026-10-23 ユーザー承認 (依頼者申告・承認の一次記録は repo 外)。**A2-0 / A0' / A2-1 は研究機実走済** (A2-0 の期待は未充足・anima-plan §5.1)。**準備段 A2-P は実装中** (2026-10-27 承認 (依頼者申告・承認の一次記録は repo 外)・anima-plan §5.3): R-a (P1 物差し・P2 名前対応表の研究機実走) は済で P1・P2 とも PASS・**P6 は「要」と判定され未実施**。R-b0 (K1〜K4・K6 のビルド + meson test = R-b の途中確認) は実施済で、**R-b は未完了** (K5・P3〜P5 未実装)。R-b0 の meson test では groupnorm の帯域ゲートが FAIL・単独再実行で OK (A2-1 時の meson test では同ゲートは PASS しており、原因は未確定)・K6 の golden 突合は 62 本走行では走ったか未確認だったが、2026-10-30 の別走で**合格** (§5.3「結果」R-b0)。**A2-2 は未着手** (A2-P の後、ハーネス設計案をユーザーに提示してから着手) |
-| A3 | DiT 全段 + adapter + flow sampler (`anima_dit.cu`・`flow_scheduler.hpp`) | 未着手。**A3 以降は計画未承認** (A2-2 の結果を見て再提示する想定) |
-| A4 | VAE decoder (`anima_vae.cu`) | 未着手 |
-| A5 | backend 結線 (`AnimaBackend`・明示選択時のみ・既定 SDXL 不変) + 研究機 e2e | 未着手。★**ライセンス関門** (ユーザー決裁): `THIRD_PARTY_NOTICES.md` で Anima を §1 へ移し "Built on NVIDIA Cosmos" 表示要否を判定 / HTTP 結線後に第三者へ提供する構成は CircleStone §1.c の除外 (b) に当たり得る (同ファイル「非商用ライセンスについて (Anima)」節・anima-plan §7) |
-| A6 | 記録 (roadmap・CLAUDE.md 計測表) | 未着手 (台帳 anima-plan の新設は A2-3 側で前倒し・本 roadmap 節も A6 の一部を前倒しした追加 (2026-10-30・依頼者申告のユーザー指示)) |
-
-**着手は CLAUDE.md ルール** (プランモード設計→承認→PL 振り分け)。研究機 GPU は排他 (暫定運用): どちらのトラックの実走も同時に走らせない・`GPU_BUSY.txt` があるあいだは別の GPU 実走を始めない (CLAUDE.md「環境」節)。
-
----
-
-## 将来の探索テーマ (バックログ)
+### 将来の探索テーマ (バックログ)
 
 本線に載せないが研究価値があり時期未定の項目。設計エッセイの長文は `docs/roadmap-decisions.md`
 「バックログ深掘り」へ退避。
@@ -385,15 +281,16 @@ anima-plan §7「ライセンス」項)。A5 の関門は下表 A5 行。ライ�
 | **ガヤ (群衆) 複数人出力** | **案 B = 1人ずつ生成 → ISNet 透過 PNG 化 → 下流で重ねる** (芯にそのまま乗る・新規モデル不要・各キャラ完全立ち絵)。足りなければ 案 A = instance segmentation (成熟度低・ハード)。起点は B 確定 | ◯ (時期未定) |
 | **HW 環境抽象化 / 実行モード (`--cpu` `--npu` `--dgpu`)** | 非 Intel 環境 (Ryzen+NVIDIA 等) でも動かすためのデバイス割り当て切替。NVIDIA dGPU なら CUDA 無傷 (sm_86 再ビルドのみ)・NPU/iGPU は宣言で CPU/CUDA 退避。`--vram=6g` で SDXL 自動ダイエット。詳細 [docs/hw-environment-spec.md](hw-environment-spec.md) | ◯ (時期未定) |
 | **遠隔 HW ノード (LAN 越し第 2 マシン)** | 余剰ノート (Ryzen+RTX3060 Laptop+64GB) を **完全 opt-in** で足す。密結合(層分割)は不可・粗粒度(stage/ジョブ)は成立・帯域非ボトルネック。消費者 ①訓練/sweep 分散 (即効) → ③ critic ノード (研究本命=生成は研究機/講評は遠隔・解剖ポーズ 3 Tier で graceful degradation)。**本命は速度でなく精度の上乗せ**・無くても全機能成立。詳細 roadmap-decisions | ◎ (①即効/③本命・時期未定) |
-| **CPU 側 LM 推論の速度最適化** | ✅ **Tier 1 完了** (AVX2 単スレッド ~5x・golden 維持)。律速は FFN+attn ~92% (lm_head は 7.5%)。**Tier 2(A) 独立 forward ワーカーは設計確定/留保** — 発動条件 (LM 段ボトルネック化) は **単一 GPU では計測で不成立** (LM は SDXL 裏に完全隠蔽・2026-06-28)。詳細 roadmap-decisions | ✅ Tier1 / Tier2 留保 (裏取り済) |
-| **プレビュー用低解像度ドラフトモード** | 本番と同じ重み・同ステップで解像度だけ下げる (768²)。UNet attention に効く (トークン 1/4・attn 1/16)。ステップ削減は不採用 | ✅ 完了 (2026-06-29・UI 2 ボタン・`DraftPreview.cs`・ui.Tests 39 緑) |
+| **CPU 側 LM 推論の速度最適化 (Tier 2)** | **Tier 2(A) 独立 forward ワーカーは設計確定/留保** — 発動条件 (LM 段ボトルネック化) は **単一 GPU では計測で不成立** (LM は SDXL 裏に完全隠蔽・2026-06-28)。詳細 roadmap-decisions。Tier 1 (完了) の行は `docs/roadmap-completed.md` へ移した | ⏹ 留保 (裏取り済) |
 | **成人向け後処理: モザイク/バー修正** | 頒布前提なら事実上必須 (刑法175条)。matting と同じ後処理段に 2 パーツ: ① NSFW 領域検出 (OV グルー 1 段・山はモデル選定) ② 修正処理 (モザイク/バー・純画像処理)。`OutputSpec` に `censor` 追加。**絶対線: 成人キャラのみ** | ◯ (検出モデル選定が前提・時期未定) |
+
+表に無いバックログ: **部位構造化プロンプト** (○ 未起票・§11 QA・案B embedding と一緒に設計する想定。出典は末尾「改訂メモ」)。
 
 **共通の制約**: NPU は静的形状のみ → token-level dynamic routing 不可。回避は (a) 全エキスパート dense +
 マスク合成 (容量メリット消失) または (b) リクエスト/スタイル単位の**固定ルーティング** (キャラ系統ごとに
 別エキスパート運用と噛み合う)。
 
-### ポーズデータ取得方針 (探索テーマの補足)
+#### ポーズデータ取得方針 (探索テーマの補足)
 
 **生成側のポーズ語彙/多様性**を増やすデータ源の方針 (ControlNet OpenPose 条件 + §11 記憶層の pose
 バイアス源用途)。オフラインのバッチ前処理でリアルタイムパイプラインには入らない。
@@ -405,16 +302,57 @@ anima-plan §7「ライセンス」項)。A5 の関門は下表 A5 行。ライ�
   取り口を問わず契約上は灰色〜黒。**クリーンな道** = CC ライセンス動画 / 正規に再生権を持つ素材に限定
   (本命は最初から配布されている 3D モーション・商用化前は専門家確認)。
 
+### 技術的リスク・未確定事項
+
+| 項目 | 状態 |
+|---|---|
+| B 品質スコアラの正解ラベル | 🟡 前進。§11 軸は WD14 soft 8 軸蒸留 (B-3b〜B-5 完了)・**quality は Q-2 で CLIP-embed 別枝 (QualityMLP) に分離** (ScorerNet=anatomy 専用・waifu 蒸留・F 決定ログ) |
+
+解消済みの 6 行は `docs/roadmap-completed.md`「完了した構想・解消済みリスク」節へ移した。
+
 ---
 
 ## 参照ドキュメント
 
+**台帳 (状態の正本)**
+- `docs/anima-plan.md` — Anima 研究トラック (A0〜A6)
+- `docs/g14k-plan.md` — 速度 G-14k (attention FA2) / `docs/fast-mode-plan.md` — G-0〜G-8k / `docs/g10k-plan.md` — G-10k (陰性クローズ)
+- `docs/image-quality-plan.md` — 画質 E-0〜E-5
+- `docs/f0b-reverification-plan.md` — F-0b 再検証 (Z-1〜Z-5) / `docs/f0b-rejection-sft-plan.md` — F-0b 本体 / `docs/q2-quality-branch-plan.md` — Q-2
+- `docs/ui-brushup-plan.md` — UI ブラッシュアップ (手動確認台帳は §7)
+
+**記録・アーカイブ**
+- `docs/roadmap-completed.md` — **完了 Phase・段表アーカイブ** (2026-10-30 の再構成で本書から逐語移動した段表と完了節)
 - `docs/roadmap-decisions.md` — **決定・完了アーカイブ** (本文書から退避した経緯・決裁記録)
+- `docs/training-spec.md` / `docs/dataset-spec.md` / `docs/measurements-log.md` — LM 訓練/データ/計測の完全版
+- `docs/archives/investigation-log.md` — probe1〜10 調査ログ
+
+**仕様**
 - `docs/pipeline-spec.md` — スレッド構成・キュー設計・タイミング試算
 - `docs/tensor-spec.md` — Tensor クラス詳細設計
 - `docs/http-api-spec.md` — HTTP API 仕様
 - `docs/cpu-topology.md` — CPU コアアフィニティ設定
 - `docs/hw-environment-spec.md` — HW 環境抽象化・対応環境マトリクス
-- `docs/training-spec.md` / `docs/dataset-spec.md` / `docs/measurements-log.md` — LM 訓練/データ/計測の完全版
-- `docs/anima-plan.md` — Anima 研究トラック (A0〜A6) の台帳 (状態・数値・方式の正本)
-- `docs/archives/investigation-log.md` — probe1〜10 調査ログ
+- `docs/character-bible-spec.md` — キャラ設定の構造 (同一性 / シーン / 出力層)
+
+---
+
+## 改訂メモ / 移設履歴
+
+監査向けの但し書きと、本書の構成変更の記録。消さずにここへ集めた。
+
+**但し書き**
+- Anima の計画承認 (A2 = 2026-10-23・A2-P = 2026-10-27) は**依頼者申告**で、承認の一次記録は repo 外 (`docs/anima-plan.md` §2・§5.3 と同旨)。
+- 画質 E-2.5: `docs/image-quality-plan.md` 項目一覧の E-2.5「未 commit」は陳腐化 (2026-10-20 に git で確認・2026-10-30 に `git log 2fa0c95` で再確認)。同一覧の E-4 行は 2026-10-22 に台帳側を更新済み。
+- 速度: resnet ≤0.95s ゲートについて、`docs/g14k-plan.md` §12 の 2 はこのゲートを「退役済み」と扱い、`prof_unet_fast_warm` の出力に残るゲート文字列を分母に読まないよう注意している。
+- 手足の崩れの切り分け節と「部位構造化プロンプト」は、2026-10-30 に CLAUDE.md「次のタスク」節から移した。出典の行番号は移した時点のまま。部位構造化プロンプトの旧記述は `docs/measurements-log.md`「(e)」節の「§11 QA・案B embedding と一緒に設計 (未着手バックログ)」。
+
+**構成変更 (2026-10-30)**
+- 1 回目: 地図に作り直し、Phase 1〜3・Phase 4 段表・タグ生成 LM 学習強化プログラム・LoRA 対応・旧 Anima 段表を `docs/roadmap-completed.md` の同名節へ逐語で移した (移動前の全文 = `git show 3d90899:docs/roadmap.md`)。「Phase 4」冒頭の方向性の引用は本書の「Phase 4」節に残した。
+- 2 回目: 冒頭を「マイルストーン (今どこ) / あなたの判断待ち / 次にエージェントがやること」に置き換え、旧「現在地と次の一手」表は「トラックの状態」表に作り直して詳細側の頭へ移した。旧「四肢崩れの切り分け」節は「手足の崩れの切り分け」に改名。
+  旧マイルストーン表 (M1〜M5 の Phase 体系)・解消済みリスク 6 行・完了した構想 (CPU 側 LM 推論 Tier 1・プレビュー用ドラフトモード)・キャラクター品質表の完了 2 行は `docs/roadmap-completed.md`「完了した構想・解消済みリスク」節へ逐語で移した (移した行は `3d90899` 版の `docs/roadmap.md` と同一 = `git show 3d90899:docs/roadmap.md` で読める。1 回目・2 回目の再構成はどちらも未 commit で、同じ commit で入る)。
+- 「あなたの判断待ち」5 (速度 G-14k を先行させるユーザー決裁が未解決) は、2026-10-30 承認の骨格 (1〜4) の後に最終監査の指摘で追加した。出典 = `docs/logs/g10k-baseline/r1-audit-findings.md`「監査が未検証と申告したもの (再評価)」表 (repo 内に一次証拠なし)。
+- A1 の残り (C++ グルー・tokenizer グルー・test_anima_te) を A2 と並行で進める決定と設計承認は 2026-10-30 (依頼者申告・計画ファイルは repo 外)。
+- 「未着手・構想」の各節は再構成前の本文のまま、見出しの階層だけ 1 段下げた。状態の記号だけ ⏳ → ○ に揃え、キャラクター品質表の「Phase 2」等の表記は「○ 未着手 (旧表記「…」)」とした。
+- **旧節の行き先** (他の doc が節名で指しているもの): 「Phase 1」「Phase 2」「2-6f」「Phase 3」「Phase 4」(段表)「タグ生成 LM 学習強化プログラム」「LoRA 対応」・旧「Anima 研究トラック」の段表・旧「マイルストーン一覧」・バックログの「プレビュー用低解像度ドラフトモード」行は `docs/roadmap-completed.md`。
+  旧「Anima 研究トラック」節の段表 (2026-10-30 1 回目以前) も同ファイルの同名節。「CPU 側 LM 推論の速度最適化」は Tier 2 の行が本書のバックログに残り、Tier 1 を含む元の行は `docs/roadmap-completed.md`。Phase 5・5-D・キャラクター品質・バックログ・ポーズデータ取得方針・技術的リスクは本書の「未着手・構想」(節名は同じ)。

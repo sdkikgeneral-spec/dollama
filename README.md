@@ -246,7 +246,7 @@ Conv2d が im2col + GEMM、Attention が flash + wmma に置き換わってお�
   これで reward が信号ゲートを通過 (std 0.1038 / best−worst 0.3575、閾値 >0.1 / >0.3)。QualityMLP は Python 側の reward で使い、C++ には未結線。
 - **F-0a** (信号ゲート): 初版 reward は信号が弱かった (std 0.0377 / best−worst 0.2031)。
 - **F-0b** (RAFT-SFT: best-of-8 → SFT): **効果を検出できず不採用**。射程は限定的で、現 reward 設計 (解剖 8 軸のうち Limbs 以外の 7 軸がほぼ動かない)・単一 seed・検出力不足の条件下での不検出であり、手法一般の無効性は示していない。
-- 次のレバー: reward 設計 / 解剖スコアの死軸の分解能診断 / 日本語条件付けの改修 / SDXL seed 制御 ([`docs/roadmap.md`](docs/roadmap.md) 「タグ生成 LM 学習強化プログラム」節)。
+- 次のレバー: reward 設計 / 解剖スコアの死軸の分解能診断 / 日本語条件付けの改修 / SDXL seed 制御 (HTTP の seed は画質 E-2 に取り込み済 = `4ad8f87`・`docs/image-quality-plan.md` §1) ([`docs/roadmap-completed.md`](docs/roadmap-completed.md) 「タグ生成 LM 学習強化プログラム」節・現況は [`docs/roadmap.md`](docs/roadmap.md) 「Phase 4」節)。
 
 **2D 特化の独自性**: ① キャラ**同一性条件付き**タグ生成 (character-bible を条件入力・DanTagGen に無い) ② アニメ品質スコアラ (NPU・固定形状)。
 キャラ設定の構造は [`docs/character-bible-spec.md`](docs/character-bible-spec.md)。
@@ -460,6 +460,7 @@ dollama/
   docs/
     roadmap.md             実装ロードマップ (今どこで次に何をやるか)
     roadmap-decisions.md   完了アイテムの経緯・決裁記録
+    roadmap-completed.md   完了 Phase の段表アーカイブ (roadmap.md から移動)
     measurements-log.md    計測の完全版 (条件・陳腐化注記つき)
     training-spec.md       タグ生成 LM の訓練仕様と結果
     dataset-spec.md        データセット仕様
