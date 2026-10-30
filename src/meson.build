@@ -169,7 +169,7 @@ sdxl_enc_g_xml    = meson.project_source_root() / 'models' / 'sdxl-text-encoder-
 
 ov_tok_dll = ''
 find_dll = run_command('python',
-  meson.project_source_root() / 'scripts' / 'dollma_find_ov_tokenizers_dll.py',
+  meson.project_source_root() / 'scripts' / 'archives' / 'dollma_find_ov_tokenizers_dll.py',
   check : false)
 if find_dll.returncode() == 0
   ov_tok_dll = find_dll.stdout().strip()
@@ -1065,7 +1065,7 @@ endif
 #   - CUDA 無効: diffusion_runner_stub.cpp をリンク (test は HAVE_CUDA 未定義で [SKIP])。
 # アセット (OV tokenizer/encoder L/G + tokenizers.dll + unet/vae 重み + embeds) は
 # -D 埋め込み (cwd 非依存)。不在なら test 側で [SKIP] (CI ビルド緑維持)。
-# tokenizers.dll は test_text_conditioner と同じ dollma_find_ov_tokenizers_dll.py 検出を流用。
+# tokenizers.dll は test_text_conditioner と同じ scripts/archives/dollma_find_ov_tokenizers_dll.py 検出を流用。
 txt2img_unet_w  = meson.project_source_root() / 'src' / 'tests' / 'data' / 'unet_weights.safetensors'
 txt2img_vae_w   = meson.project_source_root() / 'src' / 'tests' / 'data' / 'vae_weights.safetensors'
 txt2img_embeds  = meson.project_source_root() / 'src' / 'tests' / 'data' / 'unet_io.safetensors'
