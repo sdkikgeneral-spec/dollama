@@ -174,6 +174,7 @@ find_dll = run_command('python',
 if find_dll.returncode() == 0
   ov_tok_dll = find_dll.stdout().strip()
 endif
+message('TOKENIZERS_DLL=' + ov_tok_dll)
 
 test_text_conditioner_exe = executable('test_text_conditioner',
   sources             : files('tests/test_text_conditioner.cpp'),

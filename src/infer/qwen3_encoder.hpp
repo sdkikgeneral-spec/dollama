@@ -28,8 +28,7 @@ namespace dollama
 class AnimaQwen3Encoder
 {
 public:
-    static constexpr int SEQ_LEN = kAnimaQwenSeqLen;
-    static constexpr int HIDDEN  = 1024;
+    static constexpr int HIDDEN = 1024;
 
     AnimaQwen3Encoder(const std::string& model_xml, const std::string& device) : device_(device)
     {
@@ -41,23 +40,44 @@ public:
         }
         compiled_ = core_.compile_model(ov_model, device, props);
         request_  = compiled_.create_infer_request();
+
+        // 入出力の shape / element_type を IR から読んで検証 (L は IR 由来。A5 で L=64 にしても API 不変)。
+        const auto in_ids  = compiled_.input("input_ids");
+        const auto in_mask = compiled_.input("attention_mask");
+        if (in_ids.get_element_type() != ov::element::i64 || in_mask.get_element_type() != ov::element::i64)
+        {
+            throw std::runtime_error("AnimaQwen3Encoder: 入力 element_type が i64 ではありません");
+        }
+        const ov::PartialShape ps = in_ids.get_partial_shape();
+        if (ps.is_dynamic() || ps.size() != 2 || ps[0].get_length() != 1 || in_mask.get_shape() != in_ids.get_shape())
+        {
+            throw std::runtime_error("AnimaQwen3Encoder: 入力が静的 [1,L] ではありません");
+        }
+        seq_len_ = static_cast<int>(ps[1].get_length());
+        const ov::Shape os = compiled_.output(0).get_shape();
+        if (os.size() != 3 || os[0] != 1 || static_cast<int>(os[1]) != seq_len_ || os[2] != static_cast<size_t>(HIDDEN))
+        {
+            throw std::runtime_error("AnimaQwen3Encoder: 出力が [1,L,1024] ではありません");
+        }
     }
+
+    int seq_len() const { return seq_len_; }
 
     const std::string& device() const { return device_; }
 
-    // tokens → [n,1024] f32 (行優先・n = tokens.n)。ids / mask は長さ SEQ_LEN であること。
+    // tokens → [n,1024] f32 (行優先・n = tokens.n)。ids / mask は長さ seq_len_ であること。
     std::vector<float> encode(const QwenTokens& tokens)
     {
-        if (tokens.ids.size() != static_cast<size_t>(SEQ_LEN) || tokens.mask.size() != static_cast<size_t>(SEQ_LEN) ||
-            tokens.n < 1 || tokens.n > SEQ_LEN)
+        if (tokens.ids.size() != static_cast<size_t>(seq_len_) || tokens.mask.size() != static_cast<size_t>(seq_len_) ||
+            tokens.n < 1 || tokens.n > seq_len_)
         {
             throw std::invalid_argument("AnimaQwen3Encoder::encode: tokens の形状が不正です");
         }
-        ov::Tensor ids(ov::element::i64, {1, static_cast<size_t>(SEQ_LEN)});
-        ov::Tensor mask(ov::element::i64, {1, static_cast<size_t>(SEQ_LEN)});
+        ov::Tensor ids(ov::element::i64, {1, static_cast<size_t>(seq_len_)});
+        ov::Tensor mask(ov::element::i64, {1, static_cast<size_t>(seq_len_)});
         int64_t*   ip = ids.data<int64_t>();
         int64_t*   mp = mask.data<int64_t>();
-        for (int i = 0; i < SEQ_LEN; ++i)
+        for (int i = 0; i < seq_len_; ++i)
         {
             ip[i] = tokens.ids[static_cast<size_t>(i)];
             mp[i] = tokens.mask[static_cast<size_t>(i)];
@@ -67,7 +87,7 @@ public:
         request_.infer();
 
         const ov::Tensor out = request_.get_output_tensor(0);
-        const size_t     want = static_cast<size_t>(SEQ_LEN) * HIDDEN;
+        const size_t     want = static_cast<size_t>(seq_len_) * HIDDEN;
         if (out.get_size() != want)
         {
             throw std::runtime_error("AnimaQwen3Encoder::encode: 出力要素数が [1,128,1024] ではありません");
@@ -81,6 +101,7 @@ private:
     ov::CompiledModel compiled_;
     ov::InferRequest  request_;
     std::string       device_;
+    int               seq_len_ = 0;
 };
 
 } // namespace dollama

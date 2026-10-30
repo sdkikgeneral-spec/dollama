@@ -68,6 +68,44 @@ inline QwenTokens make_qwen_padded(const std::vector<int64_t>& raw_ids, int L = 
     return t;
 }
 
+// OV tokenizer の Qwen 出力 (ids, mask: 長さ L) → QwenTokens。検証付きの純関数。
+//   - mask は先頭から連続する 1 のあとに 0 だけが続くこと・ids[n:] は pad であること (違えば runtime_error)。
+//   - n >= L は length_error (IR が max_length で打ち切るため n==L は切り詰めと区別できない)。
+//   - n == 0 (空 prompt) は make_qwen_padded が pad 1 個 (mask=1) へ置換する。
+inline QwenTokens qwen_tokens_from_ov(const std::vector<int64_t>& ids, const std::vector<int64_t>& mask)
+{
+    if (ids.size() != mask.size() || ids.empty())
+    {
+        throw std::runtime_error("qwen_tokens_from_ov: ids / mask の長さが不正です");
+    }
+    const size_t L = ids.size();
+    size_t       n = 0;
+    while (n < L && mask[n] == 1)
+    {
+        ++n;
+    }
+    for (size_t i = n; i < L; ++i)
+    {
+        if (mask[i] != 0)
+        {
+            throw std::runtime_error("qwen_tokens_from_ov: mask が先頭連続の 1 + 0 ではありません (index " +
+                                     std::to_string(i) + ")");
+        }
+        if (ids[i] != kAnimaQwenPadId)
+        {
+            throw std::runtime_error("qwen_tokens_from_ov: ids[n:] が pad ではありません (index " +
+                                     std::to_string(i) + ")");
+        }
+    }
+    if (n >= L)
+    {
+        throw std::length_error("qwen_tokens_from_ov: token 数が L=" + std::to_string(L) +
+                                " 以上 (超過または切り詰めの疑い)");
+    }
+    return make_qwen_padded(std::vector<int64_t>(ids.begin(), ids.begin() + static_cast<std::ptrdiff_t>(n)),
+                            static_cast<int>(L));
+}
+
 // T5 ids の末尾に eos=1 を付ける。既に末尾が eos なら足さない (pipeline_t5_ids と同じ)。空は [eos]。
 inline std::vector<int64_t> append_t5_eos(std::vector<int64_t> ids)
 {
@@ -76,6 +114,29 @@ inline std::vector<int64_t> append_t5_eos(std::vector<int64_t> ids)
         ids.push_back(kAnimaT5EosId);
     }
     return ids;
+}
+
+// T5 入力 (可変長・pad なし)。weights は現状すべて 1.0 (重み付け記法は未対応)。
+struct T5Tokens
+{
+    std::vector<int64_t> ids;
+    std::vector<float>   weights;
+};
+
+constexpr size_t kAnimaT5MaxLen = 512;
+
+// raw T5 ids → eos 付き ids + 全 1.0 の weights。長さ > 512 は length_error。
+inline T5Tokens make_t5_tokens(std::vector<int64_t> raw_ids)
+{
+    T5Tokens t;
+    t.ids = append_t5_eos(std::move(raw_ids));
+    if (t.ids.size() > kAnimaT5MaxLen)
+    {
+        throw std::length_error("make_t5_tokens: T5 長 " + std::to_string(t.ids.size()) + " > " +
+                                std::to_string(kAnimaT5MaxLen));
+    }
+    t.weights.assign(t.ids.size(), 1.0f);
+    return t;
 }
 
 #ifdef HAVE_OPENVINO
@@ -91,10 +152,21 @@ public:
         core_.add_extension(tokenizers_dll);
         qwen_req_ = core_.compile_model(core_.read_model(qwen_xml), "CPU").create_infer_request();
         t5_req_   = core_.compile_model(core_.read_model(t5_xml), "CPU").create_infer_request();
+        // IR の静的 L と構築引数 qwen_len が一致することを空 prompt で確認する (不一致は構築時に例外)。
+        ov::Tensor in(ov::element::string, {1});
+        in.data<std::string>()[0] = "";
+        qwen_req_.set_input_tensor(in);
+        qwen_req_.infer();
+        if (qwen_req_.get_tensor("input_ids").get_size() != static_cast<size_t>(qwen_len_))
+        {
+            throw std::runtime_error("AnimaTextTokenizer: tokenizer IR の L が qwen_len=" + std::to_string(qwen_len_) +
+                                     " と一致しません");
+        }
     }
 
-    // prompt → 右 pad 済み Qwen 入力。IR は max_length で打ち切る (n==L のとき切り詰めと区別できない) ため、
-    // n >= L は超過の疑いとして length_error にする (黙って切り詰めない)。
+    int qwen_len() const { return qwen_len_; }
+
+    // prompt → 右 pad 済み Qwen 入力 (検証は qwen_tokens_from_ov)。
     QwenTokens tokenize_qwen(const std::string& prompt)
     {
         ov::Tensor in(ov::element::string, {1});
@@ -109,22 +181,11 @@ public:
         }
         const int64_t* ip = ids.data<int64_t>();
         const int64_t* mp = mask.data<int64_t>();
-        int            n  = 0;
-        for (int i = 0; i < qwen_len_; ++i)
-        {
-            n += (mp[i] != 0) ? 1 : 0;
-        }
-        if (n >= qwen_len_)
-        {
-            throw std::length_error("tokenize_qwen: token 数が L=" + std::to_string(qwen_len_) +
-                                    " 以上 (超過または切り詰めの疑い)");
-        }
-        // 右 pad 前提: 先頭 n 個が有効。空 prompt (n=0) は make_qwen_padded が pad 1 個へ置換する。
-        return make_qwen_padded(std::vector<int64_t>(ip, ip + n), qwen_len_);
+        return qwen_tokens_from_ov(std::vector<int64_t>(ip, ip + qwen_len_), std::vector<int64_t>(mp, mp + qwen_len_));
     }
 
-    // prompt → T5 id 列 (可変長・末尾 eos 付き)。
-    std::vector<int64_t> tokenize_t5(const std::string& prompt)
+    // prompt → T5 ids (末尾 eos 付き) + weights (現状すべて 1.0)。長さ > 512 は length_error。
+    T5Tokens tokenize_t5(const std::string& prompt)
     {
         ov::Tensor in(ov::element::string, {1});
         in.data<std::string>()[0] = prompt;
@@ -132,7 +193,7 @@ public:
         t5_req_.infer();
         const ov::Tensor ids = t5_req_.get_tensor("input_ids");
         const int64_t*   p   = ids.data<int64_t>();
-        return append_t5_eos(std::vector<int64_t>(p, p + ids.get_size()));
+        return make_t5_tokens(std::vector<int64_t>(p, p + ids.get_size()));
     }
 
 private:

@@ -1,18 +1,24 @@
 // Anima A1: Qwen3 TE グルー (anima_text_tokenizer.hpp / qwen3_encoder.hpp) のテスト。
 //
-//   T1 純関数 (どこでも): make_qwen_padded / append_t5_eos
+//   T1 純関数 (どこでも): make_qwen_padded / qwen_tokens_from_ov / append_t5_eos / make_t5_tokens
 //   T2 token 一致: golden の pos/neg prompt で Qwen・T5 id 列が golden と完全一致 + t5_weights が全て 1
-//   T3 hidden 一致 (CPU f32): golden te_last_hidden との rel_max (token0 と他を分離) <= 2e-4
-//   T4 hidden 一致 (NPU):     非 token0 <= 2e-2・token0 <= 5e-2
+//   T3 hidden 一致 (CPU f32): token0 <= 2e-5・rest <= 2e-4・cos_min >= 0.999999
+//   T4 hidden 一致 (NPU):     token0 <= 5e-2・rest <= 1e-2・cos_min >= 0.9997
 //   T5 計測 (ゲートにしない): NPU / CPU encode 中央値 (N=20)
 //
-// 閾値は暫定: A1 の Python 実測 (CPU 7.22e-5 / NPU 1.11e-2・token0 2.6e-2) の約 2 倍。
-// ゲートの意味は「A1 の Python 経路と同じ結果を C++ で再現できた」。
-// rel_max の定義は scripts/dollma_convert_anima_text_encoder.py compare_hidden と同じ:
-//   token 別 rel = max_d |ref-got| / max_d |ref| (token0 = 行 0・rest = 行 1..n-1 の最大)。
+// 比較対象 (golden) は diffusers_anima の PyTorch CUDA FP32 パイプライン出力 (A0 golden)。
+// 閾値は暫定: A1 の token 別実測 (real n=41・pos 相当) に余裕を持たせた値。
+//   CPU: token0 8.4e-6 / rest 9.8e-5・NPU: token0 2.59e-2 / rest 4.14e-3
+//   (出典 docs/logs/anima-a1/export_meta.json verify_fp16_ir_cpu_f32 と bench_L128.json)。
+// neg (n=37) は A1 未測。超えても閾値を緩めない (緩めるなら別途根拠を付けて決める)。
+// 指標の定義は scripts/dollma_convert_anima_text_encoder.py compare_hidden (l.129-135):
+//   token_rel = max_d |ref-got| / max_d |ref| を token 別に取り、token0 = 行 0・rest = 行 1..n-1 の最大。
+//   cos_min = token 別 cosine の最小。
 //
+// 結果行: T2/T3/T4 は実行したら必ず "[T2] pos" / "[T3] CPU neg" 等の PASS/FAIL 行を出す
+//   (SKIP を合格と見なさないため。実走の確認はこの行の有無で行う)。
 // SKIP 規約: OV 無し・モデル無し・NPU 無しは [SKIP] (exit 0)。
-//   DOLLAMA_ANIMA_GOLDEN 未設定は golden 系 (T2〜T4) のみ SKIP。設定済みで読めない・形状が想定外は FAIL。
+//   DOLLAMA_ANIMA_GOLDEN 未設定は golden 系 (T2〜T5) のみ SKIP。設定済みで読めない・形状が想定外は FAIL。
 //   T3/T4 は encoder を単離するため golden の Qwen id を使う (tokenizer DLL 不要)。T2 のみ tokenizer DLL 必須。
 #include "infer/anima_text_tokenizer.hpp"
 #include "infer/qwen3_encoder.hpp"
@@ -124,6 +130,69 @@ void test_pure()
         check(b.size() == 2 && b[1] == 1, "T1 T5 既に eos なら重複しない");
         const auto c = append_t5_eos({});
         check(c.size() == 1 && c[0] == 1, "T1 T5 空は [eos]");
+    }
+    // qwen_tokens_from_ov (M2)
+    {
+        auto mk = [](int n, int L)
+        {
+            std::vector<int64_t> ids(L, 151643), mask(L, 0);
+            for (int i = 0; i < n; ++i)
+            {
+                ids[i]  = 100 + i;
+                mask[i] = 1;
+            }
+            return std::make_pair(ids, mask);
+        };
+        auto expect_throw = [&](const std::vector<int64_t>& ids, const std::vector<int64_t>& mask, const char* what)
+        {
+            bool thrown = false;
+            try
+            {
+                qwen_tokens_from_ov(ids, mask);
+            }
+            catch (const std::exception&)
+            {
+                thrown = true;
+            }
+            check(thrown, std::string("T1 qwen_tokens_from_ov ") + what + " は例外");
+        };
+        auto             ok = mk(3, 8);
+        const QwenTokens t  = qwen_tokens_from_ov(ok.first, ok.second);
+        check(t.n == 3 && t.ids == ok.first && t.mask == ok.second, "T1 qwen_tokens_from_ov 通常");
+        auto             empty = mk(0, 8);
+        const QwenTokens te    = qwen_tokens_from_ov(empty.first, empty.second);
+        check(te.n == 1 && te.mask[0] == 1 && te.ids[0] == 151643, "T1 qwen_tokens_from_ov n=0 は pad 1 個 mask=1");
+        auto full = mk(8, 8);
+        expect_throw(full.first, full.second, "n>=L");
+        auto gap = mk(3, 8);
+        gap.second[5] = 1;
+        expect_throw(gap.first, gap.second, "mask が連続でない");
+        auto badpad = mk(3, 8);
+        badpad.first[6] = 42;
+        expect_throw(badpad.first, badpad.second, "ids[n:] が pad でない");
+        expect_throw({1, 2}, {1}, "長さ不一致");
+    }
+    // make_t5_tokens (L1)
+    {
+        const T5Tokens t = make_t5_tokens({5, 6});
+        check(t.ids.size() == 3 && t.ids[2] == 1 && t.weights.size() == 3, "T1 make_t5_tokens ids/weights");
+        bool all_one = true;
+        for (float w : t.weights)
+        {
+            all_one = all_one && (w == 1.0f);
+        }
+        check(all_one, "T1 make_t5_tokens weights 全 1.0");
+        check(make_t5_tokens(std::vector<int64_t>(511, 7)).ids.size() == 512, "T1 T5 長 512 は可");
+        bool thrown = false;
+        try
+        {
+            make_t5_tokens(std::vector<int64_t>(512, 7));  // eos 付与で 513
+        }
+        catch (const std::length_error&)
+        {
+            thrown = true;
+        }
+        check(thrown, "T1 T5 長 > 512 は length_error");
     }
     std::cout << "[T1] pure functions done\n";
 }
@@ -299,6 +368,7 @@ struct Rel
     double token0 = 0.0;
     double rest   = 0.0;
     double overall = 0.0;  // max|d| / max|ref| (参考)
+    double cos_min = 1.0;
     bool   finite = true;
 };
 
@@ -309,7 +379,7 @@ Rel compare_hidden(const std::vector<float>& ref, const std::vector<float>& got,
     double dmax = 0.0, rmax = 0.0;
     for (int t = 0; t < n; ++t)
     {
-        double tok_d = 0.0, tok_r = 0.0;
+        double tok_d = 0.0, tok_r = 0.0, dot = 0.0, na = 0.0, nb = 0.0;
         for (int k = 0; k < 1024; ++k)
         {
             const double a = ref[static_cast<size_t>(t) * 1024 + k];
@@ -318,9 +388,13 @@ Rel compare_hidden(const std::vector<float>& ref, const std::vector<float>& got,
             {
                 r.finite = false;
             }
+            dot += a * b;
+            na += a * a;
+            nb += b * b;
             tok_d = std::max(tok_d, std::fabs(a - b));
             tok_r = std::max(tok_r, std::fabs(a));
         }
+        r.cos_min = std::min(r.cos_min, dot / std::max(std::sqrt(na) * std::sqrt(nb), 1e-30));
         const double rel = tok_d / std::max(tok_r, 1e-30);
         if (t == 0)
         {
@@ -384,9 +458,10 @@ void test_hidden(const std::string& golden_path, const GoldenSide& pos, const Go
         const char* name;
         double      tol_rest;
         double      tol_tok0;
+        double      tol_cos;
         const char* tag;
     };
-    const Dev devs[] = {{"CPU", 2e-4, 2e-4, "T3"}, {"NPU", 2e-2, 5e-2, "T4"}};
+    const Dev devs[] = {{"CPU", 2e-4, 2e-5, 0.999999, "T3"}, {"NPU", 1e-2, 5e-2, 0.9997, "T4"}};
     for (const Dev& d : devs)
     {
         if (std::string(d.name) == "NPU" && !has_device("NPU"))
@@ -397,25 +472,33 @@ void test_hidden(const std::string& golden_path, const GoldenSide& pos, const Go
         try
         {
             AnimaQwen3Encoder enc(xml, d.name);
+            // tokenizer (既定 L=128・構築時に IR の L と照合済み) と encoder の L の一致
+            check(enc.seq_len() == kAnimaQwenSeqLen, std::string(d.tag) + " encoder の L が tokenizer の L と不一致");
             for (const GoldenSide* g : {&pos, &neg})
             {
-                const QwenTokens tk  = make_qwen_padded(g->qwen_ids);
-                const auto       out = enc.encode(tk);
-                check(out.size() == static_cast<size_t>(tk.n) * 1024, std::string(d.tag) + " encode 出力 [n,1024]");
-                const Rel r = compare_hidden(g->hidden, out, tk.n);
-                const char* side = (g == &pos) ? "pos" : "neg";
-                std::cout << "[" << d.tag << "] " << d.name << " " << side << " n=" << tk.n << " token0_rel=" << r.token0
-                          << " rest_rel=" << r.rest << " rel_max(overall)=" << r.overall << "\n";
-                check(r.finite, std::string(d.tag) + " non-finite output");
-                check(r.rest <= d.tol_rest, std::string(d.tag) + " " + side + " rest rel " + std::to_string(r.rest) +
-                                                " > " + std::to_string(d.tol_rest));
-                check(r.token0 <= d.tol_tok0, std::string(d.tag) + " " + side + " token0 rel " +
-                                                  std::to_string(r.token0) + " > " + std::to_string(d.tol_tok0));
+                const char*      side     = (g == &pos) ? "pos" : "neg";
+                const QwenTokens tk       = make_qwen_padded(g->qwen_ids, enc.seq_len());
+                const auto       out      = enc.encode(tk);
+                const bool       shape_ok = out.size() == static_cast<size_t>(tk.n) * 1024;
+                check(shape_ok, std::string(d.tag) + " encode 出力 [n,1024]");
+                if (!shape_ok)
+                {
+                    std::cout << "[" << d.tag << "] " << d.name << " " << side << " FAIL (出力形状)\n";
+                    continue;
+                }
+                const Rel  r  = compare_hidden(g->hidden, out, tk.n);
+                const bool ok = r.finite && r.rest <= d.tol_rest && r.token0 <= d.tol_tok0 && r.cos_min >= d.tol_cos;
+                std::cout << "[" << d.tag << "] " << d.name << " " << side << " " << (ok ? "PASS" : "FAIL")
+                          << " n=" << tk.n << " token0_rel=" << r.token0 << " (<=" << d.tol_tok0
+                          << ") rest_rel=" << r.rest << " (<=" << d.tol_rest << ") cos_min=" << r.cos_min
+                          << " (>=" << d.tol_cos << ") rel_max(overall)=" << r.overall << "\n";
+                check(ok, std::string(d.tag) + " " + d.name + " " + side + " 閾値超過または非有限");
             }
-            bench(enc, make_qwen_padded(pos.qwen_ids), d.name);
+            bench(enc, make_qwen_padded(pos.qwen_ids, enc.seq_len()), d.name);
         }
         catch (const std::exception& e)
         {
+            std::cout << "[" << d.tag << "] " << d.name << " FAIL (exception)\n";
             check(false, std::string(d.tag) + " " + d.name + " exception: " + e.what());
         }
     }
@@ -435,19 +518,23 @@ void test_tokens(const GoldenSide& pos, const GoldenSide& neg)
         AnimaTextTokenizer tok(qxml, txml, dll);
         for (const GoldenSide* g : {&pos, &neg})
         {
-            const char* side = (g == &pos) ? "pos" : "neg";
-            const auto  q    = tok.tokenize_qwen(g->prompt);
+            const char*                side = (g == &pos) ? "pos" : "neg";
+            const auto                 q    = tok.tokenize_qwen(g->prompt);
             const std::vector<int64_t> q_raw(q.ids.begin(), q.ids.begin() + q.n);
-            check(q_raw == g->qwen_ids, std::string("T2 ") + side + " Qwen ids != golden (n=" + std::to_string(q.n) +
-                                            " golden=" + std::to_string(g->qwen_ids.size()) + ")");
-            const auto t5 = tok.tokenize_t5(g->prompt);
-            check(t5 == g->t5_ids, std::string("T2 ") + side + " T5 ids != golden (n=" + std::to_string(t5.size()) +
-                                       " golden=" + std::to_string(g->t5_ids.size()) + ")");
-            std::cout << "[T2] " << side << " qwen n=" << q.n << " t5 n=" << t5.size() << "\n";
+            const auto                 t5    = tok.tokenize_t5(g->prompt);
+            const bool                 q_ok  = (q_raw == g->qwen_ids);
+            const bool                 t5_ok = (t5.ids == g->t5_ids);
+            std::cout << "[T2] " << side << " " << ((q_ok && t5_ok) ? "PASS" : "FAIL") << " qwen n=" << q.n
+                      << " (golden " << g->qwen_ids.size() << ", " << (q_ok ? "一致" : "不一致") << ") t5 n="
+                      << t5.ids.size() << " (golden " << g->t5_ids.size() << ", " << (t5_ok ? "一致" : "不一致")
+                      << ")\n";
+            check(q_ok, std::string("T2 ") + side + " Qwen ids != golden");
+            check(t5_ok, std::string("T2 ") + side + " T5 ids != golden");
         }
     }
     catch (const std::exception& e)
     {
+        std::cout << "[T2] FAIL (exception)\n";
         check(false, std::string("T2 exception: ") + e.what());
     }
 }
