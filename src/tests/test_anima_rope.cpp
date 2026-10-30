@@ -255,7 +255,8 @@ void test_golden()
     std::vector<long long> shc, shs;
     if (!read_tensor_f32(env, "dit_rope_cos_f32", gc, shc) || !read_tensor_f32(env, "dit_rope_sin_f32", gs, shs))
     {
-        std::cout << "[golden] [SKIP] cannot read dit_rope_cos_f32 / dit_rope_sin_f32 from " << env << "\n";
+        // DOLLAMA_ANIMA_GOLDEN が設定されているのに読めない (ファイル無し・キー無し・dtype/ヘッダ違い) は FAIL
+        check(false, std::string("cannot read dit_rope_cos_f32 / dit_rope_sin_f32 from ") + env);
         return;
     }
     std::cout << "[golden] shape cos=[";
