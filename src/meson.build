@@ -191,6 +191,26 @@ test_text_conditioner_exe = executable('test_text_conditioner',
 # OV モデル 3 本ロード + NPU/CPU コンパイルで重い。既定 30s を超えうるため延伸。
 test('text_conditioner', test_text_conditioner_exe, timeout : 180)
 
+# Anima A1: Qwen3 TE グルー (anima_text_tokenizer.hpp / qwen3_encoder.hpp) のテスト。
+# T1 純関数はどこでも緑。T2〜T5 は IR / tokenizers.dll / DOLLAMA_ANIMA_GOLDEN (A0 golden) が揃う研究機でのみ走り、
+# 欠けていれば [SKIP] (exit 0)。DOLLAMA_ANIMA_GOLDEN が設定済みで読めなければ FAIL。パスは -D 埋め込み。
+anima_te_xml     = meson.project_source_root() / 'models' / 'anima-text-encoder' / 'model_ov.xml'
+anima_tok_qwen   = meson.project_source_root() / 'models' / 'anima-tokenizers' / 'qwen' / 'openvino_tokenizer.xml'
+anima_tok_t5     = meson.project_source_root() / 'models' / 'anima-tokenizers' / 't5' / 'openvino_tokenizer.xml'
+test_anima_te_exe = executable('test_anima_te',
+  sources             : files('tests/test_anima_te.cpp'),
+  include_directories : src_inc,
+  dependencies        : deps,
+  cpp_args            : cpp_args + [
+    '-DANIMA_TE_XML="' + anima_te_xml + '"',
+    '-DANIMA_TOK_QWEN_XML="' + anima_tok_qwen + '"',
+    '-DANIMA_TOK_T5_XML="' + anima_tok_t5 + '"',
+    '-DTOKENIZERS_DLL="' + ov_tok_dll + '"',
+  ],
+)
+# TE IR の NPU/CPU コンパイル + 計測 (N=20 x 2 デバイス) で既定 30s を超えうるため延伸。
+test('anima_te', test_anima_te_exe, timeout : 180)
+
 # WD14 CPU 推論テスト
 test_wd14_exe = executable('test_wd14',
   sources             : files('tests/test_wd14.cpp'),
