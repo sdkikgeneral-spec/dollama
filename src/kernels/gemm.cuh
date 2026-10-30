@@ -198,7 +198,7 @@ void launch_gemm_fp16_out_f32(const __half* d_A,
 
 // ----------------------------------------------------------------
 // 純 FP32 GEMM (変調経路 M=B の小 GEMM 用)。
-//   launch_gemm_f32 (既定 TF32) とは別口。常に CUBLAS_COMPUTE_32F (TF32 不使用)。
+//   launch_gemm_f32 (既定 TF32) とは別口。常に CUBLAS_COMPUTE_32F_PEDANTIC (純 FP32・TF32 不使用)。
 //   env DOLLAMA_VAE_GEMM には依存しない。レイアウトは launch_gemm_f32 と同一 (transA 非対応)。
 // ----------------------------------------------------------------
 void launch_gemm_f32_pure(const float* d_A,
