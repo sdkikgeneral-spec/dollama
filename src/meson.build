@@ -500,6 +500,16 @@ if json_dep.found()
     cpp_args            : cpp_args + ['-DANIMA_NAME_MAP_JSON="' + anima_name_map_json + '"'],
   )
   test('anima_dit_names', test_anima_dit_names_exe)
+
+  # Anima A2-2 / H1: AnimaBlockConfig (既定 F32・from_env・不正値エラー) と parity_common (指標・判定・json 読み込み) の単体テスト。
+  # 純 C++・CUDA 不要。
+  test_anima_block_config_exe = executable('test_anima_block_config',
+    sources             : files('tests/test_anima_block_config.cpp'),
+    include_directories : src_inc,
+    dependencies        : deps + [json_dep],
+    cpp_args            : cpp_args,
+  )
+  test('anima_block_config', test_anima_block_config_exe)
 endif
 
 # BitNet b1.58 モデル定義テスト + forward ベンチ (純 C++・CUDA 不要、Phase 4 #2)
@@ -661,6 +671,25 @@ if cuda_enabled
     cpp_args            : cpp_args,
   )
   test('anima_weights', test_anima_weights_exe, timeout : 600)
+
+  # Anima A2-2 / H1: DiT block (anima_block.cpp = 既存カーネルを呼ぶホスト層) と golden parity ハーネス。
+  # test_bitnet_gpu 型: .cpp (C++20) として cuda_dep をリンクし、カーネルの .cu は個別にリンクする (新しい .cu は無い)。
+  # 入力は環境変数 7 本 (DOLLAMA_ANIMA_WEIGHTS / _SLIM / _SLIM_U / _RULER / _RULER_U / _NFLOOR / _NFLOOR_U)。
+  # 全部未設定なら SKIP (exit 0)・一部だけなら FAIL。結果行は [A22] ... (32 組)。
+  # 並行実行しない (VRAM 約 4.6GB 常駐 + 約 0.3GB workspace)。json_dep が必要。
+  if json_dep.found()
+    test_anima_block_parity_exe = executable('test_anima_block_parity',
+      sources             : files('tests/test_anima_block_parity.cpp', 'infer/anima_block.cpp', 'infer/anima_weights.cpp',
+                                  'kernels/gemm.cu', 'kernels/activation.cu', 'kernels/attention.cu', 'kernels/attention_fast.cu',
+                                  'kernels/dit_misc.cu', 'kernels/gated_residual_add.cu', 'kernels/ln_modulate.cu',
+                                  'kernels/rms_norm_rows.cu', 'kernels/rope_apply.cu'),
+      include_directories : src_inc,
+      dependencies        : deps + [json_dep],
+      cpp_args            : cpp_args,
+      cuda_args           : cuda_test_args,
+    )
+    test('anima_block_parity', test_anima_block_parity_exe, timeout : 900, is_parallel : false)
+  endif
 
   # dense FP16 GEMM テスト + ベンチ (Phase 2 マイルストーン 2-2-1)
   # gemm.cu をテストと一緒にビルドして launch_gemm_fp16 をリンクする。
