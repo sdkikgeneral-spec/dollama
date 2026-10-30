@@ -148,7 +148,8 @@ static bool run_ld_case(const char* name, int B, int T, int C, unsigned seed)
 // ----------------------------------------------------------------
 // 凍結コピー: 8b1f92c (K2 stride 化) 以前の旧カーネル本体。
 //   出典: commit 7c9462e の src/kernels/gated_residual_add.cu (gated_residual_add_kernel と launch_gra)。
-//   ld 引数追加前の実装をそのまま (名前空間のみ frozen_7c9462e に変更) 写している。編集しないこと。
+//   ld 引数追加前のカーネル本体と起動部を写している (名前空間を frozen_7c9462e に変更)。
+//   引数ガード (B/T/C <= 0 の早期 return 等) と公開ラッパは省いた (テストケースはガードに掛からない範囲)。編集しないこと。
 // ----------------------------------------------------------------
 namespace frozen_7c9462e
 {
