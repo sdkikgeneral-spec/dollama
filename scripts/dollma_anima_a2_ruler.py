@@ -298,7 +298,7 @@ def analyze_block(g, b):
         "block": b, "S": int(s), "C": int(c),
         "gate_shapes": {n: list(np.asarray(g.get(f"dit_b{b}_{GATE_NAME[n]}_gate_f32")).shape) for n in BRANCHES},
         "massive": {"factor": MASSIVE_FACTOR, "median_row_max": med, "n_massive": int(mask.sum()),
-                    "max_row_max": float(row_max.max()), "massive_token_idx": [int(i) for i in np.nonzero(mask)[0][:64]]},
+                    "max_row_max": float(row_max.max()), "massive_token_idx": [int(i) for i in np.nonzero(mask)[0]]},
         "out_max_abs": float(np.max(np.abs(out))), "in_max_abs": float(np.max(np.abs(hin))),
     }
     gy_ref = {n: br[n][1] * br[n][0] for n in BRANCHES}
@@ -421,7 +421,11 @@ def format_report(report):
     return "\n".join(L)
 
 
-def run(golden_path, out_dir, meta_path=None, blocks=None, logit_block=25):
+def run(golden_path, out_dir, meta_path=None, blocks=None, logit_block=25, overwrite=False):
+    if not overwrite:                                                    # 既存の ruler 出力を黙って上書きしない
+        ex = [n for n in ("ruler.json", "ruler.txt", "ruler_manifest.json") if os.path.exists(os.path.join(out_dir, n))]
+        if ex:
+            raise FileExistsError(f"既存の ruler 出力を上書きしない: {[os.path.join(out_dir, n) for n in ex]} (--overwrite で明示)")
     g = Golden(golden_path)
     keys = g.keys()
     bl = blocks if blocks else detect_blocks(keys)
@@ -481,6 +485,54 @@ def run(golden_path, out_dir, meta_path=None, blocks=None, logit_block=25):
 
 
 # ============================================================
+# 旧 ruler.json との比較 (massive 添字の全件化で作り直した新 ruler が、添字以外は旧版と一致することの確認)
+# ============================================================
+def compare_reports(new, old, ignore=("massive_token_idx",), rtol=0.0):
+    """new / old (ruler.json を json.load したもの) を再帰的に比べ、差のリストを返す (空 = 添字以外一致)。
+
+    ignore のキー (massive_token_idx) は完全一致を要求せず、「old が new の先頭一致 (旧版の [:64] 切り詰め) または完全一致」かつ
+    new の長さ == 同じ辞書の n_massive を要求する (全件保存の確認)。float は rtol=0 なら完全一致 (CPU・決定的なので既定は厳密)。
+    """
+    diffs = []
+
+    def walk(a, b, p):
+        if isinstance(a, dict) and isinstance(b, dict):
+            for k in sorted(set(a) | set(b)):
+                if k in ignore:
+                    if k in a and k in b:
+                        na, ob = a[k], b[k]
+                        if list(na[:len(ob)]) != list(ob):
+                            diffs.append(f"{p}/{k}: 旧版 (切り詰め可) が新版の先頭と一致しない")
+                        if "n_massive" in a and len(na) != a["n_massive"]:
+                            diffs.append(f"{p}/{k}: 全件でない (len={len(na)} n_massive={a['n_massive']})")
+                    else:
+                        diffs.append(f"{p}/{k}: キーが片側のみ")
+                elif k not in a or k not in b:
+                    diffs.append(f"{p}/{k}: キーが {'旧' if k not in a else '新'}版のみ")
+                else:
+                    walk(a[k], b[k], f"{p}/{k}")
+        elif isinstance(a, list) and isinstance(b, list):
+            if len(a) != len(b):
+                diffs.append(f"{p}: 長さ {len(a)} vs {len(b)}")
+            else:
+                for i, (x, y) in enumerate(zip(a, b)):
+                    walk(x, y, f"{p}[{i}]")
+        elif isinstance(a, float) or isinstance(b, float):
+            try:
+                fa, fb = float(a), float(b)
+            except (TypeError, ValueError):
+                diffs.append(f"{p}: {a!r} vs {b!r}")
+                return
+            same = fa == fb or (math.isnan(fa) and math.isnan(fb)) or abs(fa - fb) <= rtol * max(abs(fa), abs(fb))
+            if not same:
+                diffs.append(f"{p}: {fa!r} vs {fb!r}")
+        elif a != b:
+            diffs.append(f"{p}: {a!r} vs {b!r}")
+    walk(new, old, "")
+    return diffs
+
+
+# ============================================================
 # selftest (golden 不要の純関数検査)
 # ============================================================
 def selftest():
@@ -509,13 +561,36 @@ def main():
     ap.add_argument("--out-dir", dest="out_dir", help="ruler.json / ruler.txt / ruler_manifest.json の出力先")
     ap.add_argument("--blocks", default=None, help="カンマ区切り block index (既定: golden から自動検出)")
     ap.add_argument("--logit-block", dest="logit_block", type=int, default=25)
+    ap.add_argument("--overwrite", action="store_true", help="--out-dir の既存 ruler.json / ruler.txt / ruler_manifest.json の上書きを許可")
+    ap.add_argument("--compare-with", dest="compare_with", default=None,
+                    help="旧 ruler.json。新しく作った ruler.json と比べ、massive_token_idx (全件化) 以外の差があれば exit 1")
     a = ap.parse_args()
     if a.selftest:
         sys.exit(0 if selftest() else 1)
     if not a.golden or not a.out_dir:
         ap.error("--golden と --out-dir が必要")
     bl = [int(x) for x in a.blocks.split(",")] if a.blocks else None
-    rep = run(a.golden, a.out_dir, a.meta, bl, a.logit_block)
+    old = None
+    if a.compare_with:                                                   # run の前に旧版を読む・出力先と同一なら拒否 (上書き後に自分と比べて必ず PASS する事故の防止)
+        tgt = os.path.join(a.out_dir, "ruler.json")
+        cw = os.path.abspath(a.compare_with)
+        if cw == os.path.abspath(tgt) or (os.path.exists(tgt) and os.path.exists(cw) and os.path.samefile(cw, tgt)):
+            ap.error("--compare-with が出力先の ruler.json と同じ: 旧版を別の場所に置くか --out-dir を新しいパスにする")
+        with open(a.compare_with, encoding="utf-8") as f:
+            old = json.load(f)
+    try:
+        rep = run(a.golden, a.out_dir, a.meta, bl, a.logit_block, overwrite=a.overwrite)
+    except FileExistsError as e:
+        print(f"[ruler] {e}", file=sys.stderr)
+        sys.exit(2)
+    if a.compare_with:
+        new = json.loads(json.dumps(rep, ensure_ascii=False, default=float))
+        diffs = compare_reports(new, old)
+        print(f"[ruler] 旧 ruler.json との比較 ({a.compare_with}): 添字以外の差 {len(diffs)} 件")
+        for d in diffs[:50]:
+            print("  DIFF", d)
+        if diffs:
+            sys.exit(1)
     sys.exit(1 if "STOP" in (rep["verdict"]["identity"], rep["verdict"]["p6"]) else 0)   # logit の STOP も 1
 
 

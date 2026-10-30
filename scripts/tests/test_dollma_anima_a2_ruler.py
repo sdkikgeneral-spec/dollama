@@ -227,3 +227,110 @@ def test_logit_asymmetric_stop(golden, tmp_path):
     # min 側の超過 (M0_min < running_min) も STOP
     meta.write_text(json.dumps({"attn_logit": {"dit/block25_attn1_logit": {"max": mx, "min": mn + 0.5}}}), encoding="utf-8")
     assert R.run(path, str(tmp_path / "c"), str(meta))["verdict"]["p6"] == "STOP"
+
+
+# ================= A2-2 U0: massive 添字の全件保存・旧 ruler との比較 =================
+def test_massive_token_idx_is_not_truncated_at_64(tmp_path):
+    from safetensors.numpy import save_file
+    rng = np.random.default_rng(5)
+    s, c = 300, 16
+    hin = rng.standard_normal((1, s, c)).astype(np.float32)
+    big = list(range(0, 300, 3))[:90]                       # 90 token (> 64) を massive にする
+    hin[0, big, 0] = 5000.0
+    ys = {n: rng.standard_normal((1, s, c)).astype(np.float32) for n in R.BRANCHES}
+    gs = {n: rng.standard_normal((1, 1, c)).astype(np.float32) for n in R.BRANCHES}
+    out = hin.astype(np.float64)
+    for n in R.BRANCHES:
+        out = out + gs[n].astype(np.float64) * ys[n].astype(np.float64)
+    d = {}
+    _put(d, "dit_b0", hin, ys, gs, out.astype(np.float32))
+    p = str(tmp_path / "g.safetensors")
+    save_file(d, p)
+    r = R.analyze_block(R.Golden(p), 0)
+    assert r["massive"]["n_massive"] == 90 and r["massive"]["massive_token_idx"] == big
+
+
+def test_compare_reports_ignores_only_truncated_massive_idx():
+    old = {"a": {"x": 1.5, "massive": {"n_massive": 70, "massive_token_idx": list(range(64))}}, "l": [1.0, {"y": float("nan")}]}
+    new = {"a": {"x": 1.5, "massive": {"n_massive": 70, "massive_token_idx": list(range(70))}}, "l": [1.0, {"y": float("nan")}]}
+    new["a"]["x"] = 1.5
+    assert R.compare_reports(new, old) == []
+    new2 = json.loads(json.dumps(new))
+    new2["a"]["x"] = 1.5000001
+    assert R.compare_reports(new2, old) and R.compare_reports(new2, old, rtol=1e-6) == []
+    new3 = json.loads(json.dumps(new))
+    new3["a"]["massive"]["massive_token_idx"] = list(range(1, 71))                   # 旧版の先頭と不一致
+    assert R.compare_reports(new3, old)
+    new4 = json.loads(json.dumps(new))
+    new4["a"]["massive"]["massive_token_idx"] = list(range(64))                      # 全件でない (n_massive=70)
+    assert any("全件でない" in x for x in R.compare_reports(new4, old))
+    new5 = json.loads(json.dumps(new))
+    new5["extra"] = 1
+    assert any("キーが" in x for x in R.compare_reports(new5, old))
+
+
+def test_new_ruler_equals_old_except_idx_via_cli(golden, tmp_path, monkeypatch):
+    path, _ = golden
+    R.run(path, str(tmp_path / "old"))
+    # 旧版 (添字 [:64] 切り詰め) を模す: n_massive <= 64 なので同一。別ディレクトリに作り直して --compare-with で比較
+    monkeypatch.setattr(sys, "argv", ["x", "--golden", path, "--out-dir", str(tmp_path / "new"),
+                                      "--compare-with", str(tmp_path / "old" / "ruler.json")])
+    with pytest.raises(SystemExit) as e:
+        R.main()
+    assert e.value.code == 0
+    d = json.load(open(tmp_path / "old" / "ruler.json", encoding="utf-8"))
+    d["blocks"][0]["fp32_identity"]["rel_l2"] *= 2                                  # 添字以外の差があれば exit 1
+    json.dump(d, open(tmp_path / "old" / "ruler_bad.json", "w", encoding="utf-8"))
+    monkeypatch.setattr(sys, "argv", ["x", "--golden", path, "--out-dir", str(tmp_path / "new2"),
+                                      "--compare-with", str(tmp_path / "old" / "ruler_bad.json")])
+    with pytest.raises(SystemExit) as e2:
+        R.main()
+    assert e2.value.code == 1
+
+
+# ================= U0 レビュー是正: --compare-with と出力先の同一・既存 ruler の上書き =================
+def test_compare_with_same_as_out_dir_ruler_is_refused_and_old_survives(golden, tmp_path, monkeypatch):
+    path, _ = golden
+    out = tmp_path / "o"
+    R.run(path, str(out))
+    old_bytes = (out / "ruler.json").read_bytes()
+    argv = ["x", "--golden", path, "--out-dir", str(out), "--compare-with", str(out / "ruler.json"), "--overwrite"]
+    monkeypatch.setattr(sys, "argv", argv)
+    with pytest.raises(SystemExit) as e:
+        R.main()
+    assert e.value.code == 2                                                         # 比較先 = 出力先は拒否 (--overwrite があっても)
+    assert (out / "ruler.json").read_bytes() == old_bytes                            # 旧版は消えない・上書きされない
+    # 相対・別名で同じファイルを指しても拒否 (samefile)
+    monkeypatch.chdir(tmp_path)
+    monkeypatch.setattr(sys, "argv", ["x", "--golden", path, "--out-dir", "o", "--compare-with", os.path.join("o", "..", "o", "ruler.json")])
+    with pytest.raises(SystemExit) as e2:
+        R.main()
+    assert e2.value.code == 2 and (out / "ruler.json").read_bytes() == old_bytes
+
+
+def test_existing_ruler_output_is_not_overwritten_without_flag(golden, tmp_path, monkeypatch):
+    path, _ = golden
+    out = tmp_path / "o"
+    R.run(path, str(out))
+    old_bytes = (out / "ruler.json").read_bytes()
+    with pytest.raises(FileExistsError):
+        R.run(path, str(out))
+    monkeypatch.setattr(sys, "argv", ["x", "--golden", path, "--out-dir", str(out)])
+    with pytest.raises(SystemExit) as e:
+        R.main()
+    assert e.value.code == 2 and (out / "ruler.json").read_bytes() == old_bytes
+    R.run(path, str(out), overwrite=True)                                            # 明示フラグなら可 (決定的なので同一内容)
+    assert (out / "ruler.json").read_bytes() == old_bytes
+
+
+def test_compare_with_reads_old_before_run_and_detects_difference_in_other_dir(golden, tmp_path, monkeypatch):
+    path, _ = golden
+    R.run(path, str(tmp_path / "old"))
+    d = json.load(open(tmp_path / "old" / "ruler.json", encoding="utf-8"))
+    d["blocks"][0]["fp32_identity"]["rel_l2"] *= 3
+    json.dump(d, open(tmp_path / "old" / "ruler_changed.json", "w", encoding="utf-8"))
+    monkeypatch.setattr(sys, "argv", ["x", "--golden", path, "--out-dir", str(tmp_path / "new"),
+                                      "--compare-with", str(tmp_path / "old" / "ruler_changed.json")])
+    with pytest.raises(SystemExit) as e:
+        R.main()
+    assert e.value.code == 1                                                         # 本当に差があれば検出する (自分と比べて素通りしない)

@@ -74,10 +74,16 @@
   5 PASS だが b25 logit 照合が不一致・欠落 (判定とは別の警告) / 6 入力不正 (golden の manifest sha256 が P1 の ruler.json と不一致 =
   別 golden / 再ダンプ。計算前に停止)。txt の先頭行に判定とその出所 (STOP/INCOMPLETE の理由) を 1 行で出す。
   --smoke: 部分集合・モード不足を承知のスモーク。判定は常に INCOMPLETE (exit 4)。
+uncond golden (A2-2 U0): 捕捉種別は golden 自体 (dit_b0_in_ctx_f32 が pos/neg_adapter_out_512_f32 のどちらと bit 一致か) で判定する
+  (meta が無くても決まる・判定不能や meta との食い違い・meta の io_sha256 不一致は exit 6 で計算前に停止)。--export-slim は
+  models/anima/golden_a2_slim/uncond/ 配下 (cond は uncond/ に出せない)。slim の manifest・safetensors metadata・block_sim.json に capture_phase を記録する。
+N_floor: --nfloor-only --nfloor-out <json> [--ruler-json <ruler.json>] [--meta <meta>]。変種は gemm_f64_accumulate の 1 種に固定
+  (NFLOOR_VARIANT_DESC)。出力スキーマは run_nfloor の docstring。既存ファイルは --nfloor-overwrite 無しでは上書きしない。
 P5 (--export-slim): block ごとに golden 抜粋 (sha256 一致検証) + 模擬派生を models/anima/golden_a2_slim/ 配下だけに書く。
   模擬派生 (sim_*) は正解ではない。
 """
 import argparse
+import dataclasses
 import hashlib
 import json
 import math
@@ -127,6 +133,7 @@ class Policy:
     fma_residual: bool = False       # 残差更新を fmaf 相当 (1 回丸め) にするか。scheme は True (gated_residual_add.cu の fmaf)・
                                      # fp32 は False (diffusers eager の 2 回丸め = golden と揃える)
     wrt: str = "none"                # P4: 重み往復 (bf16 -> FP16 -> FP32) の集合 "none"|"all"|"f16path"|"gemm"
+    gemm_acc: str = "f32"            # 線形層 GEMM (Sim.gemm と変調の 2 つの matmul) の累積型 "f32" (既定・現行)|"f64" (N_floor 変種のみ)
 
 
 POLICIES = {
@@ -250,7 +257,13 @@ class Sim:
 
     def gemm(self, a, w, out_kind, where="gemm_out"):
         """a [...,K] (入力型へ丸め済み) @ w[N,K]^T。FP32 累積・出力を out_kind へ丸める。"""
-        return self.r(torch.matmul(a, w.t()), out_kind, where)
+        return self.r(self._mm(a, w), out_kind, where)
+
+    def _mm(self, a, w):
+        """a @ w^T。gemm_acc="f64" (N_floor 変種) は float64 で累積してから FP32 へ戻す (丸め点はその後の r() で同じ)。"""
+        if self.pol.gemm_acc == "f64":
+            return torch.matmul(a.double(), w.double().t()).to(torch.float32)
+        return torch.matmul(a, w.t())
 
     def layer_norm(self, x):
         """eps 1e-6・affine なし・2 パス分散 (外れ値 2.7e5 でも桁落ちしない)。"""
@@ -263,8 +276,8 @@ class Sim:
     def modulation(self, emb, temb, W, i):
         """枝 i (1..3) の (lora_mid, shift, scale, gate)。shift/scale/gate は [B,1,C]。"""
         e = self.silu(self.re(emb))
-        lora = self.re(torch.matmul(e, W[f"norm{i}.linear_1.weight"].t()))
-        m = self.re(torch.matmul(lora, W[f"norm{i}.linear_2.weight"].t()))
+        lora = self.re(self._mm(e, W[f"norm{i}.linear_1.weight"]))
+        m = self.re(self._mm(lora, W[f"norm{i}.linear_2.weight"]))
         m = self.re(m + self.re(temb))                          # bf16_fr は temb も bf16 (L2)
         self.mod_m[i] = m                                       # P5 の「変調 [1,3C]」用
         shift, scale, gate = m.chunk(3, dim=-1)
@@ -793,17 +806,99 @@ SLIM_NOTE = ("golden_extract = 元 golden の tensor そのもの (抜粋・sha2
              "sim_derived = 本スクリプトの模擬 (scheme/fp32 の予測値) であって『正解』ではない。正解は golden_extract の FP32 値。")
 
 
-def check_slim_dir(path, repo_root=None):
-    """export 先が <repo>/models/anima/golden_a2_slim 配下であることを要求する (研究機 gitignore 下のみ)。"""
+def read_capture_phase(meta_path):
+    """golden の meta (JSON) から捕捉の種別を読む。戻り (phase, source)。phase = "cond" | "uncond"。
+
+    meta に `capture_phase` (または args.capture_phase) があればそれ (source="meta")。meta 無し・キー無し (= 旧 golden) は
+    "cond" (source="default")。不正値は ValueError。uncond golden なのに meta を渡し忘れると slim の出力先ガードで止まる。
+    """
+    if not meta_path:
+        return "cond", "default_no_meta"
+    with open(meta_path, encoding="utf-8") as f:
+        meta = json.load(f)
+    ph = meta.get("capture_phase", (meta.get("args") or {}).get("capture_phase"))
+    if ph is None:
+        return "cond", "default_key_absent"
+    if ph not in ("cond", "uncond"):
+        raise ValueError(f"meta の capture_phase が不正: {ph!r}")
+    return ph, "meta"
+
+
+def _meta_fields(meta_path):
+    """meta から (capture_phase|None, io_sha256|None)。meta 無しは (None, None)。"""
+    if not meta_path:
+        return None, None
+    with open(meta_path, encoding="utf-8") as f:
+        meta = json.load(f)
+    ph = meta.get("capture_phase", (meta.get("args") or {}).get("capture_phase"))
+    if ph is not None and ph not in ("cond", "uncond"):
+        raise ValueError(f"meta の capture_phase が不正: {ph!r}")
+    return ph, meta.get("io_sha256")
+
+
+def detect_capture_phase_from_golden(g):
+    """golden 自体から捕捉種別を判定する。戻り (phase|None, 理由)。
+
+    dit_b0_in_ctx_f32 が pos_adapter_out_512_f32 と bit 一致 -> cond / neg_adapter_out_512_f32 と bit 一致 -> uncond。
+    両方一致 (pos == neg)・どちらとも不一致・キー欠落は判定不能 (None)。
+    """
+    if not g.has("dit_b0_in_ctx_f32"):
+        return None, "dit_b0_in_ctx_f32 が golden に無い"
+    ctx = g.get("dit_b0_in_ctx_f32")
+    hits = []
+    for ph, key in (("cond", "pos_adapter_out_512_f32"), ("uncond", "neg_adapter_out_512_f32")):
+        if g.has(key):
+            a = g.get(key)
+            if a.shape == ctx.shape and np.array_equal(a, ctx):
+                hits.append(ph)
+    if len(hits) == 1:
+        return hits[0], "dit_b0_in_ctx == " + ("pos" if hits[0] == "cond" else "neg") + "_adapter_out_512"
+    return None, ("pos/neg の両方と一致 (判定不能)" if hits else "pos/neg_adapter_out_512 のどちらとも一致しない (または無い)")
+
+
+def resolve_capture_phase(g, golden_path, meta_path):
+    """捕捉種別の確定。戻り (phase|None, source, err|None)。
+
+    golden 自体の判定が正 (meta が無くても決まる)。meta の capture_phase が golden 判定と食い違えば err
+    (reason=capture_phase_meta_golden_mismatch)・判定不能は err (capture_phase_undetermined)。
+    meta に io_sha256 があれば golden ファイルの sha256 と照合し、不一致は err (meta_io_sha256_mismatch)。
+    err があれば呼び出し側は計算前に停止する (exit 6)。
+    """
+    mph, io_sha = _meta_fields(meta_path)
+    gph, why = detect_capture_phase_from_golden(g)
+    if gph is None:
+        return None, "undetermined", {"reason": "capture_phase_undetermined", "detail": why}
+    if mph is not None and mph != gph:
+        return gph, "mismatch", {"reason": "capture_phase_meta_golden_mismatch", "meta": mph, "golden": gph, "detail": why}
+    if io_sha:
+        want = io_sha.get(os.path.basename(golden_path)) if isinstance(io_sha, dict) else io_sha
+        have = _file_sha(golden_path)
+        if want != have:
+            return gph, "io_sha_mismatch", {"reason": "meta_io_sha256_mismatch", "meta": want, "golden_file": have}
+    return gph, ("meta+golden" if mph is not None else "golden"), None
+
+
+def check_slim_dir(path, repo_root=None, capture_phase="cond"):
+    """export 先が <repo>/models/anima/golden_a2_slim 配下であることを要求する (研究機 gitignore 下のみ)。
+
+    capture_phase="uncond" は <slim>/uncond/ 配下のみ・"cond" は uncond/ 配下に出さない (cond 側の既定の挙動は不変)。
+    """
     root = repo_root or os.path.dirname(HERE)
     allowed = os.path.abspath(os.path.join(root, *SLIM_SUBPATH))
+    unc = os.path.join(allowed, "uncond")
     p = os.path.abspath(path)
-    try:
-        inside = os.path.commonpath([p, allowed]) == allowed
-    except ValueError:                       # 別ドライブ
-        inside = False
-    if not inside:
+
+    def _inside(base):
+        try:
+            return os.path.commonpath([p, base]) == base
+        except ValueError:                   # 別ドライブ
+            return False
+    if not _inside(allowed):
         raise ValueError(f"--export-slim は {allowed} 配下のみ (指定: {p})")
+    if capture_phase == "uncond" and not _inside(unc):
+        raise ValueError(f"uncond の golden の slim は {unc} 配下のみ (指定: {p})")
+    if capture_phase == "cond" and _inside(unc):
+        raise ValueError(f"cond の golden の slim を uncond/ に出さない (meta の capture_phase が cond: {p})。--meta を確認")
     return p
 
 
@@ -815,7 +910,7 @@ def _axes_of_golden_head(note):
     return {"exact": "B,H,S,Dh", "transpose12": "B,S,H,Dh"}.get(note, f"({note})")
 
 
-def export_slim_block(g, b, derived, outdir, layout_notes=None, overwrite=False):
+def export_slim_block(g, b, derived, outdir, layout_notes=None, overwrite=False, capture_phase=None):
     """block b の slim golden を outdir/block{b}.safetensors に書き、検証して manifest エントリを返す。
 
     derived: {"golden_derived": {name: ndarray}, "sim_derived": {name: ndarray}}。
@@ -840,7 +935,10 @@ def export_slim_block(g, b, derived, outdir, layout_notes=None, overwrite=False)
         for n, a in derived.get(lay, {}).items():
             tensors[n] = np.ascontiguousarray(a, dtype=np.float32)
             layer[n] = lay
-    save_file(tensors, path, metadata={"note": SLIM_NOTE, "block": str(b)})
+    md = {"note": SLIM_NOTE, "block": str(b)}
+    if capture_phase:
+        md["capture_phase"] = capture_phase
+    save_file(tensors, path, metadata=md)
     entries = {}
     with safe_open(path, framework="np") as f:
         for n in tensors:
@@ -873,6 +971,117 @@ def _file_sha(path):
 
 
 # ============================================================
+# N_floor (A2-2 U0): 加算順だけを変えた模擬どうしの差 = C++ の累積順差で説明できる下限
+# ============================================================
+NFLOOR_SCHEMA = "anima_nfloor_v1"
+NFLOOR_VARIANT = "gemm_f64_accumulate"
+NFLOOR_VARIANT_DESC = ("線形層 GEMM (q/k/v/out_proj/ff up・down と変調の linear_1/2 の matmul) の累積を float64 で行ってから丸める 1 種。"
+                       "attention カーネル内 (QK^T・PV) の累積は変えない。丸め点・入力型・重みは現行模擬と同じ。"
+                       "2026-10-30 に値を見る前に固定した (選び直し禁止・別変種を試して小さい方を採ることはしない)。")
+
+
+def _nfloor_policy(mode):
+    return dataclasses.replace(POLICIES[mode], name=mode + "_nfloor", gemm_acc="f64")
+
+
+def measure_nfloor(g, store, blocks, dims=Dims(), input_modes=INPUT_MODES):
+    """block x 枝 x scheme x 入力 の N_floor と、scheme x block の chained delta の N_floor を測る。
+
+    nfloor[b][枝][scheme][入力] = rel_l2(gate_ref*y_変種, gate_ref*y_現行)   (群 all・gate_ref = golden の gate)
+    nfloor_delta[b][scheme]     = rel_l2(delta_変種, delta_現行)               (chained のみ・delta = out - in_hidden)
+    戻り (nfloor, nfloor_delta)。キーは文字列 (JSON 用)。
+    """
+    cos = torch.from_numpy(np.ascontiguousarray(g.get("dit_rope_cos_f32"))).to(torch.float32).reshape(-1, dims.head_dim)
+    sin = torch.from_numpy(np.ascontiguousarray(g.get("dit_rope_sin_f32"))).to(torch.float32).reshape(-1, dims.head_dim)
+    emb = torch.from_numpy(np.ascontiguousarray(g.get("dit_embedded_timestep_f32"))).to(torch.float32).reshape(1, -1)
+    temb = torch.from_numpy(np.ascontiguousarray(g.get("dit_temb_f32"))).to(torch.float32).reshape(1, -1)
+    nf, nfd = {}, {}
+    for b in blocks:
+        raw = store.block(b)
+        x_in = torch.from_numpy(R.as_sc(g.get(_gkey(b, "in_hidden")), "in_hidden").astype(np.float32)).unsqueeze(0)
+        ctx = torch.from_numpy(np.ascontiguousarray(g.get(_gkey(b, "in_ctx")))).to(torch.float32)
+        if ctx.dim() == 2:
+            ctx = ctx.unsqueeze(0)
+        iso = isolated_inputs(g, b)
+        s_, c_ = x_in.shape[1], x_in.shape[2]
+        gref = {n: R.as_gate(g.get(_gkey(b, f"norm{i}_gate")), s_, c_) for i, n in enumerate(BRANCHES, 1)}
+        nf[str(b)] = {n: {m: {} for m in SCHEME_MODES} for n in BRANCHES}
+        nfd[str(b)] = {}
+        for mode in SCHEME_MODES:
+            pol, polv = POLICIES[mode], _nfloor_policy(mode)
+            W = prepare_weights(raw, pol)                             # 重みは両変種で同一 (FP16 丸め済み)
+            for inp in input_modes:
+                outs = {}
+                for tag, pl in (("cur", pol), ("var", polv)):
+                    with torch.no_grad():
+                        xo, rec = Sim(pl, dims).run_block(x_in, ctx, emb, temb, cos, sin, W, branch_inputs=(iso if inp == "isolated" else None))
+                    outs[tag] = (xo, rec)
+                for n in BRANCHES:
+                    yc = outs["cur"][1][f"{n}_out"].double().numpy()[0]
+                    yv = outs["var"][1][f"{n}_out"].double().numpy()[0]
+                    nf[str(b)][n][mode][inp] = R.rel_l2(gref[n] * yv, gref[n] * yc)
+                if inp == "chained":
+                    x0 = x_in.double().numpy()[0]
+                    dc = outs["cur"][0].double().numpy()[0] - x0
+                    dv = outs["var"][0].double().numpy()[0] - x0
+                    nfd[str(b)][mode] = R.rel_l2(dv, dc)
+            del W
+    return nf, nfd
+
+
+def run_nfloor(golden_path, store, out_path, blocks=None, ruler_json=None, meta_path=None, dims=Dims(), overwrite=False,
+               input_modes=INPUT_MODES):
+    """N_floor を測って out_path (ruler とは別の JSON) に書く。戻り (json dict, exit_code)。exit は 0 / 6 (ruler.json の manifest と不一致)。
+
+    出力 JSON スキーマ (anima_nfloor_v1・C++ ハーネスが env DOLLAMA_ANIMA_NFLOOR / DOLLAMA_ANIMA_NFLOOR_U で読む):
+      schema, variant, variant_description, capture_phase ("cond"|"uncond"), capture_phase_source,
+      golden (パス), golden_manifest {golden キー: {sha256, dtype, shape}} (ruler.json / slim の manifest と同じ形・突き合わせ用),
+      ruler_json_sha256 (指定時のみ・無ければ null), script_sha256, head, input_modes, schemes, blocks,
+      quantity {nfloor, nfloor_delta の定義文},
+      nfloor {"<block>": {"<attn1|attn2|ff>": {"<scheme_f16out|scheme_f32out>": {"<chained|isolated>": float}}}},
+      nfloor_delta {"<block>": {"<scheme>": float}} (chained のみ),
+      max {nfloor, nfloor_delta} (全要素の最大)。
+    """
+    if os.path.exists(out_path) and not overwrite:
+        raise FileExistsError(f"N_floor json の既存ファイルを上書きしない: {out_path} (--nfloor-overwrite で明示)")
+    g = R.Golden(golden_path)
+    phase, src, perr = resolve_capture_phase(g, golden_path, meta_path)
+    if perr:
+        print(f"[nfloor] 捕捉種別を確定できない: {perr}: N_floor を書かない")
+        return {"input_invalid": perr}, 6
+    bl = blocks if blocks else R.detect_blocks(g.keys())
+    if not bl:
+        raise SystemExit("[nfloor] FAIL: in_hidden/out の揃う block が golden に無い")
+    ruler_sha = None
+    if ruler_json:
+        with open(ruler_json, encoding="utf-8") as f:
+            rj = json.load(f)
+        for k in (rj.get("manifest") or {}):
+            if g.has(k):
+                g.get(k)
+        mc = check_manifests(rj.get("manifest"), g.manifest)
+        ruler_sha = _file_sha(ruler_json)
+        if mc["status"] != "ok":
+            print(f"[nfloor] golden と ruler.json の manifest 照合 {mc['status']} ({mc['mismatch'][:5]}): N_floor を書かない")
+            return {"manifest_check": mc}, 6
+    nf, nfd = measure_nfloor(g, store, bl, dims, input_modes)
+    flat = [v for b in nf.values() for n in b.values() for m in n.values() for v in m.values()]
+    out = {"schema": NFLOOR_SCHEMA, "variant": NFLOOR_VARIANT, "variant_description": NFLOOR_VARIANT_DESC,
+           "capture_phase": phase, "capture_phase_source": src, "golden": golden_path, "golden_manifest": g.manifest,
+           "ruler_json_sha256": ruler_sha, "script_sha256": _file_sha(os.path.abspath(__file__)), "head": _git_head(),
+           "input_modes": list(input_modes), "schemes": list(SCHEME_MODES), "blocks": [int(b) for b in bl],
+           "quantity": {"nfloor": "rel_l2(gate_ref*y_variant, gate_ref*y_current) 群 all。gate_ref = golden の gate。y = 枝出力 (to_out / ff down の出力)",
+                        "nfloor_delta": "rel_l2(delta_variant, delta_current)。delta = out - in_hidden (chained)"},
+           "nfloor": nf, "nfloor_delta": nfd,
+           "max": {"nfloor": max(flat), "nfloor_delta": max(v for b in nfd.values() for v in b.values())}}
+    os.makedirs(os.path.dirname(os.path.abspath(out_path)), exist_ok=True)
+    with open(out_path, "w", encoding="utf-8") as f:
+        json.dump(out, f, ensure_ascii=False, indent=1, default=float)
+    print(f"[nfloor] {out_path}: max nfloor={out['max']['nfloor']:.3e} nfloor_delta={out['max']['nfloor_delta']:.3e} (phase={phase})")
+    return out, 0
+
+
+# ============================================================
 # 実走
 # ============================================================
 def _fmt(x):
@@ -898,36 +1107,48 @@ def _logit_check(bl, rj, report_blocks, modes, input_modes):
             "offline_max": off["max"], "offline_min": off.get("min")}
 
 
-def _early_stop(base, out_dir, mc):
-    """golden manifest が P1 と不一致 = 別の golden / 再ダンプ。計算せずに書いて返す (exit 6)。"""
+def _early_invalid(base, out_dir, stop, text, extra=None):
+    """入力不正 (golden manifest 不一致・捕捉種別の判定不能/食い違い・meta の io sha 不一致)。計算せずに書いて返す (exit 6)。"""
     rep = dict(base)
-    rep.update(blocks=[], manifest_check=mc, input_invalid=True,
-               verdict={"overall": "STOP", "c1": "n/a", "stops": [{"reason": "golden_manifest_mismatch", "keys": mc["mismatch"][:20]}],
-                        "incomplete": []})
+    rep.update(blocks=[], input_invalid=True, verdict={"overall": "STOP", "c1": "n/a", "stops": [stop], "incomplete": []})
+    rep.update(extra or {})
     rep["exit_code"] = exit_code(rep)
     os.makedirs(out_dir, exist_ok=True)
     with open(os.path.join(out_dir, "block_sim.json"), "w", encoding="utf-8") as f:
         json.dump(rep, f, ensure_ascii=False, indent=1, default=float)
-    txt = verdict_origin(rep) + f"\ngolden と P1 ruler.json の manifest が {len(mc['mismatch'])} 件不一致 (共通 {mc['common']} 件): {mc['mismatch'][:10]}"
+    txt = verdict_origin(rep) + "\n" + text
     with open(os.path.join(out_dir, "block_sim.txt"), "w", encoding="utf-8") as f:
         f.write(txt + "\n")
     print(txt)
     return rep
 
 
+def _early_stop(base, out_dir, mc):
+    """golden manifest が P1 と不一致 = 別の golden / 再ダンプ。計算せずに書いて返す (exit 6)。"""
+    return _early_invalid(base, out_dir, {"reason": "golden_manifest_mismatch", "keys": mc["mismatch"][:20]},
+                          f"golden と P1 ruler.json の manifest が {len(mc['mismatch'])} 件不一致 (共通 {mc['common']} 件): {mc['mismatch'][:10]}",
+                          {"manifest_check": mc})
+
+
 def run(golden_path, store, out_dir, blocks=None, modes=ALL_MODES + P4_MODES, input_modes=INPUT_MODES,
-        ruler_json=None, dims=Dims(), export_slim=None, slim_root=None, smoke=False, slim_overwrite=False):
+        ruler_json=None, dims=Dims(), export_slim=None, slim_root=None, smoke=False, slim_overwrite=False, meta_path=None):
     """実走。smoke=True は block 部分集合・モード不足を承知のスモーク (判定は INCOMPLETE 固定で合格と読めない・exit 4)。"""
     if not ruler_json or not os.path.isfile(ruler_json):
         raise FileNotFoundError(f"--ruler-json (P1 の ruler.json) が必要: {ruler_json!r} (黙って再計算には切り替えない)")
-    slim_dir = check_slim_dir(export_slim, slim_root) if export_slim else None
     g = R.Golden(golden_path)
+    capture_phase, phase_src, phase_err = resolve_capture_phase(g, golden_path, meta_path)       # golden 自体から判定 (meta は照合)
+    if phase_err:
+        return _early_invalid({"golden": golden_path, "modes": list(modes), "input_modes": list(input_modes), "smoke": bool(smoke),
+                               "capture_phase": capture_phase, "capture_phase_source": phase_src}, out_dir, phase_err,
+                              f"捕捉種別を確定できない: {phase_err}")
+    slim_dir = check_slim_dir(export_slim, slim_root, capture_phase) if export_slim else None
     bl = blocks if blocks else R.detect_blocks(g.keys())
     if not bl:
         raise SystemExit("[block_sim] FAIL: in_hidden/out の揃う block が golden に無い")
     with open(ruler_json, encoding="utf-8") as f:
         rj = json.load(f)
-    base = {"golden": golden_path, "modes": list(modes), "input_modes": list(input_modes), "smoke": bool(smoke)}
+    base = {"golden": golden_path, "modes": list(modes), "input_modes": list(input_modes), "smoke": bool(smoke),
+            "capture_phase": capture_phase, "capture_phase_source": phase_src}
 
     # --- M-B: 計算前に golden manifest を照合 (ruler.json の manifest キーを先に読む)。不一致なら即停止 (exit 6) ---
     for k in (rj.get("manifest") or {}):
@@ -996,7 +1217,7 @@ def run(golden_path, store, out_dir, blocks=None, modes=ALL_MODES + P4_MODES, in
         d_ref = R.as_sc(g.get(_gkey(b, "out")), "out") - x_in[0].double().numpy()
         s_, c_ = x_in.shape[1], x_in.shape[2]
         gref = {n: R.as_gate(g.get(_gkey(b, f"norm{i}_gate")), s_, c_) for i, n in enumerate(BRANCHES, 1)}
-        entry = {"block": b, "n_massive": int(mask.sum()), "massive_token_idx": [int(i) for i in np.nonzero(mask)[0][:64]], "modes": {}}
+        entry = {"block": b, "n_massive": int(mask.sum()), "massive_token_idx": [int(i) for i in np.nonzero(mask)[0]], "modes": {}}
         if entry["n_massive"] > 0:
             massive_blocks.add(b)
         keep, gy_store, layout_notes = {}, {}, {}
@@ -1072,7 +1293,7 @@ def run(golden_path, store, out_dir, blocks=None, modes=ALL_MODES + P4_MODES, in
                 if (mode, "isolated") in keep:
                     for n in BRANCHES:
                         derived["sim_derived"][f"sim_{mode}_iso_{n}_out"] = keep[(mode, "isolated")][0][f"{n}_out"].numpy()
-            slim_manifest[f"block{b}"] = export_slim_block(g, b, derived, slim_dir, layout_notes, overwrite=slim_overwrite)
+            slim_manifest[f"block{b}"] = export_slim_block(g, b, derived, slim_dir, layout_notes, overwrite=slim_overwrite, capture_phase=capture_phase)
         entry["elapsed_sec"] = round(time.time() - t0, 1)
         report["blocks"].append(entry)
         print(f"[block_sim] b{b} done {entry['elapsed_sec']}s", flush=True)
@@ -1085,8 +1306,10 @@ def run(golden_path, store, out_dir, blocks=None, modes=ALL_MODES + P4_MODES, in
         if not rmz or "n_massive" not in rmz or "massive_token_idx" not in rmz:
             post_incomplete.append({"reason": "ruler_massive_info_missing", "block": e["block"]})
         elif rmz["n_massive"] != e["n_massive"] or list(rmz["massive_token_idx"]) != e["massive_token_idx"]:
+            # 添字は全件同士で比べる (旧 ruler の [:64] 切り詰め版は n_massive > 64 のとき不一致 = ruler_idx_truncated として報告)
             post_incomplete.append({"reason": "massive_mismatch_vs_ruler", "block": e["block"], "sim_n": e["n_massive"],
-                                    "ruler_n": rmz["n_massive"], "sim_idx": e["massive_token_idx"][:8], "ruler_idx": list(rmz["massive_token_idx"])[:8]})
+                                    "ruler_n": rmz["n_massive"], "sim_idx": e["massive_token_idx"][:8], "ruler_idx": list(rmz["massive_token_idx"])[:8],
+                                    "ruler_idx_truncated": len(rmz["massive_token_idx"]) != rmz["n_massive"]})
     extra_incomplete = pre_incomplete + post_incomplete
 
     worst = max(fid_where) if fid_where else None
@@ -1130,7 +1353,7 @@ def run(golden_path, store, out_dir, blocks=None, modes=ALL_MODES + P4_MODES, in
         man_path = os.path.join(slim_dir, manifest_name)
         marker = os.path.join(slim_dir, "INVALID." + manifest_name + ".txt")
         with open(man_path, "w", encoding="utf-8") as f:
-            json.dump({"status": status, "verdict_overall": ov, "p4_verdict": (report.get("p4") or {}).get("verdict"),
+            json.dump({"status": status, "capture_phase": capture_phase, "capture_phase_source": phase_src, "verdict_overall": ov, "p4_verdict": (report.get("p4") or {}).get("verdict"),
                        "exit_code": report["exit_code"], "smoke": bool(smoke), "partial": not full_blocks, "blocks": sorted(bl),
                        "script_sha256": _file_sha(os.path.abspath(__file__)), "ruler_json_sha256": _file_sha(ruler_json),
                        "head": _git_head(), "policies": {k: asdict(v) for k, v in POLICIES.items()},
@@ -1286,7 +1509,15 @@ def main():
     ap.add_argument("--weights", required=True, help="anima-base-v1.0.safetensors (on-disk BF16)")
     ap.add_argument("--name-map", dest="name_map", required=True, help="P2 の anima_name_map.json")
     ap.add_argument("--out-dir", dest="out_dir", required=True)
-    ap.add_argument("--ruler-json", dest="ruler_json", required=True, help="P1 の ruler.json (必須・無ければエラー)")
+    ap.add_argument("--ruler-json", dest="ruler_json", default=None,
+                    help="P1 の ruler.json (通常実走では必須・無ければエラー。--nfloor-only では任意 = 指定すると manifest を照合)")
+    ap.add_argument("--meta", default=None,
+                    help="golden の meta JSON (任意)。capture_phase は golden 自体 (dit_b0_in_ctx と pos/neg_adapter_out_512 の bit 一致) から判定し、"
+                         "meta の値と食い違えば exit 6。meta に io_sha256 があれば golden ファイルの sha256 と照合 (不一致は exit 6)")
+    ap.add_argument("--nfloor-only", dest="nfloor_only", action="store_true",
+                    help="N_floor (gemm_f64_accumulate 変種との差) だけを測って --nfloor-out に書く (判定の実走はしない)")
+    ap.add_argument("--nfloor-out", dest="nfloor_out", default=None, help="N_floor JSON の出力先 (ruler とは別ファイル)")
+    ap.add_argument("--nfloor-overwrite", dest="nfloor_overwrite", action="store_true")
     ap.add_argument("--blocks", default=None)
     ap.add_argument("--modes", default=",".join(ALL_MODES + P4_MODES))
     ap.add_argument("--inputs", default=",".join(INPUT_MODES))
@@ -1300,11 +1531,19 @@ def main():
     for m in modes:
         if m not in POLICIES:
             ap.error(f"未知のモード {m}")
+    if a.nfloor_only:
+        if not a.nfloor_out:
+            ap.error("--nfloor-only には --nfloor-out が必要")
+    elif not a.ruler_json:
+        ap.error("--ruler-json が必要 (通常実走)")
     try:
         store = WeightStore(a.weights, a.name_map)
         bl = [int(x) for x in a.blocks.split(",")] if a.blocks else None
+        if a.nfloor_only:
+            _, code = run_nfloor(a.golden, store, a.nfloor_out, bl, a.ruler_json, a.meta, overwrite=a.nfloor_overwrite)
+            sys.exit(code)
         rep = run(a.golden, store, a.out_dir, bl, modes, tuple(a.inputs.split(",")), a.ruler_json, export_slim=a.export_slim,
-                  smoke=a.smoke, slim_overwrite=a.slim_overwrite)
+                  smoke=a.smoke, slim_overwrite=a.slim_overwrite, meta_path=a.meta)
     except Exception:
         import traceback
         traceback.print_exc()

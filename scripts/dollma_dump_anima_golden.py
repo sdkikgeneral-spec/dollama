@@ -65,6 +65,23 @@ A0' 拡張 (Anima A2 の 4 block 部品 parity 用・既定引数では従来出
       --extra-hooks とは併用不可 (SDPA の二重包みを避ける)・--out-dir に既存 golden (anima_io.safetensors) があれば拒否。
       --denoise first で step0 だけの軽量確認もできる。出力 golden は新 golden であり正典化はユーザー決裁。
 
+--capture-phase {cond,uncond} (A2-2 U0・既定 cond = 従来どおり・既定出力 bit 不変)
+      block 内部捕捉・--extra-hooks の保存・--tf-bf16 を、step0 の cond forward (既定) ではなく uncond forward で行う。
+      cond forward 側は捕捉しない。キー名は cond の走行と同じ (dit_b{N}_* 等) なので P1 / P3 / slim は --golden の差し替えだけで使える。
+      別プロセス・別 --out-dir の走行にすること (RAM 19.3GB の 2 倍を避ける・既存 golden のある out-dir は
+      --logit-per-step と同じガードで拒否)。meta["capture_phase"] に記録 (既定 cond でも記録するのは meta のみ・
+      io safetensors には影響しない)。uncond では ctx ゲートは dit_b0_in_ctx == neg_adapter_out_512 を見る
+      (ゲート名 b0_ctx_equals_neg_adapter_out)。
+      uncond run の U1 ゲート (a)〜(d) は --check-uncond COND_IO UNCOND_IO で一括確認する (下記)。
+  --check-uncond COND_IO UNCOND_IO   (重み不要・exit 0 = 全ゲート PASS)
+      (a) dit_out_step0_uncond・traj_x_*・denoised_* が bit 一致 / (b) uncond の dit_b0_in_hidden == cond の同キー /
+      (c) uncond の dit_b0_in_ctx (と b15/25/27 = --capture-blocks a2 前提) == uncond ファイル内の neg_adapter_out_512・
+      neg_adapter_out_512 が cond と bit 一致 /
+      (d) dit_temb・dit_embedded_timestep・dit_rope_cos・dit_rope_sin (+ dit_time_proj・dit_patch_embed_in) が bit 一致。
+  --exclude-regex RE (--compare --common 併用・複数可)
+      比較から除外するキーの正規表現 (re.search)。uncond 走行との共通キー比較では
+      '^dit_b[0-9]+_' と '^dit_(norm_out|proj_out)_out' を除外する (block 内部と、cond/uncond で値が違う出力段)。
+
 決定性:
   --determinism = 同一プロセス内で 2 回ダンプして bit 一致を確認 (複数 block capture とは併用不可 = RAM 2 倍)。
   --compare A.safetensors B.safetensors = 既存 2 ファイルの bit 一致確認 (プロセス跨ぎ用・重み不要)。
@@ -368,7 +385,8 @@ def running_to_stats(running):
     return out
 
 
-def evaluate_gates(sigma_check, vae_check, ctx_equal, denoised_ref_diff, vae_checked=True):
+def evaluate_gates(sigma_check, vae_check, ctx_equal, denoised_ref_diff, vae_checked=True,
+                   ctx_gate_name="b0_ctx_equals_pos_adapter_out"):
     """FAIL 条件 (exit≠0)。戻り: {name: {value, limit, pass}}。"""
     gates = {}
     if sigma_check is not None:
@@ -378,7 +396,7 @@ def evaluate_gates(sigma_check, vae_check, ctx_equal, denoised_ref_diff, vae_che
                                         "pass": bool(vae_check["max_abs_diff"] < 1e-4)}
         gates["vae_time_conv_calls"] = {"value": vae_check["time_conv_total_calls_in_t1_decode"], "limit": 0,
                                         "pass": bool(vae_check["time_conv_total_calls_in_t1_decode"] == 0)}
-    gates["b0_ctx_equals_pos_adapter_out"] = {"value": bool(ctx_equal), "limit": True, "pass": bool(ctx_equal)}
+    gates[ctx_gate_name] = {"value": bool(ctx_equal), "limit": True, "pass": bool(ctx_equal)}
     if denoised_ref_diff is not None:
         gates["denoised_step0_vs_diffusers_anima"] = {"value": denoised_ref_diff, "limit": 1e-5,
                                                       "pass": bool(denoised_ref_diff < 1e-5)}
@@ -414,6 +432,68 @@ def validate_args(args):
         if lb < 0 or lb >= N_DIT_LAYERS:
             return f"--logit-block {lb} が範囲外 (0..{N_DIT_LAYERS - 1})"
     return None
+
+
+CAPTURE_PHASES = ("cond", "uncond")
+# 共通キー比較 (--compare --common) で uncond 走行と cond golden を比べるときの除外 (block 内部・cond/uncond で値が違う出力段)
+UNCOND_COMPARE_EXCLUDES = (r"^dit_b\d+_", r"^dit_(norm_out|proj_out)_out")
+
+
+def filter_excluded(d, patterns):
+    """キー名が patterns (re.search) のどれかに当たるものを除いた dict と、除外したキー数を返す。"""
+    import re
+    rx = [re.compile(x) for x in patterns]
+    kept = {k: v for k, v in d.items() if not any(r.search(k) for r in rx)}
+    return kept, len(d) - len(kept)
+
+
+def check_uncond_gates(cond, unc):
+    """U1 ゲート (a)〜(d)。cond / unc = load_file した dict (保存キー = <name>_f32 / _i64 / _f16)。
+    戻り: list of (gate, name, ok, detail)。キー欠落は FAIL (空一致を許さない)。"""
+    res = []
+
+    def eq(gate, name, a, b, label=""):
+        if a is None or b is None:
+            res.append((gate, name, False, "キー欠落 " + label))
+        else:
+            res.append((gate, name, bool(a.shape == b.shape and torch.equal(a, b)), label))
+
+    for base in ("dit_out_step0_uncond", "denoised_step0", "denoised_last"):
+        k = base + "_f32"
+        eq("a", base, cond.get(k), unc.get(k))
+    tr_c = sorted(k for k in cond if k.startswith("traj_x_") and k.endswith("_f32"))
+    tr_u = sorted(k for k in unc if k.startswith("traj_x_") and k.endswith("_f32"))
+    if not tr_c or tr_c != tr_u:
+        res.append(("a", "traj_x_*", False, f"キー集合不一致/空 (cond {len(tr_c)} / uncond {len(tr_u)})"))
+    else:
+        for k in tr_c:
+            eq("a", k, cond[k], unc[k])
+    eq("b", "dit_b0_in_hidden (uncond vs cond)", unc.get("dit_b0_in_hidden_f32"), cond.get("dit_b0_in_hidden_f32"))
+    eq("c", "dit_b0_in_ctx == neg_adapter_out_512", unc.get("dit_b0_in_ctx_f32"), unc.get("neg_adapter_out_512_f32"))
+    # 補強: 他の捕捉 block (a2 = 15/25/27) の cross-attn 入力も neg adapter 出力と一致 (ctx は全 block 共通)・
+    # neg adapter 出力そのものが cond 走行と bit 一致 (uncond の入力条件が同じ)
+    for bi in (15, 25, 27):
+        eq("c", f"dit_b{bi}_in_ctx == neg_adapter_out_512", unc.get(f"dit_b{bi}_in_ctx_f32"),
+           unc.get("neg_adapter_out_512_f32"))
+    eq("c", "neg_adapter_out_512 (uncond vs cond)", unc.get("neg_adapter_out_512_f32"),
+       cond.get("neg_adapter_out_512_f32"))
+    for base in ("dit_temb", "dit_embedded_timestep", "dit_rope_cos", "dit_rope_sin", "dit_time_proj", "dit_patch_embed_in"):
+        k = base + "_f32"
+        eq("d", base, cond.get(k), unc.get(k))
+    return res
+
+
+def cmd_check_uncond(cond_path, unc_path):
+    from safetensors.torch import load_file
+    res = check_uncond_gates(load_file(cond_path), load_file(unc_path))
+    for gate, name, ok, detail in res:
+        if not ok or not name.startswith("traj_x_"):
+            print(f"[check-uncond] ({gate}) {'PASS' if ok else 'FAIL'} {name} {detail}")
+    n_traj = sum(1 for r in res if r[1].startswith("traj_x_"))
+    print(f"[check-uncond] (a) traj_x_* {n_traj} 本: {'PASS' if all(r[2] for r in res if r[1].startswith('traj_x_')) else 'FAIL'}")
+    ok = all(r[2] for r in res)
+    print("[check-uncond] ALL PASS" if ok else "[check-uncond] FAIL")
+    return ok
 
 
 def parse_capture_blocks(spec, n_layers=N_DIT_LAYERS):
@@ -671,7 +751,7 @@ def check_logit_out_dir(out_dir):
     """--logit-per-step の出力先に既存 golden があれば理由文字列を返す (上書き防止・なければ None)。"""
     for fn in ("anima_io.safetensors", "anima_golden_meta.json"):
         if os.path.exists(os.path.join(out_dir, fn)):
-            return (f"--logit-per-step の --out-dir に既存の {fn} がある ({out_dir})。既存 golden を上書きしないため"
+            return (f"--logit-per-step / --capture-phase uncond の --out-dir に既存の {fn} がある ({out_dir})。既存 golden を上書きしないため"
                     "別ディレクトリを指定すること")
     return None
 
@@ -1344,6 +1424,19 @@ def _run_dump_impl(args, out_io_path):
     n_steps = args.steps if args.denoise == "full" else 1
     last_idx = n_steps - 1
 
+    capture_phase = getattr(args, "capture_phase", "cond")
+
+    def harvest_capture():
+        """捕捉 hook が貯めた tensor を tensors へ移し、tf bf16 コピーを解放する (捕捉 forward 直後に 1 回)。"""
+        for k, v in rec.tensors.items():
+            tensors[k] = v
+        rec.tensors.clear()
+        # tf bf16 コピーは step0 の捕捉にしか使わない → 以降の step の VRAM を従来どおりに戻す
+        for h in tf_handles:
+            h.remove()
+        tf_copies.clear()
+        _free_memory()
+
     # ---- 3. denoise loop ----
     def dit(xin, sigma, cond, phase, capture):
         rec.phase = phase
@@ -1369,19 +1462,16 @@ def _run_dump_impl(args, out_io_path):
             tensors["x_step0"] = x.float().cpu()
         if step_probe is not None:
             step_probe.tag = (i, "cond")
-        pc = dit(x, sigma, pos_cond, "step0_cond" if is_first else ("last_cond" if is_last else None), is_first)
-        if is_first:
-            for k, v in rec.tensors.items():
-                tensors[k] = v
-            rec.tensors.clear()
-            # tf bf16 コピーは step0 cond の捕捉にしか使わない → 以降の step の VRAM を従来どおりに戻す
-            for h in tf_handles:
-                h.remove()
-            tf_copies.clear()
-            _free_memory()
+        pc = dit(x, sigma, pos_cond, "step0_cond" if is_first else ("last_cond" if is_last else None),
+                 is_first and capture_phase == "cond")
+        if is_first and capture_phase == "cond":
+            harvest_capture()
         if step_probe is not None:
             step_probe.tag = (i, "uncond")
-        pu = dit(x, sigma, neg_cond, "step0_uncond" if is_first else ("last_uncond" if is_last else None), False)
+        pu = dit(x, sigma, neg_cond, "step0_uncond" if is_first else ("last_uncond" if is_last else None),
+                 is_first and capture_phase == "uncond")
+        if is_first and capture_phase == "uncond":
+            harvest_capture()
         if step_probe is not None:
             step_probe.tag = None      # 以降 (denoised 突合の再 forward 等) は記録しない
         pred = cfg_combine(pu, pc, args.cfg)
@@ -1396,9 +1486,10 @@ def _run_dump_impl(args, out_io_path):
             denoised_ref_diff = float((ref_den.float() - denoised).abs().max())
             del ref_den
             print(f"[golden] denoised_step0: 手書き vs diffusers_anima max差 = {denoised_ref_diff:.3e}")
-            ctx_equal = bool(torch.equal(tensors["dit_b0_in_ctx"], tensors["pos_adapter_out_512"]))
+            ctx_ref = "pos" if capture_phase == "cond" else "neg"
+            ctx_equal = bool(torch.equal(tensors["dit_b0_in_ctx"], tensors[f"{ctx_ref}_adapter_out_512"]))
             if not ctx_equal:
-                print("[golden] FAIL: block0 の cross-attn 入力が pos adapter 出力と不一致")
+                print(f"[golden] FAIL: block0 の cross-attn 入力が {ctx_ref} adapter 出力と不一致")
         for tag, cond_flag in (("step0", is_first), ("last", is_last)):
             if cond_flag:
                 tensors[f"dit_out_{tag}_cond"] = pc.cpu()
@@ -1499,7 +1590,9 @@ def _run_dump_impl(args, out_io_path):
 
     # bf16 では手書き CFG (fp32) と pipeline (bf16 のまま CFG) が正当に食い違う → ゲートから外す (meta には残す)
     gates = evaluate_gates(sigma_check, vae_check, ctx_equal, None if is_bf16 else denoised_ref_diff,
-                           vae_checked=not skip_vae_check)
+                           vae_checked=not skip_vae_check,
+                           ctx_gate_name=("b0_ctx_equals_pos_adapter_out" if capture_phase == "cond"
+                                          else "b0_ctx_equals_neg_adapter_out"))
     for gname, gv in gates.items():
         print(f"[golden] GATE {'PASS' if gv['pass'] else 'FAIL'} {gname}: {gv['value']} (limit {gv['limit']})")
 
@@ -1537,6 +1630,8 @@ def _run_dump_impl(args, out_io_path):
     meta["bf16_ruler"] = ("full_e2e (A3 の e2e 物差し専用・A2 判定に使わない)" if is_bf16 else
                           ("teacher_forcing (dit_b{N}_tfbf16_*・A2 判定用)" if tf_bf16 else None))
     meta["extra_hooks"] = extra
+    if capture_phase != "cond":      # 既定 cond では meta も従来どおり (新キーを足さない)
+        meta["capture_phase"] = capture_phase
     if step_probe is not None:       # OFF では meta にも新キーを足さない (既定出力不変)
         meta["logit_per_step"] = True
         meta["logit_block"] = args.logit_block
@@ -1587,9 +1682,15 @@ def compare_common(da, db):
     return (len(common) > 0 and not diff), diff, only, len(common)
 
 
-def cmd_compare(a_path, b_path, common=False):
+def cmd_compare(a_path, b_path, common=False, exclude=()):
     from safetensors.torch import load_file
     da, db = load_file(a_path), load_file(b_path)
+    if exclude:
+        if not common:
+            raise SystemExit("--exclude-regex は --common と併用すること")
+        da, na = filter_excluded(da, exclude)
+        db, nb = filter_excluded(db, exclude)
+        print(f"[compare] 除外 {list(exclude)}: A から {na} / B から {nb} キー")
     print(f"[compare] {a_path} vs {b_path}: {len(da)} / {len(db)} tensors")
     if common:
         eq, diff, only, n = compare_common(da, db)
@@ -1642,14 +1743,23 @@ def main():
                     help="A2-P P6: block25 attn1 の logit max/min/位置を step x cond/uncond ごとに記録 "
                          f"(<out-dir>/{LOGIT_STEP_FILENAME})。既定 OFF = 従来出力 bit 不変。--extra-hooks と併用不可・"
                          "既存 golden のある --out-dir は拒否")
+    ap.add_argument("--capture-phase", dest="capture_phase", choices=CAPTURE_PHASES, default="cond",
+                    help="block 内部捕捉・extra-hooks・tf-bf16 を step0 の cond (既定・従来) / uncond forward で行う。"
+                         "キー名は同じ。別プロセス・別 --out-dir・既存 golden のある out-dir は拒否")
+    ap.add_argument("--check-uncond", dest="check_uncond", nargs=2, metavar=("COND_IO", "UNCOND_IO"),
+                    help="U1 ゲート (a)〜(d) を cond golden と uncond 走行の io safetensors で確認 (重み不要)")
+    ap.add_argument("--exclude-regex", dest="exclude_regex", action="append", default=[],
+                    help="--compare --common 用: 比較から除くキーの正規表現 (複数可・re.search)")
     ap.add_argument("--logit-block", dest="logit_block", type=int, default=25,
                     help="--logit-per-step の対象 DiT block (既定 25・オフライン値との比較は 25 のみ)")
     args = ap.parse_args()
 
     if args.selftest:
         sys.exit(0 if selftest() else 1)
+    if args.check_uncond:
+        sys.exit(0 if cmd_check_uncond(*args.check_uncond) else 1)
     if args.compare:
-        sys.exit(0 if cmd_compare(*args.compare, common=args.common) else 1)
+        sys.exit(0 if cmd_compare(*args.compare, common=args.common, exclude=args.exclude_regex) else 1)
     if not args.out_dir:
         ap.error("--out-dir が必要 (--selftest / --compare を除く)")
 
@@ -1662,7 +1772,7 @@ def main():
     if args.determinism and not args.device.startswith("cuda"):
         ap.error("--determinism (同一プロセス 2 回) は CPU だと RAM ~30GB になるため禁止。"
                  "プロセスを分けて 2 回実行し --compare A B を使うこと")
-    if args.logit_per_step:
+    if args.logit_per_step or args.capture_phase != "cond":
         why = check_logit_out_dir(args.out_dir)
         if why:
             ap.error(why)

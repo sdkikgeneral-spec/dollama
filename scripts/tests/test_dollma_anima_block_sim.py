@@ -7,6 +7,7 @@ diffusers の CosmosTransformerBlock と比べるテストは diffusers が impo
 import json
 import math
 import os
+import subprocess
 import sys
 
 import numpy as np
@@ -398,7 +399,7 @@ def test_branch_metrics_zero_for_fp32_and_groups(tmp_path):
 
 
 # ================= 実走 (合成 golden・合成重み・tfbf16 キー・ruler.json 込み) =================
-def _env(tmp_path, tag="a", ruler_mutate=None, massive=False, perturb=1.0):
+def _env(tmp_path, tag="a", ruler_mutate=None, massive=False, perturb=1.0, phase="cond"):
     """合成 golden (fp32 sim 出力 + tfbf16 キー (= bf16_fr sim)) と bf16 重み safetensors・P2 風 JSON・P1 ruler.json を作る。"""
     raw = make_weights()
     ck, nm = {}, {"prefixes": {"core": "core.", "llm_adapter": "llm_adapter."}, "map": {}}
@@ -428,6 +429,12 @@ def _env(tmp_path, tag="a", ruler_mutate=None, massive=False, perturb=1.0):
     if perturb != 1.0:                                              # golden の attn1 出力だけをずらす (P4 分子が golden に依存しないことの検証用)
         out["dit_b7_attn1_out_f32"] = (out["dit_b7_attn1_out_f32"] * np.float32(perturb)).astype(np.float32)
     out["dit_b7_in_ctx_f32"] = ctx.numpy()
+    # 捕捉種別は golden 自体から判定される: dit_b0_in_ctx が pos / neg_adapter_out_512 のどちらと bit 一致か (phase=None は判定不能の golden)
+    out["dit_b0_in_ctx_f32"] = ctx.numpy()
+    if phase is not None:
+        same, other = ("pos", "neg") if phase == "cond" else ("neg", "pos")
+        out[f"{same}_adapter_out_512_f32"] = ctx.numpy().copy()
+        out[f"{other}_adapter_out_512_f32"] = (ctx.numpy() + np.float32(1.0)).astype(np.float32)
     out["dit_temb_f32"], out["dit_embedded_timestep_f32"] = temb.numpy(), emb.numpy()
     out["dit_rope_cos_f32"], out["dit_rope_sin_f32"] = cos.numpy(), sin.numpy()
     gp = str(tmp_path / f"g_{tag}.safetensors")
@@ -1024,3 +1031,256 @@ def test_verdict_origin_first_line():
     assert line.startswith("SMOKE") and "INCOMPLETE" in line and "ruler_keys_mismatch" in line
     st = B.verdict_origin({"verdict": {"overall": "STOP", "stops": [{"reason": "golden_manifest_mismatch", "keys": ["a"]}], "incomplete": []}})
     assert "STOP" in st and "golden_manifest_mismatch(a)" in st
+
+
+# ================= A2-2 U0: capture_phase / uncond slim / N_floor =================
+def _meta(tmp_path, phase, name="meta.json"):
+    p = tmp_path / name
+    json.dump({"capture_phase": phase} if phase else {}, open(p, "w", encoding="utf-8"))
+    return str(p)
+
+
+def test_read_capture_phase(tmp_path):
+    assert B.read_capture_phase(None) == ("cond", "default_no_meta")
+    assert B.read_capture_phase(_meta(tmp_path, None, "m0.json")) == ("cond", "default_key_absent")
+    assert B.read_capture_phase(_meta(tmp_path, "uncond", "m1.json")) == ("uncond", "meta")
+    assert B.read_capture_phase(_meta(tmp_path, "cond", "m2.json")) == ("cond", "meta")
+    p = tmp_path / "m3.json"
+    json.dump({"args": {"capture_phase": "uncond"}}, open(p, "w"))
+    assert B.read_capture_phase(str(p))[0] == "uncond"
+    with pytest.raises(ValueError):
+        B.read_capture_phase(_meta(tmp_path, "both", "m4.json"))
+
+
+def test_check_slim_dir_phase_rules(tmp_path):
+    root = str(tmp_path / "repo")
+    base = os.path.join(root, "models", "anima", "golden_a2_slim")
+    assert B.check_slim_dir(base, root) == os.path.abspath(base)                              # 既定 (cond) は従来どおり
+    assert B.check_slim_dir(os.path.join(base, "x"), root, "cond").endswith("x")
+    assert B.check_slim_dir(os.path.join(base, "uncond"), root, "uncond").endswith("uncond")
+    assert B.check_slim_dir(os.path.join(base, "uncond", "s"), root, "uncond").endswith("s")
+    with pytest.raises(ValueError):
+        B.check_slim_dir(base, root, "uncond")                                               # uncond は uncond/ のみ
+    with pytest.raises(ValueError):
+        B.check_slim_dir(os.path.join(base, "uncond"), root, "cond")                         # cond を uncond/ に出さない
+    with pytest.raises(ValueError):
+        B.check_slim_dir(os.path.join(root, "elsewhere"), root, "uncond")
+
+
+def test_massive_idx_in_sim_report_is_full_and_equals_n(tmp_path):
+    gp, store, rj = _env(tmp_path, "mf", massive=True)
+    r = B.run(gp, store, str(tmp_path / "o"), blocks=[7], dims=DIMS, ruler_json=rj)
+    e = r["blocks"][0]
+    assert len(e["massive_token_idx"]) == e["n_massive"] > 0
+    assert not any(x["reason"] == "massive_mismatch_vs_ruler" for x in r["verdict"]["incomplete"])
+
+
+def test_gemm_f64_variant_differs_slightly_and_policy_is_fixed():
+    assert B.NFLOOR_VARIANT == "gemm_f64_accumulate" and B.NFLOOR_SCHEMA == "anima_nfloor_v1"
+    for m in B.SCHEME_MODES:
+        pv = B._nfloor_policy(m)
+        assert pv.gemm_acc == "f64" and {**pv.__dict__, "gemm_acc": "f32", "name": m} == B.POLICIES[m].__dict__
+    x, ctx, emb, temb, cos, sin = make_inputs()
+    pol, polv = B.POLICIES["scheme_f32out"], B._nfloor_policy("scheme_f32out")
+    W = B.prepare_weights(make_weights(), pol)
+    o1, _ = B.Sim(pol, DIMS).run_block(x, ctx, emb, temb, cos, sin, W)
+    o2, _ = B.Sim(polv, DIMS).run_block(x, ctx, emb, temb, cos, sin, W)
+    d = R.rel_l2(o2.double().numpy(), o1.double().numpy())
+    assert 0 < d < 1e-4
+
+
+def test_run_nfloor_schema_manifest_and_no_overwrite(tmp_path):
+    gp, store, rj = _env(tmp_path, "nf", phase="uncond")
+    out = tmp_path / "nf" / "nfloor.json"
+    j, code = B.run_nfloor(gp, store, str(out), blocks=[7], ruler_json=rj, meta_path=_meta(tmp_path, "uncond", "mn.json"), dims=DIMS)
+    assert code == 0 and json.load(open(out, encoding="utf-8"))["capture_phase_source"] == "meta+golden"
+    assert code == 0 and out.is_file()
+    d = json.load(open(out, encoding="utf-8"))
+    assert d["schema"] == "anima_nfloor_v1" and d["variant"] == "gemm_f64_accumulate" and "2026-10-30" in d["variant_description"]
+    assert d["capture_phase"] == "uncond" and d["blocks"] == [7] and d["schemes"] == list(B.SCHEME_MODES)
+    assert d["ruler_json_sha256"] == B._file_sha(rj) and len(d["script_sha256"]) == 64
+    for n in B.BRANCHES:
+        for m in B.SCHEME_MODES:
+            for inp in B.INPUT_MODES:
+                v = d["nfloor"]["7"][n][m][inp]
+                assert isinstance(v, float) and 0.0 <= v < 1e-3
+    for m in B.SCHEME_MODES:
+        assert 0.0 <= d["nfloor_delta"]["7"][m] < 1e-3
+    assert d["max"]["nfloor"] == max(v for n in d["nfloor"]["7"].values() for m in n.values() for v in m.values())
+    # golden manifest は ruler.json / slim と突き合わせられる (同じキーは同じ sha256)
+    rjm = json.load(open(rj, encoding="utf-8"))["manifest"]
+    common = set(rjm) & set(d["golden_manifest"])
+    assert common and all(rjm[k]["sha256"] == d["golden_manifest"][k]["sha256"] for k in common)
+    with pytest.raises(FileExistsError):
+        B.run_nfloor(gp, store, str(out), blocks=[7], dims=DIMS)
+    _, code2 = B.run_nfloor(gp, store, str(out), blocks=[7], dims=DIMS, overwrite=True)
+    assert code2 == 0
+
+
+def test_run_nfloor_manifest_mismatch_writes_nothing(tmp_path):
+    def tamper(d):
+        d["manifest"]["dit_b7_attn1_out_f32"]["sha256"] = "0" * 64
+    gp, store, rj = _env(tmp_path, "nm", ruler_mutate=tamper)
+    out = tmp_path / "nfloor.json"
+    _, code = B.run_nfloor(gp, store, str(out), blocks=[7], ruler_json=rj, dims=DIMS)
+    assert code == 6 and not out.exists()
+
+
+def test_main_argument_rules_for_nfloor_and_normal_run(monkeypatch):
+    monkeypatch.setattr(sys, "argv", ["x", "--golden", "g", "--weights", "w", "--name-map", "m", "--out-dir", "o", "--nfloor-only"])
+    with pytest.raises(SystemExit) as e:
+        B.main()
+    assert e.value.code == 2                                                                  # argparse エラー (--nfloor-out 無し)
+    monkeypatch.setattr(sys, "argv", ["x", "--golden", "g", "--weights", "w", "--name-map", "m", "--out-dir", "o"])
+    with pytest.raises(SystemExit) as e2:
+        B.main()
+    assert e2.value.code == 2                                                                 # 通常実走は --ruler-json 必須のまま
+
+
+# ================= U0 レビュー是正: 捕捉種別は golden 自体から判定 / 既定 cond 不変を U0 前の実物と比べる =================
+def _g(tmp_path, tag, phase):
+    gp, store, rj = _env(tmp_path, tag, phase=phase)
+    return gp, store, rj, R.Golden(gp)
+
+
+def test_detect_capture_phase_from_golden(tmp_path):
+    for ph in ("cond", "uncond"):
+        gp, _, _, g = _g(tmp_path, "d" + ph, ph)
+        assert B.detect_capture_phase_from_golden(g)[0] == ph
+    assert B.detect_capture_phase_from_golden(_g(tmp_path, "dnone", None)[3])[0] is None      # pos/neg 無し = 判定不能
+    # pos == neg (両方 bit 一致) も判定不能
+    gp, _, _, _ = _g(tmp_path, "dboth", "cond")
+    from safetensors import safe_open
+    with safe_open(gp, framework="np") as f:
+        d = {k: f.get_tensor(k) for k in f.keys()}
+    d["neg_adapter_out_512_f32"] = d["pos_adapter_out_512_f32"].copy()
+    gp2 = str(tmp_path / "g_both.safetensors")
+    np_save(d, gp2)
+    assert B.detect_capture_phase_from_golden(R.Golden(gp2))[0] is None
+    d.pop("dit_b0_in_ctx_f32")
+    gp3 = str(tmp_path / "g_noctx.safetensors")
+    np_save(d, gp3)
+    assert B.detect_capture_phase_from_golden(R.Golden(gp3))[0] is None
+
+
+def test_uncond_golden_without_meta_is_recorded_as_uncond_and_cannot_go_to_cond_slim(tmp_path):
+    gp, store, rj = _env(tmp_path, "u1", phase="uncond")
+    r = B.run(gp, store, str(tmp_path / "o1"), blocks=[7], dims=DIMS, ruler_json=rj)             # meta 無し
+    assert r["capture_phase"] == "uncond" and r["capture_phase_source"] == "golden"             # 黙って cond と記録しない
+    root = tmp_path / "repo"
+    slim = root / "models" / "anima" / "golden_a2_slim"
+    with pytest.raises(ValueError):                                                              # cond 側の slim 先には出せない
+        B.run(gp, store, str(tmp_path / "o2"), blocks=[7], dims=DIMS, ruler_json=rj, export_slim=str(slim), slim_root=str(root))
+    B.run(gp, store, str(tmp_path / "o3"), blocks=[7], dims=DIMS, ruler_json=rj, export_slim=str(slim / "uncond"), slim_root=str(root))
+    man = json.load(open(slim / "uncond" / "manifest.json", encoding="utf-8"))
+    assert man["capture_phase"] == "uncond" and man["capture_phase_source"] == "golden"
+    from safetensors import safe_open
+    with safe_open(str(slim / "uncond" / "block7.safetensors"), framework="np") as f:
+        assert f.metadata()["capture_phase"] == "uncond"
+
+
+def test_cond_golden_records_cond_and_slim_in_cond_location(tmp_path):
+    gp, store, rj = _env(tmp_path, "c1", phase="cond")
+    root = tmp_path / "repo"
+    slim = root / "models" / "anima" / "golden_a2_slim"
+    r = B.run(gp, store, str(tmp_path / "o1"), blocks=[7], dims=DIMS, ruler_json=rj, export_slim=str(slim), slim_root=str(root),
+              meta_path=_meta(tmp_path, "cond", "mc.json"))
+    man = json.load(open(slim / "manifest.json", encoding="utf-8"))
+    assert man["capture_phase"] == "cond" and man["capture_phase_source"] == "meta+golden" and r["capture_phase"] == "cond"
+    with pytest.raises(ValueError):                                                              # cond を uncond/ に出さない
+        B.run(gp, store, str(tmp_path / "o2"), blocks=[7], dims=DIMS, ruler_json=rj, export_slim=str(slim / "uncond"), slim_root=str(root))
+
+
+def test_meta_golden_phase_mismatch_is_exit_6_and_computes_nothing(tmp_path):
+    gp, store, rj = _env(tmp_path, "mm", phase="uncond")
+    r = B.run(gp, store, str(tmp_path / "o"), blocks=[7], dims=DIMS, ruler_json=rj, meta_path=_meta(tmp_path, "cond", "mmm.json"))
+    assert r["exit_code"] == 6 and r["input_invalid"] and r["blocks"] == []
+    assert r["verdict"]["stops"][0]["reason"] == "capture_phase_meta_golden_mismatch"
+    first = (tmp_path / "o" / "block_sim.txt").read_text(encoding="utf-8").splitlines()[0]
+    assert "capture_phase_meta_golden_mismatch" in first
+    j, code = B.run_nfloor(gp, store, str(tmp_path / "nf.json"), blocks=[7], meta_path=_meta(tmp_path, "cond", "mmn.json"), dims=DIMS)
+    assert code == 6 and not (tmp_path / "nf.json").exists()
+
+
+def test_undetermined_golden_phase_is_exit_6_even_without_meta(tmp_path):
+    gp, store, rj = _env(tmp_path, "un", phase=None)
+    r = B.run(gp, store, str(tmp_path / "o"), blocks=[7], dims=DIMS, ruler_json=rj)
+    assert r["exit_code"] == 6 and r["verdict"]["stops"][0]["reason"] == "capture_phase_undetermined" and r["capture_phase"] is None
+    _, code = B.run_nfloor(gp, store, str(tmp_path / "nf.json"), blocks=[7], dims=DIMS)
+    assert code == 6 and not (tmp_path / "nf.json").exists()
+
+
+def test_meta_io_sha256_is_checked_against_golden_file(tmp_path):
+    gp, store, rj = _env(tmp_path, "io", phase="cond")
+    good = tmp_path / "meta_good.json"
+    json.dump({"capture_phase": "cond", "io_sha256": B._file_sha(gp)}, open(good, "w"))
+    r = B.run(gp, store, str(tmp_path / "o1"), blocks=[7], dims=DIMS, ruler_json=rj, meta_path=str(good))
+    assert r["exit_code"] != 6 and r["capture_phase_source"] == "meta+golden"
+    bad = tmp_path / "meta_bad.json"
+    json.dump({"capture_phase": "cond", "io_sha256": "0" * 64}, open(bad, "w"))
+    r2 = B.run(gp, store, str(tmp_path / "o2"), blocks=[7], dims=DIMS, ruler_json=rj, meta_path=str(bad))
+    assert r2["exit_code"] == 6 and r2["verdict"]["stops"][0]["reason"] == "meta_io_sha256_mismatch"
+
+
+# ---- 既定 (cond) の挙動が U0 前 (4e24cc7) の実物と bit 一致すること ----
+_BASE_COMMIT = "4e24cc7"
+
+
+def _load_base_modules(tmp_path):
+    """git show で U0 前の ruler / block_sim を一時ファイルに書き出し、別名モジュールとして import する。"""
+    import importlib.util
+    root = os.path.dirname(_SCRIPTS)
+    srcs = {}
+    for name in ("dollma_anima_a2_ruler", "dollma_anima_block_sim"):
+        try:
+            r = subprocess.run(["git", "-C", root, "show", f"{_BASE_COMMIT}:scripts/{name}.py"], capture_output=True, timeout=60)
+        except (OSError, subprocess.SubprocessError) as e:
+            pytest.skip(f"git を実行できない ({e}): U0 前の実物との比較ができない")
+        if r.returncode != 0:
+            pytest.skip(f"git show {_BASE_COMMIT} に失敗 (履歴に無い clone?): {r.stderr.decode('utf-8', 'replace')[:200]}")
+        srcs[name] = r.stdout
+    d = tmp_path / "base_mods"
+    d.mkdir()
+    mods = {}
+    saved = sys.modules.get("dollma_anima_a2_ruler")
+    try:
+        for name, tag in (("dollma_anima_a2_ruler", "base_ruler"), ("dollma_anima_block_sim", "base_sim")):
+            path = d / f"{name}_{_BASE_COMMIT}.py"
+            path.write_bytes(srcs[name])
+            spec = importlib.util.spec_from_file_location(f"{name}_{_BASE_COMMIT}", str(path))
+            m = importlib.util.module_from_spec(spec)
+            if name == "dollma_anima_a2_ruler":
+                spec.loader.exec_module(m)
+                sys.modules["dollma_anima_a2_ruler"] = m             # base の block_sim が import する ruler を U0 前の実物にする
+            else:
+                spec.loader.exec_module(m)
+            mods[tag] = m
+    finally:
+        if saved is not None:
+            sys.modules["dollma_anima_a2_ruler"] = saved
+    return mods["base_ruler"], mods["base_sim"]
+
+
+def test_default_cond_path_is_bit_identical_to_pre_u0_code(tmp_path):
+    base_r, base_s = _load_base_modules(tmp_path)
+    x, ctx, emb, temb, cos, sin = make_inputs()
+    raw = make_weights()
+    xs = {"attn1": x, "attn2": x + 0.1, "ff": x - 0.2}
+    for mode in B.ALL_MODES + B.P4_MODES:
+        pc, pb = B.POLICIES[mode], base_s.POLICIES[mode]
+        Wc, Wb = B.prepare_weights(raw, pc), base_s.prepare_weights(raw, pb)
+        assert all(torch.equal(Wc[k], Wb[k]) for k in raw), mode
+        for bi in (None, xs):
+            oc, rc = B.Sim(pc, DIMS).run_block(x, ctx, emb, temb, cos, sin, Wc, branch_inputs=bi)
+            bd = base_s.Dims(heads=H, head_dim=DH, q_chunk=16)
+            ob, rb = base_s.Sim(pb, bd).run_block(x, ctx, emb, temb, cos, sin, Wb, branch_inputs=bi)
+            assert torch.equal(oc, ob) and set(rc) == set(rb) and all(torch.equal(rc[k], rb[k]) for k in rc), (mode, bi is None)
+    # 判定ロジック (judge / judge_p4 / exit_code) も同じ入力で同じ出力
+    ok = {k: v * 0.5 for k, v in RULER.items()}
+    sr = {m: {i: ok for i in B.INPUT_MODES} for m in B.SCHEME_MODES}
+    assert B.judge(1e-7, sr, RULER) == base_s.judge(1e-7, sr, RULER)
+    # ruler の解析結果は massive_token_idx (全件化) 以外 bit 一致
+    gp, _, _ = _env(tmp_path, "pre", massive=True)
+    new = json.loads(json.dumps(R.analyze_block(R.Golden(gp), 7), default=float))
+    old = json.loads(json.dumps(base_r.analyze_block(base_r.Golden(gp), 7), default=float))
+    assert R.compare_reports(new, old) == []
