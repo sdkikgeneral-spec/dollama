@@ -1,0 +1,111 @@
+{
+ "conditions": {
+  "seed": 1234,
+  "dtype": "fp32",
+  "device": "cuda",
+  "prompt_id": "p2",
+  "size": 1024,
+  "steps": 30,
+  "denoise": "first",
+  "sigma_schedule": "simple",
+  "cfg": 4.0
+ },
+ "offline_source": "ruler.json (E:\\Develop\\Projects\\dollama\\scripts\\..\\docs\\logs\\anima-a2\\prep\\p1\\ruler.json)",
+ "block": 25,
+ "module": "dit/block25_attn1",
+ "n_steps": 1,
+ "position_format": "(batch, head, query, key)",
+ "offline_reference": {
+  "max": 216.14107877455405,
+  "min": -14.32365779585547,
+  "argmax": [
+   13,
+   1851,
+   64
+  ],
+  "position_format": "(head, query, key)"
+ },
+ "golden_running_reference": {
+  "max": 216.7466,
+  "min": -19.552
+ },
+ "rtol": 0.0001,
+ "rows": [
+  {
+   "step": 0,
+   "kind": "cond",
+   "max": 216.1410369873047,
+   "argmax": [
+    0,
+    13,
+    1851,
+    64
+   ],
+   "min": -14.323657035827637,
+   "argmin": [
+    0,
+    5,
+    3960,
+    2119
+   ],
+   "calls": 1
+  },
+  {
+   "step": 0,
+   "kind": "uncond",
+   "max": 216.74655151367188,
+   "argmax": [
+    0,
+    13,
+    624,
+    2432
+   ],
+   "min": -14.79090404510498,
+   "argmin": [
+    0,
+    1,
+    944,
+    833
+   ],
+   "calls": 1
+  }
+ ],
+ "check_step0_cond_vs_offline": {
+  "state": "match",
+  "in_graph_max": 216.1410369873047,
+  "offline_max": 216.14107877455405,
+  "diff": -4.178724935854916e-05,
+  "in_graph_argmax": [
+   0,
+   13,
+   1851,
+   64
+  ],
+  "position_match": true,
+  "msg": "step0 cond の in-graph 最大がオフライン値と一致 = 216.7466 の所在は overall_max を読む"
+ },
+ "overall_max": {
+  "step": 0,
+  "kind": "uncond",
+  "max": 216.74655151367188,
+  "argmax": [
+   0,
+   13,
+   624,
+   2432
+  ],
+  "vs_golden_running_max": -4.8486328125818545e-05
+ },
+ "overall_min": {
+  "step": 0,
+  "kind": "uncond",
+  "min": -14.79090404510498,
+  "argmin": [
+   0,
+   1,
+   944,
+   833
+  ],
+  "vs_golden_running_min": 4.761095954895019
+ }
+}

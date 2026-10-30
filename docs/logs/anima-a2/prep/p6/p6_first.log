@@ -1,0 +1,35 @@
+HEAD=0fda0b2139b34dd2c7d729f98fada37bd113d51b
+porcelain=[]
+date=2026-10-30T21:18:44.3184526+09:00 host=KIK-WIN-RTX58
+Multiple distributions found for package optimum. Picked distribution: optimum
+[golden] ロード 227.1s device=cuda dtype=float32 capture_blocks=[0] extra_hooks=False
+[golden] tokens: pos qwen=41 t5=40 / neg qwen=37 t5=42
+[golden] sigmas: diffusers_anima と自前 simple_sigmas の max差 = 0.00e+00
+[golden] denoised_step0: 手書き vs diffusers_anima max差 = 0.000e+00
+[golden] step 1/1 sigma=1.0000 25.9s |pred|max=7.581
+[golden] logit-per-step: E:\Develop\dollama-runs\anima-a2\prep\p6\p6_first\anima_logit_per_step.json
+[golden] logit-per-step: step0 cond vs offline = {'state': 'match', 'in_graph_max': 216.1410369873047, 'offline_max': 216.14107877455405, 'diff': -4.178724935854916e-05, 'in_graph_argmax': [0, 13, 1851, 64], 'position_match': True, 'msg': 'step0 cond の in-graph 最大がオフライン値と一致 = 216.7466 の所在は overall_max を読む'}
+[golden] logit-per-step: overall_max = {'step': 0, 'kind': 'uncond', 'max': 216.74655151367188, 'argmax': [0, 13, 624, 2432], 'vs_golden_running_max': -4.8486328125818545e-05}
+[golden] VAE check: max=0.000e+00 MAE=0.000e+00 u8不一致=0.00e+00 time_conv呼出=0
+[golden] GATE PASS sigma_selfcheck: 0.0 (limit 1e-06)
+[golden] GATE PASS b0_ctx_equals_pos_adapter_out: True (limit True)
+[golden] GATE PASS denoised_step0_vs_diffusers_anima: 0.0 (limit 1e-05)
+
+======================================================================
+io     : E:\Develop\dollama-runs\anima-a2\prep\p6\p6_first\anima_io.safetensors (568.2 MB) sha256=512f131e0eb40a36...
+meta   : E:\Develop\dollama-runs\anima-a2\prep\p6\p6_first\anima_golden_meta.json
+FP16   : FP16 不可の段あり (BF16/FP32 中間が必要)
+   max|x|  2.595e+05  step0_uncond/dit/block16_out
+   max|x|  2.595e+05  allsteps/dit/block16_out
+   max|x|  2.594e+05  step0_uncond/dit/block15_out
+   max|x|  2.594e+05  allsteps/dit/block15_out
+   max|x|  2.591e+05  step0_uncond/dit/block14_out
+VAE    : conv3d->conv2d(T=1) max=0.000e+00 MAE=0.000e+00
+FP16[te]: 全段 FP16 余裕 4 倍以上
+FP16[adapter]: 全段 FP16 余裕 4 倍以上
+FP16[dit]: FP16 不可の段あり (BF16/FP32 中間が必要)
+FP16[vae]: 全段 FP16 余裕 4 倍以上
+GATES  : ALL PASS
+======================================================================
+exit=0 elapsed_s=272.8073214
+peak_vram_used_MiB(nvidia-smi, GPU全体)=11655

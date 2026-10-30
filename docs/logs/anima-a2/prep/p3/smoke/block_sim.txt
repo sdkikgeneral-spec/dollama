@@ -1,0 +1,28 @@
+SMOKE 実走 (合否ではない) / 判定 INCOMPLETE の出所: smoke_blocks_subset; smoke_p4_modes_missing; smoke_run; fp32 と scheme 2 案の全てを走らせていないため合否は出さない
+golden: models/anima/golden_a2/anima_io.safetensors
+modes: ['fp32']  inputs: ['chained', 'isolated']
+exit_code=4 (0 PASS / 1 STOP / 2 HOLD / 3 例外 / 4 INCOMPLETE / 5 PASS だが logit 警告)
+
+[1] fp32 vs golden 全中間量 rel_l2 の最大 = 3.685e-06 at b25/chained/attn2_out  (合格 <= 1e-05 / 停止 > 0.001)
+  b25 chained: 上位 attn2_out=3.685e-06, attn2_pv=2.017e-06, delta=1.751e-06, norm3_mod=1.460e-06, norm2_mod=9.882e-07
+  b25 isolated: 上位 attn2_out=3.508e-06, attn2_pv=1.614e-06, norm3_mod=1.201e-06, attn1_pv=8.043e-07, attn1_out=7.672e-07
+
+[2] 枝誤差 gy_fp32_gate rel_l2 (群 all) と 余裕 = sim / 物差し (<1 が合格側・判定は rel_l2 <= 物差し)
+  block 枝     物差し      
+  b25   attn1  2.810e-03  
+  b25   attn2  3.269e-02  
+  b25   ff     1.000e-02  
+
+[2b] 群別 gy_fp32_gate rel_l2。massive 群は massive token のある block で判定対象 (2026-10-30 決裁)・non_massive は表示のみ。物差し側は P1 tfbf16
+  b25  attn1  物差し(massive=None non=2.810e-03)
+  b25  attn2  物差し(massive=None non=3.269e-02)
+  b25  ff     物差し(massive=None non=1.000e-02)
+
+[2c] 残差に対する量 (chained・rel_l2)。物差し = P1 tfbf16 (all)
+  b25  物差し(delta=2.795e-02 out=4.812e-03)
+
+[3] golden manifest 照合 (P1 ruler.json vs sim 読み): status=ok common=68 mismatch=[]
+[3b] b25 attn1 logit (fp32 sim) max=216.1411 min=-14.3237 / P1 オフライン max=216.1411 一致
+[4] 判定: {"overall": "INCOMPLETE", "c1": "PASS", "stops": [], "incomplete": [{"reason": "smoke_blocks_subset", "blocks": [25], "ruler_blocks": [0, 15, 25, 27], "hint": null}, {"reason": "smoke_p4_modes_missing", "missing": ["fp32_wrt_all", "fp32_wrt_f16path", "fp32_wrt_gemm"]}, {"reason": "smoke_run"}], "note": "fp32 と scheme 2 案の全てを走らせていないため合否は出さない"}
+[4b] 枝出力 FP16(f16out) / FP32(f32out) 比較表 (数値提示のみ。余裕 = sim/物差し・小さいほど余裕・合否は judge の枝判定)
+  (判定が出せていないため省略)

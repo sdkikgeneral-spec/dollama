@@ -1,0 +1,19 @@
+HEAD=6848b21
+porcelain=[]
+date=2026-10-30T21:50:48.4824235+09:00
+host=KIK-WIN-RTX58
+ninja: Entering directory `E:/Develop/Projects/dollama/build'
+[1/7] Compiling C++ object src/test_anima_weights.exe.p/infer_anima_weights.cpp.obj
+[2/7] Compiling C++ object src/test_anima_bf16.exe.p/tests_test_anima_bf16.cpp.obj
+../src/tests/test_anima_bf16.cpp(302): warning C4996: 'getenv': This function or variable may be unsafe. Consider using _dupenv_s instead. To disable deprecation, use _CRT_SECURE_NO_WARNINGS. See online help for details.
+[3/7] Compiling C++ object src/test_anima_weights.exe.p/tests_test_anima_weights.cpp.obj
+../src/tests/test_anima_weights.cpp(69): warning C4996: 'getenv': This function or variable may be unsafe. Consider using _dupenv_s instead. To disable deprecation, use _CRT_SECURE_NO_WARNINGS. See online help for details.
+[4/7] Linking target src/test_anima_bf16.exe
+[5/7] Linking target src/test_anima_weights.exe
+[6/7] Compiling C++ object src/test_anima_dit_names.exe.p/tests_test_anima_dit_names.cpp.obj
+[7/7] Linking target src/test_anima_dit_names.exe
+Activating VS 18.11.3
+INFO: automatically activated MSVC compiler environment
+INFO: autodetecting backend as ninja
+INFO: calculating backend command to run: "C:\Program Files\Microsoft Visual Studio\18\Community\Common7\IDE\CommonExtensions\Microsoft\CMake\Ninja\ninja.EXE" -C E:/Develop/Projects/dollama/build
+exit=0

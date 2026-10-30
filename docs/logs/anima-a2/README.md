@@ -1,6 +1,6 @@
 # docs/logs/anima-a2 — Anima A2 研究機実走ログ (R0〜R3・2026-10-27)
 
-台帳: `docs/anima-plan.md` §5.1 (結果欄と表下の補足)。`prep/` (準備段 A2-P) は同 §5.3「結果」。本ファイルはログの所在と意味だけを書く。
+台帳: `docs/anima-plan.md` §5.1 (結果欄と表下の補足)。`prep/` (準備段 A2-P・`rb0/`・`rb0b/`・`p6/`・`rb1/`・`p3/` を含む) は同 §5.3「結果」。本ファイルはログの所在と意味だけを書く。
 
 ## 実走条件
 
@@ -89,6 +89,28 @@ R0〜R3 は依頼者 (開発機セッション) の採番で、実行順を示�
 - `k6_ok.log` / `k6_missing.log`: K6 golden 突合の正常系 (golden = `models\anima\golden\anima_io.safetensors`) / 異常系 (存在しないパス → FAIL・exit 1)。
 - `DONE`: ハーネス完走の印 (`done` 1 行)。
 - 上の `testlog.txt` (meson が書いたログの複写) と `DONE` には HEAD・porcelain も exit code も無い (HEAD `c777281` は同じ走行の他 6 本の冒頭で確認できる)。
+
+### `prep/p6/` (P6 = block25 attn1 logit の step 特定・研究機 GPU・台帳 §5.3「結果」P6 と同じ commit で追加)
+- `p6run.ps1 <first|full>`: ハーネス。`scripts/dollma_dump_anima_golden.py --denoise <first|full> --logit-per-step --no-vae-check --device cuda` を実行し、
+  冒頭 l.1-3 に `HEAD=` (`0fda0b2…`)・`porcelain=[]`・date・host、末尾に exit・秒と `peak_vram_used_MiB` (nvidia-smi 0.5 秒ポーリング・**GPU 全体の used**) を書く。GPU_BUSY.txt は扱わない。
+- `p6_first.log` / `p6_first/`: 1 step のみ (2 行 = step0 cond / uncond)。`p6_full.log` / `p6_full/`: 30 step (60 行)。
+- `p6_*/anima_logit_per_step.json`: step × cond/uncond ごとの max / min と位置・`check_step0_cond_vs_offline` (P1 オフライン値との照合)・`overall_max` / `overall_min`。step は 0 始まり。
+  `p6_*/anima_golden_meta.json`: 同走の golden meta。golden 本体 `anima_io.safetensors` は研究機にあり回収していない (正典化もしていない)。
+
+### `prep/rb1/` (R-b① = K5 + 全テスト・研究機 HEAD `6848b21`・台帳 §5.3「結果」R-b① と同じ commit で追加)
+- `wrap_a.ps1`: meson 再設定 (`reconfigure.log`) → ビルド (`compile.log`) → `A_DONE`。
+- `wrap_b.ps1`: `DOLLAMA_ANIMA_GOLDEN` (`models\anima\golden`)・`DOLLAMA_ANIMA_WEIGHTS` (`anima-base-v1.0.safetensors`) を設定して meson test 全体 (`meson_test_all.log`) →
+  単独 5 本 `single_<test>.log` (anima_bf16 / anima_dit_names / anima_weights / anima_te / anima_rope) → 重みを存在しないパスにした異常系 2 本 `neg_<test>.log` (anima_bf16 / anima_weights) → `B_DONE`。GPU_BUSY.txt は扱わない。
+- 各 `*.log` は冒頭 l.1-4 に `HEAD=6848b21`・`porcelain=[]`・date・host (ハーネスの `Hdr`)、末尾に exit (単独と全体は秒も)。`A_DONE` / `B_DONE` は `DONE` 1 行。
+- meson の testlog.txt は回収していない (OK test の stdout は `meson_test_all.log` に出ない)。単独 `-v` の各ログには stdout が出るが、日本語部分は文字化けしている。
+
+### `prep/p3/` (R-b② = P3〜P5 の模擬・研究機 HEAD `c547487`・CPU・台帳 §5.3「結果」R-b② と同じ commit で追加)
+- `run_sim.ps1 <tag> <out-dir> [追加引数]`: ラッパ。`scripts/dollma_anima_block_sim.py` を golden_a2・実重み・P2 名前表・P1 `ruler.json` で実行し、`<tag>.log` に
+  冒頭 l.1-4 (HEAD・porcelain・date・host・cmd)・stdout・stderr・末尾 (exit・秒・`peak_ws_GB` = python プロセスの PeakWorkingSet64 の最大・実行後の HEAD / porcelain) を書く。
+- `pytest.log`: 事前 pytest の出力 (71 passed)。l.1 は見出し行 (HEAD・porcelain・日時・host・venv に pytest を pip で入れた旨) で、生成したハーネスは未回収のため生成元は不明。対象ファイル・環境変数はログに無い。
+- `smoke.log` / `smoke/`: `--blocks 25 --modes fp32 --smoke` (exit 4 = INCOMPLETE・合否ではない)。破棄したとされる 1 回目のスモーク (実行者報告) のログは無い。
+- `full.log` / `full/block_sim.txt`・`full/block_sim.json`: 本走 (`--export-slim models/anima/golden_a2_slim`・exit 0)。`block_sim.txt` は `full.log` の stdout と同内容。
+- `slim_manifest/manifest.json`: P5 slim golden の manifest (status・判定・head・抜粋 tensor の sha256 等)。slim 本体は研究機 `models/anima/golden_a2_slim/` (gitignore 下) にあり回収していない。
 
 ## このディレクトリに無いもの
 
