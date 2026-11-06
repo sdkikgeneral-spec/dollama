@@ -1,0 +1,204 @@
+WEIGHTS exists=True
+SLIM exists=True
+SLIM_U exists=True
+RULER exists=True
+RULER_U exists=True
+NFLOOR exists=True
+NFLOOR_U exists=True
+GOLDEN exists=True
+ninja: Entering directory `E:\Develop\Projects\dollama\build'
+ninja: no work to do.
+Activating VS 18.11.3
+ 1/68 dollama:quality_gate          OK               0.64s
+ 2/68 dollama:scoring_postprocess   OK               0.62s
+ 3/68 dollama:fast_config           OK               0.57s
+ 4/68 dollama:affinity              OK               0.60s
+ 5/68 dollama:character             OK               0.51s
+ 6/68 dollama:png                   OK               0.32s
+ 7/68 dollama:preset                OK               0.92s
+ 8/68 dollama:png_meta              OK               0.73s
+ 9/68 dollama:safetensors           OK               0.80s
+10/68 dollama:diffusion_backend     OK               1.23s
+11/68 dollama:anima_dit_names       OK               0.39s
+12/68 dollama:anima_block_config    OK               0.32s
+13/68 dollama:cpu_topology          OK               0.79s
+14/68 dollama:pipeline_factory      OK               2.04s
+15/68 dollama:tokenizer             OK               1.26s
+16/68 dollama:anima_rope            OK               2.29s
+17/68 dollama:scorer_runner         OK               3.27s
+18/68 dollama:cuda_smoke            OK               2.83s
+19/68 dollama:multi_frame_pipeline  OK               5.23s
+20/68 dollama:spsc_queue            OK               8.93s
+21/68 dollama:tensor                OK               9.59s
+22/68 dollama:allocator             OK              12.97s
+23/68 dollama:bitnet_d80m           OK              17.15s
+24/68 dollama:bitnet_int8           OK              23.37s
+25/68 dollama:clip                  OK              27.75s
+����: PID 21840 �̃v���Z�X (PID 18524 �̎q�v���Z�X) ���I�����܂����B
+����: PID 30160 �̃v���Z�X (PID 18524 �̎q�v���Z�X) ���I�����܂����B
+dollama:quality_scorer time out (After 30 seconds)
+26/68 dollama:quality_scorer        TIMEOUT         30.89s   exit status 1
+>>> UBSAN_OPTIONS=halt_on_error=1:abort_on_error=1:print_summary=1:print_stacktrace=1 MSAN_OPTIONS=halt_on_error=1:abort_on_error=1:print_summary=1:print_stacktrace=1 ASAN_OPTIONS=halt_on_error=1:abort_on_error=1:print_summary=1 MESON_TEST_ITERATION=1 MALLOC_PERTURB_=37 PATH=E:\Develop\Projects\dollama\build\src;C:\Program Files\NVIDIA GPU Computing Toolkit\CUDA\v13.3\bin\x64;C:\Users\sdkik\AppData\Local\Python\pythoncore-3.14-64\Lib\site-packages\openvino\libs;C:\Program Files\Microsoft Visual Studio\18\Community\VC\Tools\MSVC\14.51.36231\bin\HostX64\x64;C:\Program Files\Microsoft Visual Studio\18\Community\Common7\IDE\VC\VCPackages;C:\Program Files\Microsoft Visual Studio\18\Community\Common7\IDE\CommonExtensions\Microsoft\TestWindow;C:\Program Files\Microsoft Visual Studio\18\Community\Common7\IDE\CommonExtensions\Microsoft\TeamFoundation\Team Explorer;C:\Program Files\Microsoft Visual Studio\18\Community\MSBuild\Current\bin\Roslyn;C:\Program Files (x86)\Microsoft SDKs\Windows\v10.0A\bin\NETFX 4.8 Tools\x64\;C:\Program Files\Microsoft Visual Studio\18\Community\Common7\IDE\CommonExtensions\Microsoft\FSharp\Tools;C:\Program Files\Microsoft Visual Studio\18\Community\Team Tools\DiagnosticsHub\Collector;C:\Program Files\Microsoft Visual Studio\18\Community\Common7\IDE\Extensions\Microsoft\CodeCoverage.Console;C:\Program Files (x86)\Windows Kits\10\bin\10.0.26100.0\\x64;C:\Program Files (x86)\Windows Kits\10\bin\\x64;C:\Program Files\Microsoft Visual Studio\18\Community\\MSBuild\Current\Bin\amd64;C:\Windows\Microsoft.NET\Framework64\v4.0.30319;C:\Program Files\Microsoft Visual Studio\18\Community\Common7\IDE\;C:\Program Files\Microsoft Visual Studio\18\Community\Common7\Tools\;C:\Program Files\PowerShell\7;C:\Program Files\NVIDIA GPU Computing Toolkit\CUDA\v13.3\bin\x64;C:\Program Files\NVIDIA GPU Computing Toolkit\CUDA\v13.3\bin;C:\WINDOWS\system32;C:\WINDOWS;C:\WINDOWS\System32\Wbem;C:\WINDOWS\System32\WindowsPowerShell\v1.0\;C:\WINDOWS\System32\OpenSSH\;C:\Program Files\NVIDIA Corporation\NVIDIA App\NvDLISR;C:\Program Files\Git\cmd;C:\Program Files\dotnet\;C:\Program Files\NVIDIA Corporation\Nsight Compute 2026.2.0\;C:\Program Files\GitHub CLI\;C:\Program Files\nodejs\;C:\Program Files\PowerShell\7\;C:\Program Files (x86)\Windows Kits\10\Windows Performance Toolkit\;C:\Program Files (x86)\NVIDIA Corporation\PhysX\Common;C:\Users\sdkik\.local\bin;C:\Users\sdkik\AppData\Local\Microsoft\WindowsApps;C:\Users\sdkik\AppData\Local\Programs\Microsoft VS Code\bin;C:\Users\sdkik\AppData\Local\Python\bin;C:\Users\sdkik\.dotnet\tools;C:\Users\sdkik\AppData\Local\Unity\bin;C:\Users\sdkik\AppData\Local\Microsoft\WinGet\Packages\Google.PlatformTools_Microsoft.Winget.Source_8wekyb3d8bbwe\platform-tools;C:\Users\sdkik\AppData\Roaming\npm;C:\Program Files\Microsoft Visual Studio\18\Community\Common7\IDE\CommonExtensions\Microsoft\CMake\CMake\bin;C:\Program Files\Microsoft Visual Studio\18\Community\Common7\IDE\CommonExtensions\Microsoft\CMake\Ninja;C:\Program Files\Microsoft Visual Studio\18\Community\Common7\IDE\VC\Linux\bin\ConnectionManagerExe;C:\Program Files\Microsoft Visual Studio\18\Community\VC\vcpkg E:\Develop\Projects\dollama\build\src\test_quality_scorer.exe
+
+dollama:scheduler time out (After 30 seconds)
+27/68 dollama:scheduler             TIMEOUT         30.34s   exit status 1
+>>> UBSAN_OPTIONS=halt_on_error=1:abort_on_error=1:print_summary=1:print_stacktrace=1 MSAN_OPTIONS=halt_on_error=1:abort_on_error=1:print_summary=1:print_stacktrace=1 ASAN_OPTIONS=halt_on_error=1:abort_on_error=1:print_summary=1 MALLOC_PERTURB_=209 MESON_TEST_ITERATION=1 PATH=E:\Develop\Projects\dollama\build\src;C:\Program Files\NVIDIA GPU Computing Toolkit\CUDA\v13.3\bin\x64;C:\Users\sdkik\AppData\Local\Python\pythoncore-3.14-64\Lib\site-packages\openvino\libs;C:\Program Files\Microsoft Visual Studio\18\Community\VC\Tools\MSVC\14.51.36231\bin\HostX64\x64;C:\Program Files\Microsoft Visual Studio\18\Community\Common7\IDE\VC\VCPackages;C:\Program Files\Microsoft Visual Studio\18\Community\Common7\IDE\CommonExtensions\Microsoft\TestWindow;C:\Program Files\Microsoft Visual Studio\18\Community\Common7\IDE\CommonExtensions\Microsoft\TeamFoundation\Team Explorer;C:\Program Files\Microsoft Visual Studio\18\Community\MSBuild\Current\bin\Roslyn;C:\Program Files (x86)\Microsoft SDKs\Windows\v10.0A\bin\NETFX 4.8 Tools\x64\;C:\Program Files\Microsoft Visual Studio\18\Community\Common7\IDE\CommonExtensions\Microsoft\FSharp\Tools;C:\Program Files\Microsoft Visual Studio\18\Community\Team Tools\DiagnosticsHub\Collector;C:\Program Files\Microsoft Visual Studio\18\Community\Common7\IDE\Extensions\Microsoft\CodeCoverage.Console;C:\Program Files (x86)\Windows Kits\10\bin\10.0.26100.0\\x64;C:\Program Files (x86)\Windows Kits\10\bin\\x64;C:\Program Files\Microsoft Visual Studio\18\Community\\MSBuild\Current\Bin\amd64;C:\Windows\Microsoft.NET\Framework64\v4.0.30319;C:\Program Files\Microsoft Visual Studio\18\Community\Common7\IDE\;C:\Program Files\Microsoft Visual Studio\18\Community\Common7\Tools\;C:\Program Files\PowerShell\7;C:\Program Files\NVIDIA GPU Computing Toolkit\CUDA\v13.3\bin\x64;C:\Program Files\NVIDIA GPU Computing Toolkit\CUDA\v13.3\bin;C:\WINDOWS\system32;C:\WINDOWS;C:\WINDOWS\System32\Wbem;C:\WINDOWS\System32\WindowsPowerShell\v1.0\;C:\WINDOWS\System32\OpenSSH\;C:\Program Files\NVIDIA Corporation\NVIDIA App\NvDLISR;C:\Program Files\Git\cmd;C:\Program Files\dotnet\;C:\Program Files\NVIDIA Corporation\Nsight Compute 2026.2.0\;C:\Program Files\GitHub CLI\;C:\Program Files\nodejs\;C:\Program Files\PowerShell\7\;C:\Program Files (x86)\Windows Kits\10\Windows Performance Toolkit\;C:\Program Files (x86)\NVIDIA Corporation\PhysX\Common;C:\Users\sdkik\.local\bin;C:\Users\sdkik\AppData\Local\Microsoft\WindowsApps;C:\Users\sdkik\AppData\Local\Programs\Microsoft VS Code\bin;C:\Users\sdkik\AppData\Local\Python\bin;C:\Users\sdkik\.dotnet\tools;C:\Users\sdkik\AppData\Local\Unity\bin;C:\Users\sdkik\AppData\Local\Microsoft\WinGet\Packages\Google.PlatformTools_Microsoft.Winget.Source_8wekyb3d8bbwe\platform-tools;C:\Users\sdkik\AppData\Roaming\npm;C:\Program Files\Microsoft Visual Studio\18\Community\Common7\IDE\CommonExtensions\Microsoft\CMake\CMake\bin;C:\Program Files\Microsoft Visual Studio\18\Community\Common7\IDE\CommonExtensions\Microsoft\CMake\Ninja;C:\Program Files\Microsoft Visual Studio\18\Community\Common7\IDE\VC\Linux\bin\ConnectionManagerExe;C:\Program Files\Microsoft Visual Studio\18\Community\VC\vcpkg E:\Develop\Projects\dollama\build\src\test_scheduler.exe
+
+28/68 dollama:matting               OK              40.65s
+29/68 dollama:bitnet_infer          OK              49.49s
+30/68 dollama:pipeline              OK              55.60s
+31/68 dollama:bitnet                OK              57.44s
+32/68 dollama:wd14                  OK              64.73s
+33/68 dollama:text_conditioner      OK             122.33s
+34/68 dollama:anima_te              OK             132.23s
+35/68 dollama:anima_bf16            OK             134.39s
+36/68 dollama:anima_weights         OK             147.92s
+37/68 dollama:anima_block_parity    FAIL           137.74s   exit status 1
+>>> UBSAN_OPTIONS=halt_on_error=1:abort_on_error=1:print_summary=1:print_stacktrace=1 MSAN_OPTIONS=halt_on_error=1:abort_on_error=1:print_summary=1:print_stacktrace=1 ASAN_OPTIONS=halt_on_error=1:abort_on_error=1:print_summary=1 MESON_TEST_ITERATION=1 PATH=E:\Develop\Projects\dollama\build\src;C:\Program Files\NVIDIA GPU Computing Toolkit\CUDA\v13.3\bin\x64;C:\Users\sdkik\AppData\Local\Python\pythoncore-3.14-64\Lib\site-packages\openvino\libs;C:\Program Files\Microsoft Visual Studio\18\Community\VC\Tools\MSVC\14.51.36231\bin\HostX64\x64;C:\Program Files\Microsoft Visual Studio\18\Community\Common7\IDE\VC\VCPackages;C:\Program Files\Microsoft Visual Studio\18\Community\Common7\IDE\CommonExtensions\Microsoft\TestWindow;C:\Program Files\Microsoft Visual Studio\18\Community\Common7\IDE\CommonExtensions\Microsoft\TeamFoundation\Team Explorer;C:\Program Files\Microsoft Visual Studio\18\Community\MSBuild\Current\bin\Roslyn;C:\Program Files (x86)\Microsoft SDKs\Windows\v10.0A\bin\NETFX 4.8 Tools\x64\;C:\Program Files\Microsoft Visual Studio\18\Community\Common7\IDE\CommonExtensions\Microsoft\FSharp\Tools;C:\Program Files\Microsoft Visual Studio\18\Community\Team Tools\DiagnosticsHub\Collector;C:\Program Files\Microsoft Visual Studio\18\Community\Common7\IDE\Extensions\Microsoft\CodeCoverage.Console;C:\Program Files (x86)\Windows Kits\10\bin\10.0.26100.0\\x64;C:\Program Files (x86)\Windows Kits\10\bin\\x64;C:\Program Files\Microsoft Visual Studio\18\Community\\MSBuild\Current\Bin\amd64;C:\Windows\Microsoft.NET\Framework64\v4.0.30319;C:\Program Files\Microsoft Visual Studio\18\Community\Common7\IDE\;C:\Program Files\Microsoft Visual Studio\18\Community\Common7\Tools\;C:\Program Files\PowerShell\7;C:\Program Files\NVIDIA GPU Computing Toolkit\CUDA\v13.3\bin\x64;C:\Program Files\NVIDIA GPU Computing Toolkit\CUDA\v13.3\bin;C:\WINDOWS\system32;C:\WINDOWS;C:\WINDOWS\System32\Wbem;C:\WINDOWS\System32\WindowsPowerShell\v1.0\;C:\WINDOWS\System32\OpenSSH\;C:\Program Files\NVIDIA Corporation\NVIDIA App\NvDLISR;C:\Program Files\Git\cmd;C:\Program Files\dotnet\;C:\Program Files\NVIDIA Corporation\Nsight Compute 2026.2.0\;C:\Program Files\GitHub CLI\;C:\Program Files\nodejs\;C:\Program Files\PowerShell\7\;C:\Program Files (x86)\Windows Kits\10\Windows Performance Toolkit\;C:\Program Files (x86)\NVIDIA Corporation\PhysX\Common;C:\Users\sdkik\.local\bin;C:\Users\sdkik\AppData\Local\Microsoft\WindowsApps;C:\Users\sdkik\AppData\Local\Programs\Microsoft VS Code\bin;C:\Users\sdkik\AppData\Local\Python\bin;C:\Users\sdkik\.dotnet\tools;C:\Users\sdkik\AppData\Local\Unity\bin;C:\Users\sdkik\AppData\Local\Microsoft\WinGet\Packages\Google.PlatformTools_Microsoft.Winget.Source_8wekyb3d8bbwe\platform-tools;C:\Users\sdkik\AppData\Roaming\npm;C:\Program Files\Microsoft Visual Studio\18\Community\Common7\IDE\CommonExtensions\Microsoft\CMake\CMake\bin;C:\Program Files\Microsoft Visual Studio\18\Community\Common7\IDE\CommonExtensions\Microsoft\CMake\Ninja;C:\Program Files\Microsoft Visual Studio\18\Community\Common7\IDE\VC\Linux\bin\ConnectionManagerExe;C:\Program Files\Microsoft Visual Studio\18\Community\VC\vcpkg MALLOC_PERTURB_=157 E:\Develop\Projects\dollama\build\src\test_anima_block_parity.exe
+――――――――――――――――――――――――――――――――――――― ✀  ―――――――――――――――――――――――――――――――――――――
+Listing only the last 100 lines from a long log.
+[A22-R] b25 uncond k bias head[0:5/0(elem=0.062,g1=0.033) 1:6/0(elem=0.062,g1=0.040) 2:7/1(elem=0.062,g1=0.047) 3:14/0(elem=0.062,g1=0.093) 4:7/1(elem=0.062,g1=0.047) 5:18/1(elem=0.062,g1=0.120) 6:8/0(elem=0.062,g1=0.053) 7:7/0(elem=0.062,g1=0.047) 8:12/1(elem=0.062,g1=0.080) 9:13/0(elem=0.062,g1=0.087) 10:5/0(elem=0.062,g1=0.033) 11:11/0(elem=0.062,g1=0.073) 12:7/0(elem=0.062,g1=0.047) 13:18/0(elem=0.062,g1=0.120) 14:7/0(elem=0.062,g1=0.047) 15:5/0(elem=0.062,g1=0.033)] dhalf[0:72/3(elem=0.500,g1=0.480) 1:78/1(elem=0.500,g1=0.520)] axis(t/h/w)[0:49/2(elem=0.344,g1=0.327) 1:54/1(elem=0.328,g1=0.360) 2:47/1(elem=0.328,g1=0.313)] t[0:150/4(elem=1.000,g1=1.000)] h%8[0:20/1(elem=0.125,g1=0.133) 1:16/0(elem=0.125,g1=0.107) 2:20/1(elem=0.125,g1=0.133) 3:19/0(elem=0.125,g1=0.127) 4:11/1(elem=0.125,g1=0.073) 5:16/0(elem=0.125,g1=0.107) 6:25/0(elem=0.125,g1=0.167) 7:23/1(elem=0.125,g1=0.153)] w%8[0:11/0(elem=0.125,g1=0.073) 1:21/0(elem=0.125,g1=0.140) 2:28/2(elem=0.125,g1=0.187) 3:22/0(elem=0.125,g1=0.147) 4:19/0(elem=0.125,g1=0.127) 5:12/2(elem=0.125,g1=0.080) 6:12/0(elem=0.125,g1=0.080) 7:25/0(elem=0.125,g1=0.167)]
+[A22-GOLD] b25 uncond q_roped vs golden_normed*RoPE(FP32) rel_l2 cpp=2.877e-04 sim_f32out=2.877e-04 (値のみ・判定なし)
+[A22-GOLD] b25 uncond k_roped vs golden_normed*RoPE(FP32) rel_l2 cpp=2.946e-04 sim_f32out=2.946e-04 (値のみ・判定なし)
+[A22-B2] b25 uncond iso attn1 round16(y_f32out) vs y_f16out mismatch=0/8388608 (0.000e+00) max_ulp=0 f16out_unrepresentable=0 B2'=PASS
+[A22-B2] b25 uncond iso attn2 round16(y_f32out) vs y_f16out mismatch=0/8388608 (0.000e+00) max_ulp=0 f16out_unrepresentable=0 B2'=PASS
+[A22-B2] b25 uncond iso ff round16(y_f32out) vs y_f16out mismatch=0/8388608 (0.000e+00) max_ulp=0 f16out_unrepresentable=0 B2'=PASS
+[A22-RRR] b25 uncond premise OK: (a) 経由の q/k_roped は C++ Taps と bit 一致 (math mode は DEFAULT / 自前 handle 2 本)
+[A22-RRR] b25 uncond q gemm a_lib vs b_default mismatch=0/8388608 max_ulp=0
+[A22-RRR] b25 uncond q gemm a_lib vs c_noreduced mismatch=0/8388608 max_ulp=0
+[A22-RRR] b25 uncond q gemm a_lib vs d_f32out_rne mismatch=0/8388608 max_ulp=0
+[A22-RRR] b25 uncond q gemm b_default vs c_noreduced mismatch=0/8388608 max_ulp=0
+[A22-RRR] b25 uncond q gemm b_default vs d_f32out_rne mismatch=0/8388608 max_ulp=0
+[A22-RRR] b25 uncond q gemm c_noreduced vs d_f32out_rne mismatch=0/8388608 max_ulp=0
+[A22-RRR] b25 uncond q roped a_lib R'=IMPL max_r=7.437e+00 vs_cpp_mismatch=0
+[A22-RRR] b25 uncond q roped b_default R'=IMPL max_r=7.437e+00 vs_cpp_mismatch=0
+[A22-RRR] b25 uncond q roped c_noreduced R'=IMPL max_r=7.437e+00 vs_cpp_mismatch=0
+[A22-RRR] b25 uncond q roped d_f32out_rne R'=IMPL max_r=7.437e+00 vs_cpp_mismatch=0
+[A22-RRR] b25 uncond k gemm a_lib vs b_default mismatch=0/8388608 max_ulp=0
+[A22-RRR] b25 uncond k gemm a_lib vs c_noreduced mismatch=0/8388608 max_ulp=0
+[A22-RRR] b25 uncond k gemm a_lib vs d_f32out_rne mismatch=0/8388608 max_ulp=0
+[A22-RRR] b25 uncond k gemm b_default vs c_noreduced mismatch=0/8388608 max_ulp=0
+[A22-RRR] b25 uncond k gemm b_default vs d_f32out_rne mismatch=0/8388608 max_ulp=0
+[A22-RRR] b25 uncond k gemm c_noreduced vs d_f32out_rne mismatch=0/8388608 max_ulp=0
+[A22-RRR] b25 uncond k roped a_lib R'=IMPL max_r=9.988e+00 vs_cpp_mismatch=0
+[A22-RRR] b25 uncond k roped b_default R'=IMPL max_r=9.988e+00 vs_cpp_mismatch=0
+[A22-RRR] b25 uncond k roped c_noreduced R'=IMPL max_r=9.988e+00 vs_cpp_mismatch=0
+[A22-RRR] b25 uncond k roped d_f32out_rne R'=IMPL max_r=9.988e+00 vs_cpp_mismatch=0
+[A22] b25 uncond chained f32out FAIL attn1[A=9.603e-05/3.059e-03 M=8.230e-08/3.934e-08 B1=2.109e-05/5.432e-05 own=9.603e-05 cos=1.000e+00 pv=3.575e-04] attn2[A=4.009e-03/3.749e-02 M=2.194e-07/3.945e-08 B1=2.040e-03/7.238e-03 own=4.009e-03 cos=1.000e+00 pv=1.395e-03] ff[A=3.320e-04/9.402e-03 M=1.271e-07/3.901e-08 B1=1.976e-04/7.099e-04 own=3.320e-04 cos=1.000e+00] delta[B1=3.832e-04/1.383e-03 vs_golden=6.355e-04/2.876e-02] | FAIL:R'.q(IMPL max_r=7.437e+00); FAIL:R'.k(IMPL max_r=9.988e+00)
+[info] b25 uncond chained f32out B2(old,attn1)=ok same=2.109e-05 other=2.412e-04
+[info] b25 uncond chained f32out B2(old,attn2)=n/a
+[info] b25 uncond chained f32out B2(old,ff)=n/a
+[info] b25 uncond chained f32out R(old) q=1.920e-02/3189ulp k=1.735e-02/2353ulp (旧判定: ng)
+[A22] b25 uncond iso f32out FAIL attn1[A=9.603e-05/3.059e-03 M=8.230e-08/3.934e-08 B1=2.109e-05/5.432e-05 own=9.603e-05 cos=1.000e+00 pv=3.575e-04] attn2[A=4.010e-03/3.749e-02 M=2.194e-07/3.945e-08 B1=8.446e-04/2.184e-03 own=4.010e-03 cos=1.000e+00 pv=1.409e-03] ff[A=1.731e-04/9.402e-03 M=1.271e-07/3.901e-08 B1=4.214e-05/1.315e-04 own=1.731e-04 cos=1.000e+00] | FAIL:R'.q(IMPL max_r=7.437e+00); FAIL:R'.k(IMPL max_r=9.988e+00)
+[info] b25 uncond iso f32out B2(old,attn1)=ok same=2.109e-05 other=2.412e-04
+[info] b25 uncond iso f32out B2(old,attn2)=n/a
+[info] b25 uncond iso f32out B2(old,ff)=n/a
+[info] b25 uncond iso f32out R(old) q=1.920e-02/3189ulp k=1.735e-02/2353ulp (旧判定: ng)
+[A22] b25 uncond chained f16out FAIL attn1[A=2.591e-04/3.059e-03 M=8.230e-08/3.934e-08 B1=8.382e-05/2.182e-04 own=2.591e-04 cos=1.000e+00 pv=3.575e-04] attn2[A=4.012e-03/3.749e-02 M=2.194e-07/3.945e-08 B1=2.234e-03/7.868e-03 own=4.012e-03 cos=1.000e+00 pv=1.428e-03] ff[A=4.578e-04/9.402e-03 M=1.271e-07/3.901e-08 B1=2.868e-04/9.940e-04 own=4.578e-04 cos=1.000e+00] delta[B1=5.621e-04/1.982e-03 vs_golden=8.261e-04/2.876e-02] | FAIL:R'.q(IMPL max_r=7.437e+00); FAIL:R'.k(IMPL max_r=9.988e+00)
+[info] b25 uncond chained f16out B2(old,attn1)=ok same=8.382e-05 other=2.411e-04
+[info] b25 uncond chained f16out B2(old,attn2)=n/a
+[info] b25 uncond chained f16out B2(old,ff)=n/a
+[info] b25 uncond chained f16out R(old) q=1.920e-02/3189ulp k=1.735e-02/2353ulp (旧判定: ng)
+[A22] b25 uncond iso f16out FAIL attn1[A=2.591e-04/3.059e-03 M=8.230e-08/3.934e-08 B1=8.382e-05/2.182e-04 own=2.591e-04 cos=1.000e+00 pv=3.575e-04] attn2[A=4.015e-03/3.749e-02 M=2.194e-07/3.945e-08 B1=8.639e-04/2.224e-03 own=4.015e-03 cos=1.000e+00 pv=1.409e-03] ff[A=2.864e-04/9.402e-03 M=1.271e-07/3.901e-08 B1=1.374e-04/3.159e-04 own=2.864e-04 cos=1.000e+00] | FAIL:R'.q(IMPL max_r=7.437e+00); FAIL:R'.k(IMPL max_r=9.988e+00)
+[info] b25 uncond iso f16out B2(old,attn1)=ok same=8.382e-05 other=2.411e-04
+[info] b25 uncond iso f16out B2(old,attn2)=n/a
+[info] b25 uncond iso f16out B2(old,ff)=n/a
+[info] b25 uncond iso f16out R(old) q=1.920e-02/3189ulp k=1.735e-02/2353ulp (旧判定: ng)
+[A22-GOLD] b27 uncond rope_table cos[d]==cos[d+64] bad=0 sin[d]==sin[d+64] bad=0 t_axis_nonidentity=0 (info・T=1 なら 0)
+[A22-R] b27 uncond C++ q/k_roped は chained/iso x f32out/f16out の 4 組で bit 一致
+[A22-R] b27 uncond q R'=IMPL max_r=5.062e+01 n_gt1=1091/8388608 (1.301e-04) n_gt4=107
+[A22-R] b27 uncond q bias head[0:63/4(elem=0.062,g1=0.058) 1:20/1(elem=0.062,g1=0.018) 2:37/5(elem=0.062,g1=0.034) 3:67/4(elem=0.062,g1=0.061) 4:90/4(elem=0.062,g1=0.082) 5:43/5(elem=0.062,g1=0.039) 6:94/9(elem=0.062,g1=0.086) 7:138/22(elem=0.062,g1=0.126) 8:53/6(elem=0.062,g1=0.049) 9:68/10(elem=0.062,g1=0.062) 10:34/2(elem=0.062,g1=0.031) 11:114/12(elem=0.062,g1=0.104) 12:28/1(elem=0.062,g1=0.026) 13:95/12(elem=0.062,g1=0.087) 14:115/9(elem=0.062,g1=0.105) 15:32/1(elem=0.062,g1=0.029)] dhalf[0:609/57(elem=0.500,g1=0.558) 1:482/50(elem=0.500,g1=0.442)] axis(t/h/w)[0:583/69(elem=0.344,g1=0.534) 1:251/16(elem=0.328,g1=0.230) 2:257/22(elem=0.328,g1=0.236)] t[0:1091/107(elem=1.000,g1=1.000)] h%8[0:139/15(elem=0.125,g1=0.127) 1:131/12(elem=0.125,g1=0.120) 2:130/12(elem=0.125,g1=0.119) 3:164/11(elem=0.125,g1=0.150) 4:103/14(elem=0.125,g1=0.094) 5:159/14(elem=0.125,g1=0.146) 6:137/20(elem=0.125,g1=0.126) 7:128/9(elem=0.125,g1=0.117)] w%8[0:109/14(elem=0.125,g1=0.100) 1:124/7(elem=0.125,g1=0.114) 2:120/11(elem=0.125,g1=0.110) 3:124/9(elem=0.125,g1=0.114) 4:120/11(elem=0.125,g1=0.110) 5:211/26(elem=0.125,g1=0.193) 6:147/15(elem=0.125,g1=0.135) 7:136/14(elem=0.125,g1=0.125)]
+[A22-R] b27 uncond k R'=IMPL max_r=6.595e+01 n_gt1=1294/8388608 (1.543e-04) n_gt4=99
+[A22-R] b27 uncond k bias head[0:94/7(elem=0.062,g1=0.073) 1:57/2(elem=0.062,g1=0.044) 2:87/6(elem=0.062,g1=0.067) 3:125/11(elem=0.062,g1=0.097) 4:147/9(elem=0.062,g1=0.114) 5:74/8(elem=0.062,g1=0.057) 6:69/8(elem=0.062,g1=0.053) 7:119/14(elem=0.062,g1=0.092) 8:76/2(elem=0.062,g1=0.059) 9:82/4(elem=0.062,g1=0.063) 10:84/7(elem=0.062,g1=0.065) 11:86/8(elem=0.062,g1=0.066) 12:44/2(elem=0.062,g1=0.034) 13:90/9(elem=0.062,g1=0.070) 14:32/0(elem=0.062,g1=0.025) 15:28/2(elem=0.062,g1=0.022)] dhalf[0:651/46(elem=0.500,g1=0.503) 1:643/53(elem=0.500,g1=0.497)] axis(t/h/w)[0:582/54(elem=0.344,g1=0.450) 1:379/19(elem=0.328,g1=0.293) 2:333/26(elem=0.328,g1=0.257)] t[0:1294/99(elem=1.000,g1=1.000)] h%8[0:166/14(elem=0.125,g1=0.128) 1:168/13(elem=0.125,g1=0.130) 2:160/15(elem=0.125,g1=0.124) 3:164/16(elem=0.125,g1=0.127) 4:140/12(elem=0.125,g1=0.108) 5:177/13(elem=0.125,g1=0.137) 6:180/10(elem=0.125,g1=0.139) 7:139/6(elem=0.125,g1=0.107)] w%8[0:101/11(elem=0.125,g1=0.078) 1:139/8(elem=0.125,g1=0.107) 2:149/9(elem=0.125,g1=0.115) 3:127/9(elem=0.125,g1=0.098) 4:153/11(elem=0.125,g1=0.118) 5:251/26(elem=0.125,g1=0.194) 6:160/7(elem=0.125,g1=0.124) 7:214/18(elem=0.125,g1=0.165)]
+[A22-GOLD] b27 uncond q_roped vs golden_normed*RoPE(FP32) rel_l2 cpp=3.506e-04 sim_f32out=3.505e-04 (値のみ・判定なし)
+[A22-GOLD] b27 uncond k_roped vs golden_normed*RoPE(FP32) rel_l2 cpp=3.603e-04 sim_f32out=3.604e-04 (値のみ・判定なし)
+[A22-B2] b27 uncond iso attn1 round16(y_f32out) vs y_f16out mismatch=0/8388608 (0.000e+00) max_ulp=0 f16out_unrepresentable=0 B2'=PASS
+[A22-B2] b27 uncond iso attn2 round16(y_f32out) vs y_f16out mismatch=0/8388608 (0.000e+00) max_ulp=0 f16out_unrepresentable=0 B2'=PASS
+[A22-B2] b27 uncond iso ff round16(y_f32out) vs y_f16out mismatch=0/8388608 (0.000e+00) max_ulp=0 f16out_unrepresentable=0 B2'=PASS
+[A22-RRR] b27 uncond premise OK: (a) 経由の q/k_roped は C++ Taps と bit 一致 (math mode は DEFAULT / 自前 handle 2 本)
+[A22-RRR] b27 uncond q gemm a_lib vs b_default mismatch=0/8388608 max_ulp=0
+[A22-RRR] b27 uncond q gemm a_lib vs c_noreduced mismatch=0/8388608 max_ulp=0
+[A22-RRR] b27 uncond q gemm a_lib vs d_f32out_rne mismatch=0/8388608 max_ulp=0
+[A22-RRR] b27 uncond q gemm b_default vs c_noreduced mismatch=0/8388608 max_ulp=0
+[A22-RRR] b27 uncond q gemm b_default vs d_f32out_rne mismatch=0/8388608 max_ulp=0
+[A22-RRR] b27 uncond q gemm c_noreduced vs d_f32out_rne mismatch=0/8388608 max_ulp=0
+[A22-RRR] b27 uncond q roped a_lib R'=IMPL max_r=5.062e+01 vs_cpp_mismatch=0
+[A22-RRR] b27 uncond q roped b_default R'=IMPL max_r=5.062e+01 vs_cpp_mismatch=0
+[A22-RRR] b27 uncond q roped c_noreduced R'=IMPL max_r=5.062e+01 vs_cpp_mismatch=0
+[A22-RRR] b27 uncond q roped d_f32out_rne R'=IMPL max_r=5.062e+01 vs_cpp_mismatch=0
+[A22-RRR] b27 uncond k gemm a_lib vs b_default mismatch=0/8388608 max_ulp=0
+[A22-RRR] b27 uncond k gemm a_lib vs c_noreduced mismatch=0/8388608 max_ulp=0
+[A22-RRR] b27 uncond k gemm a_lib vs d_f32out_rne mismatch=0/8388608 max_ulp=0
+[A22-RRR] b27 uncond k gemm b_default vs c_noreduced mismatch=0/8388608 max_ulp=0
+[A22-RRR] b27 uncond k gemm b_default vs d_f32out_rne mismatch=0/8388608 max_ulp=0
+[A22-RRR] b27 uncond k gemm c_noreduced vs d_f32out_rne mismatch=0/8388608 max_ulp=0
+[A22-RRR] b27 uncond k roped a_lib R'=IMPL max_r=6.595e+01 vs_cpp_mismatch=0
+[A22-RRR] b27 uncond k roped b_default R'=IMPL max_r=6.595e+01 vs_cpp_mismatch=0
+[A22-RRR] b27 uncond k roped c_noreduced R'=IMPL max_r=6.595e+01 vs_cpp_mismatch=0
+[A22-RRR] b27 uncond k roped d_f32out_rne R'=IMPL max_r=6.595e+01 vs_cpp_mismatch=0
+[A22] b27 uncond chained f32out FAIL attn1[A=5.935e-05/1.853e-03 M=1.039e-07/4.247e-08 B1=1.849e-05/4.807e-05 own=5.935e-05 cos=1.000e+00 pv=2.727e-04] attn2[A=5.005e-03/3.706e-02 M=1.456e-07/3.073e-08 B1=1.924e-03/6.853e-03 own=5.005e-03 cos=1.000e+00 pv=1.542e-03] ff[A=1.495e-04/5.087e-03 M=1.300e-07/4.270e-08 B1=6.773e-05/2.280e-04 own=1.495e-04 cos=1.000e+00] delta[B1=4.826e-05/1.655e-04 vs_golden=1.245e-04/4.252e-03] | FAIL:R'.q(IMPL max_r=5.062e+01); FAIL:R'.k(IMPL max_r=6.595e+01)
+[info] b27 uncond chained f32out B2(old,attn1)=n/a
+[info] b27 uncond chained f32out B2(old,attn2)=n/a
+[info] b27 uncond chained f32out B2(old,ff)=n/a
+[info] b27 uncond chained f32out R(old) q=1.991e-02/1958ulp k=2.244e-02/7532ulp (旧判定: ng)
+[A22] b27 uncond iso f32out FAIL attn1[A=5.935e-05/1.853e-03 M=1.039e-07/4.247e-08 B1=1.849e-05/4.807e-05 own=5.935e-05 cos=1.000e+00 pv=2.727e-04] attn2[A=5.006e-03/3.706e-02 M=1.456e-07/3.073e-08 B1=7.307e-04/1.871e-03 own=5.006e-03 cos=1.000e+00 pv=1.538e-03] ff[A=7.181e-05/5.087e-03 M=1.300e-07/4.270e-08 B1=2.509e-05/3.286e-05 own=7.181e-05 cos=1.000e+00] | FAIL:R'.q(IMPL max_r=5.062e+01); FAIL:R'.k(IMPL max_r=6.595e+01)
+[info] b27 uncond iso f32out B2(old,attn1)=n/a
+[info] b27 uncond iso f32out B2(old,attn2)=n/a
+[info] b27 uncond iso f32out B2(old,ff)=ok same=2.509e-05 other=2.069e-04
+[info] b27 uncond iso f32out R(old) q=1.991e-02/1958ulp k=2.244e-02/7532ulp (旧判定: ng)
+[A22] b27 uncond chained f16out FAIL attn1[A=2.008e-04/1.853e-03 M=1.039e-07/4.247e-08 B1=7.241e-05/2.043e-04 own=2.008e-04 cos=1.000e+00 pv=2.727e-04] attn2[A=5.013e-03/3.706e-02 M=1.456e-07/3.073e-08 B1=2.207e-03/7.853e-03 own=5.013e-03 cos=1.000e+00 pv=1.554e-03] ff[A=3.171e-04/5.087e-03 M=1.300e-07/4.270e-08 B1=1.857e-04/5.931e-04 own=3.171e-04 cos=1.000e+00] delta[B1=9.726e-05/3.093e-04 vs_golden=2.064e-04/4.252e-03] | FAIL:R'.q(IMPL max_r=5.062e+01); FAIL:R'.k(IMPL max_r=6.595e+01)
+[info] b27 uncond chained f16out B2(old,attn1)=n/a
+[info] b27 uncond chained f16out B2(old,attn2)=n/a
+[info] b27 uncond chained f16out B2(old,ff)=n/a
+[info] b27 uncond chained f16out R(old) q=1.991e-02/1958ulp k=2.244e-02/7532ulp (旧判定: ng)
+[A22] b27 uncond iso f16out FAIL attn1[A=2.008e-04/1.853e-03 M=1.039e-07/4.247e-08 B1=7.241e-05/2.043e-04 own=2.008e-04 cos=1.000e+00 pv=2.727e-04] attn2[A=5.010e-03/3.706e-02 M=1.456e-07/3.073e-08 B1=7.409e-04/1.884e-03 own=5.010e-03 cos=1.000e+00 pv=1.538e-03] ff[A=2.175e-04/5.087e-03 M=1.300e-07/4.270e-08 B1=1.216e-04/1.584e-04 own=2.175e-04 cos=1.000e+00] | FAIL:R'.q(IMPL max_r=5.062e+01); FAIL:R'.k(IMPL max_r=6.595e+01)
+[info] b27 uncond iso f16out B2(old,attn1)=n/a
+[info] b27 uncond iso f16out B2(old,attn2)=n/a
+[info] b27 uncond iso f16out B2(old,ff)=ng same=1.216e-04 other=2.069e-04
+[info] b27 uncond iso f16out R(old) q=1.991e-02/1958ulp k=2.244e-02/7532ulp (旧判定: ng)
+[A22] SUMMARY combos=32 pass=0 hold=0 fail=32 rrr_problem=0
+――――――――――――――――――――――――――――――――――――――――――――――――――――――――――――――――――――――――――――――
+
+38/68 dollama:timeembed             OK               0.32s
+39/68 dollama:layernorm             OK               0.42s
+40/68 dollama:activation            OK               0.78s
+41/68 dollama:device_arena_pool_off OK               0.40s
+42/68 dollama:device_arena          OK               0.55s
+43/68 dollama:geglu                 OK               1.07s
+44/68 dollama:elementwise           OK               1.22s
+45/68 dollama:rms_norm_rows         OK               1.03s
+46/68 dollama:ln_modulate           OK               1.10s
+47/68 dollama:rope_apply            OK               1.17s
+48/68 dollama:dit_misc              OK               1.20s
+49/68 dollama:bias_add              OK               1.59s
+50/68 dollama:groupnorm             OK               2.94s
+51/68 dollama:gated_residual_add    OK               3.07s
+52/68 dollama:attention             OK               6.10s
+53/68 dollama:gemm_f32out           OK               8.14s
+54/68 dollama:attention_fast        OK              10.04s
+55/68 dollama:gemm                  OK              11.19s
+56/68 dollama:conv2d                OK              13.27s
+57/68 dollama:conv2d_batch_on       OK              14.10s
+58/68 dollama:vae_decode            OK              15.65s
+59/68 dollama:unet                  OK              47.78s
+60/68 dollama:unet_fast             OK              14.23s
+61/68 dollama:lora_runtime          OK               0.32s
+62/68 dollama:diffusion             OK              42.44s
+63/68 dollama:diffusion_batch2      OK              67.30s
+64/68 dollama:pipeline_generator    OK               7.29s
+65/68 dollama:bitnet_gpu            OK               8.58s
+66/68 dollama:txt2img               OK              55.44s
+67/68 dollama:http                  OK               0.94s
+68/68 dollama:cli_generate          OK               8.82s
+
+Summary of Failures:
+
+26/68 dollama:quality_scorer        TIMEOUT         30.89s   exit status 1
+27/68 dollama:scheduler             TIMEOUT         30.34s   exit status 1
+37/68 dollama:anima_block_parity    FAIL           137.74s   exit status 1
+
+Ok:                65  
+Fail:              1   
+Timeout:           2   
+
+Full log written to E:\Develop\Projects\dollama\build\meson-logs\testlog.txt

@@ -1,0 +1,4 @@
+s3_compile exit=0 elapsed_s=8.5 peak_ws_GB=0.27 gpu_peak_MiB=608
+s3_meson_all exit=1 elapsed_s=573.3 peak_ws_GB=4.3 gpu_peak_MiB=12925
+s3_qs_single exit=0 elapsed_s=3.2 peak_ws_GB=0 gpu_peak_MiB=620
+s3_parity_single exit=1 elapsed_s=182.2 peak_ws_GB=4.3 gpu_peak_MiB=5647
