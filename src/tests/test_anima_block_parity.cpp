@@ -381,7 +381,8 @@ ComboResult judge_combo(const Phase& ph, int b, const BlockData& d, const RulerB
             const Metric ff    = measure<float, float>(g, ysm, yso, kS, kC, all);  // 模擬 同方式 vs 他方式
             if (!std::isfinite(nfl) || !std::isfinite(nfl_o))
             {
-                r.add(Verdict::Fail, "B2.nfloor_missing(" + n + ")");
+                // 旧 B2 は合否から外した (D2)。N_floor の欠損は B1 側で FAIL になる。
+                r.sub_lines.push_back("[info] " + combo_tag(r) + " B2(old," + n + ")=nfloor_missing");
             }
             else if (b2_applicable(ff.rel_l2, std::max(nfl, nfl_o)))
             {
@@ -540,6 +541,11 @@ struct Dumper
         {
             return;
         }
+        if (entries.empty())
+        {
+            std::cout << "[A22-DUMP] entries 0 のため index.json は書かない (abort か未実行)\n";
+            return;
+        }
         const std::filesystem::path f = dir / "index.json";
         if (std::filesystem::exists(f))
         {
@@ -552,7 +558,14 @@ struct Dumper
         j["estimated_bytes"] = estimate;
         j["written_bytes"]   = bytes;
         j["entries"]         = entries;
-        std::ofstream(f) << j.dump(1) << "\n";
+        std::ofstream o(f, std::ios::binary);
+        o << j.dump(1) << "\n";
+        o.close();
+        if (!o)
+        {
+            errors.push_back("index.json の書き込みに失敗: " + f.string());
+            return;
+        }
         std::cout << "[A22-DUMP] index.json entries=" << entries.size() << " written=" << bytes << " bytes\n";
     }
 };

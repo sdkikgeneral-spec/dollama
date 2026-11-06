@@ -279,14 +279,16 @@ void test_rprime()
         check(judge_rprime(e) == RPrime::Premise, "比率 1e-5 ちょうどは PREMISE (<=)");
         e.add(1.5, 0, 0, 0);  // 2 件 / 100001 > 1e-5
         check(judge_rprime(e) == RPrime::Mid, "比率 > 1e-5 は MID");
-        RStats f(16, 1);
-        f.add(2.0000001, 0, 0, 0);
-        check(judge_rprime(f) == RPrime::Mid, "max r が 2 をわずかに超えると MID");
-        RStats g(16, 1);
+        // max r の境界は、割合条件が効かない大母集団 (r=0.5 が 100000 件) に 1 件足して突く
+        RStats f = a;
+        f.add(std::nextafter(2.0, 3.0), 0, 0, 0);
+        check(f.n_gt1 == 1 && f.max_r > 2.0 && judge_rprime(f) == RPrime::Mid, "max r が 2 をわずかに超えると MID (比率は 1e-5 以下)");
+        RStats g = a;
         g.add(4.0, 0, 0, 0);
         check(g.n_gt4 == 0 && judge_rprime(g) == RPrime::Mid, "r = 4 ちょうどは IMPL でない (MID)");
-        g.add(std::nextafter(4.0, 5.0), 0, 0, 0);
-        check(g.n_gt4 == 1 && judge_rprime(g) == RPrime::Impl, "r > 4 が 1 件で IMPL");
+        RStats g2 = a;
+        g2.add(std::nextafter(4.0, 5.0), 0, 0, 0);
+        check(g2.n_gt4 == 1 && judge_rprime(g2) == RPrime::Impl, "r > 4 が 1 件で IMPL");
         check(judge_rprime(RStats(16, 1)) == RPrime::Impl, "要素 0 件は IMPL");
         RStats h(16, 1);
         h.add(std::numeric_limits<double>::infinity(), 0, 0, 0);
