@@ -378,6 +378,90 @@ inline bool judge_r(const UlpStat& st)
 }
 
 // ----------------------------------------------------------------
+// RoPE 単体の独立検証 (事前登録 2 の (1)・CUDA 非依存の純関数)
+// ----------------------------------------------------------------
+// double -> FP16 (RNE)。float を経由しない (二重丸めを避ける)。非有限: NaN -> 0x7e00 / 範囲超過 -> inf。
+inline uint16_t double_to_f16_rne(double v)
+{
+    if (std::isnan(v))
+    {
+        return 0x7e00;
+    }
+    const uint16_t sign = std::signbit(v) ? 0x8000 : 0;
+    const double   a    = std::fabs(v);
+    if (a >= 65520.0)  // 65504 と 65536 の中点 (偶数側 = inf) 以上
+    {
+        return static_cast<uint16_t>(sign | 0x7c00);
+    }
+    if (a < std::ldexp(1.0, -14))  // 副正規数 (刻みは 2^-24・nearbyint は既定の最近接偶数丸め)
+    {
+        const double q = std::nearbyint(std::ldexp(a, 24));  // 1024 になれば最小正規数のビット列と一致する
+        return static_cast<uint16_t>(sign | static_cast<uint16_t>(q));
+    }
+    int    e = std::ilogb(a);                                // -14..15
+    double t = std::nearbyint(std::ldexp(a, 10 - e));        // [1024, 2048]
+    if (t >= 2048.0)
+    {
+        t = 1024.0;
+        ++e;
+    }
+    if (e > 15)
+    {
+        return static_cast<uint16_t>(sign | 0x7c00);
+    }
+    return static_cast<uint16_t>(sign | static_cast<uint16_t>((e + 15) << 10) | static_cast<uint16_t>(static_cast<int>(t) - 1024));
+}
+
+struct RopeCheckStat
+{
+    size_t n         = 0;
+    size_t mismatch  = 0;  // ビットが違う要素数
+    int    max_ulp   = 0;
+    size_t n_ge2ulp  = 0;  // 差が 2 ulp 以上の要素数
+    bool   pass() const { return n > 0 && n_ge2ulp == 0; }
+};
+
+// RoPE 前の q/k_normed (FP16 [H,S,Dh]) を double で回転し、RNE で FP16 に丸めて kernel 出力 roped と比べる。
+// 規約は rope_apply.cu:33-43 と同じ: y_d = a*c0 - b*s0 / y_{d+Dh/2} = b*c1 + a*s1 (c0=cs[s,d]・c1=cs[s,d+Dh/2]・a=x[d]・b=x[d+Dh/2])。
+inline RopeCheckStat rope_check_double(const uint16_t* normed, const uint16_t* roped, const float* cs, const float* sn, int H, int S, int Dh)
+{
+    RopeCheckStat st;
+    const int     half = Dh / 2;
+    for (int h = 0; h < H; ++h)
+    {
+        for (int s = 0; s < S; ++s)
+        {
+            const size_t base = (static_cast<size_t>(h) * S + s) * Dh;
+            const size_t tb   = static_cast<size_t>(s) * Dh;
+            for (int d = 0; d < half; ++d)
+            {
+                const double a  = static_cast<double>(f16_to_f32(normed[base + d]));
+                const double b  = static_cast<double>(f16_to_f32(normed[base + d + half]));
+                const double y0 = a * static_cast<double>(cs[tb + d]) - b * static_cast<double>(sn[tb + d]);
+                const double y1 = b * static_cast<double>(cs[tb + d + half]) + a * static_cast<double>(sn[tb + d + half]);
+                const uint16_t r[2] = {double_to_f16_rne(y0), double_to_f16_rne(y1)};
+                for (int k = 0; k < 2; ++k)
+                {
+                    const uint16_t got = roped[base + d + k * half];
+                    ++st.n;
+                    if (got != r[k])
+                    {
+                        ++st.mismatch;
+                        const int u = half_ulp_distance(got, r[k]);
+                        st.max_ulp  = std::max(st.max_ulp, u);
+                        if (u >= 2)
+                        {
+                            ++st.n_ge2ulp;
+                        }
+                    }
+                }
+            }
+        }
+    }
+    return st;
+}
+
+// ----------------------------------------------------------------
 // R' (RoPE 後 q/k・2026-11-06 決裁 D1) と B2' (D2) の純関数
 // ----------------------------------------------------------------
 // 旧 R (不一致率 <= 2% かつ最大 2 ulp) は判定から外し [info] 表示だけにする (judge_r / compare_half は残す)。

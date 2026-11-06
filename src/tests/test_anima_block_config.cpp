@@ -507,6 +507,78 @@ void test_json()
     fs::remove_all(dir, ec);
 }
 
+// ---- RoPE 単体検証の純関数 (事前登録 2 の (1)) ----
+void test_rope_check()
+{
+    // double -> FP16 RNE: float 経路 (f32_to_f16_rne) と、厳密に float で表せる値で一致する
+    for (float x : {0.0f, -0.0f, 1.0f, -1.5f, 0.333251953125f, 65504.0f, 6.1035156e-05f, 5.9604645e-08f, 3.0e-05f})
+    {
+        check(double_to_f16_rne(static_cast<double>(x)) == f32_to_f16_rne(x), "double_to_f16_rne は float 経路と一致 x=" + std::to_string(x));
+    }
+    // 中点の偶数丸め: 1 + 2^-11 は 1.0 へ・1 + 3*2^-11 は 1 + 2^-9 へ
+    check(double_to_f16_rne(1.0 + std::ldexp(1.0, -11)) == 0x3c00, "中点は偶数 (下) へ");
+    check(double_to_f16_rne(1.0 + 3.0 * std::ldexp(1.0, -11)) == 0x3c02, "中点は偶数 (上) へ");
+    check(double_to_f16_rne(1.0 + std::ldexp(1.0, -11) + std::ldexp(1.0, -40)) == 0x3c01, "中点を僅かに超えれば上へ (float 経由だと潰れる値)");
+    check(double_to_f16_rne(65520.0) == 0x7c00 && double_to_f16_rne(65519.0) == 0x7bff, "65520 は inf・65519 は 65504");
+    check(double_to_f16_rne(std::ldexp(1.0, -25)) == 0x0000 && double_to_f16_rne(std::ldexp(1.5, -25)) == 0x0001, "副正規の最小側");
+    check(double_to_f16_rne(std::ldexp(1023.5, -24)) == 0x0400, "副正規 -> 最小正規数へ繰り上がり (1023.5 は偶数 1024 へ)");
+    check(double_to_f16_rne(-2.0) == 0xc000, "負");
+
+    // 小さな入力 H=1, S=2, Dh=4 (half=2)
+    const int H = 1, S = 2, Dh = 4;
+    const std::vector<float> cs_id(S * Dh, 1.0f), sn_id(S * Dh, 0.0f);
+    std::vector<uint16_t>    x(H * S * Dh);
+    for (size_t i = 0; i < x.size(); ++i)
+    {
+        x[i] = f32_to_f16_rne(0.37f * static_cast<float>(i) - 1.1f);
+    }
+    // 恒等回転 (cos=1, sin=0) で bit 一致
+    RopeCheckStat id = rope_check_double(x.data(), x.data(), cs_id.data(), sn_id.data(), H, S, Dh);
+    check(id.n == 8 && id.mismatch == 0 && id.max_ulp == 0 && id.n_ge2ulp == 0 && id.pass(), "恒等回転は bit 一致");
+
+    // 既知の角度: s=0 は恒等・s=1 は 90 度 (cos=0, sin=1) -> y_d = -b, y_{d+half} = a
+    std::vector<float> cs(S * Dh, 1.0f), sn(S * Dh, 0.0f);
+    for (int d = 0; d < Dh; ++d)
+    {
+        cs[Dh + d] = 0.0f;
+        sn[Dh + d] = 1.0f;
+    }
+    std::vector<uint16_t> y = x;
+    for (int d = 0; d < Dh / 2; ++d)
+    {
+        const uint16_t a = x[Dh + d], b = x[Dh + d + Dh / 2];
+        y[Dh + d]            = static_cast<uint16_t>(b ^ 0x8000);  // -b
+        y[Dh + d + Dh / 2]   = a;
+    }
+    check(rope_check_double(x.data(), y.data(), cs.data(), sn.data(), H, S, Dh).mismatch == 0, "90 度回転は手計算 (-b, a) と一致");
+    // 30 度 (cos=sqrt3/2・sin=1/2 を float で与える): 手計算を double で別に書いて RNE した値と一致
+    {
+        const float c = 0.8660254f, sv = 0.5f;
+        std::vector<float> c3(S * Dh, c), s3(S * Dh, sv);
+        std::vector<uint16_t> z(x.size());
+        for (int s = 0; s < S; ++s)
+        {
+            for (int d = 0; d < Dh / 2; ++d)
+            {
+                const double a = f16_to_f32(x[s * Dh + d]), b = f16_to_f32(x[s * Dh + d + Dh / 2]);
+                z[s * Dh + d]            = double_to_f16_rne(a * static_cast<double>(c) - b * static_cast<double>(sv));
+                z[s * Dh + d + Dh / 2]   = double_to_f16_rne(b * static_cast<double>(c) + a * static_cast<double>(sv));
+            }
+        }
+        check(rope_check_double(x.data(), z.data(), c3.data(), s3.data(), H, S, Dh).mismatch == 0, "既知角度 (30 度) は手計算と一致");
+        // 1 ulp ずらす -> mismatch=1・max_ulp=1・n_ge2ulp=0・pass
+        std::vector<uint16_t> z1 = z;
+        z1[3] = static_cast<uint16_t>(z1[3] + 1);
+        const RopeCheckStat s1 = rope_check_double(x.data(), z1.data(), c3.data(), s3.data(), H, S, Dh);
+        check(s1.mismatch == 1 && s1.max_ulp == 1 && s1.n_ge2ulp == 0 && s1.pass(), "1 ulp ずらすと mismatch=1・max_ulp=1 (PASS)");
+        // 2 ulp ずらす -> n_ge2ulp=1・FAIL
+        std::vector<uint16_t> z2 = z;
+        z2[5] = static_cast<uint16_t>(z2[5] + 2);
+        const RopeCheckStat s2 = rope_check_double(x.data(), z2.data(), c3.data(), s3.data(), H, S, Dh);
+        check(s2.mismatch == 1 && s2.max_ulp == 2 && s2.n_ge2ulp == 1 && !s2.pass(), "2 ulp ずらすと n_ge2ulp=1 (FAIL)");
+    }
+}
+
 }  // namespace
 
 int main()
@@ -517,6 +589,7 @@ int main()
     test_sha256();
     test_judges();
     test_rprime();
+    test_rope_check();
     test_json();
     if (g_fail == 0)
     {

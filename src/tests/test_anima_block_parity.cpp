@@ -23,6 +23,7 @@
 //   B2' : 同じ iso 入力で round16_RNE(y_f32out) vs y_f16out (最大 <= 1 ulp かつ表現可能)。旧 B2 は [info] 表示のみ。
 //   [A22-RRR]: cuBLAS reduced-precision reduction の切り分け (attn1 前半を公開 launch 関数で組み直し・射程は射影 GEMM のみ 4 変種)。表示のみ。
 //   [A22-GOLD]: golden RoPE 表の関係 assert と、golden の q/k_normed を FP32 で回転した参照に対する rel_l2 (値のみ)。
+//   [A22-ROPE]: RoPE 単体の独立検証 (事前登録 2 の (1))。(a) の RoPE 直前 q/k_normed をホスト double で回転 -> RNE -> kernel 出力と比較。全要素 <=1 ulp で PASS・FAIL は 4 組の [A22] 行へ反映。
 //   DOLLAMA_A22_DUMP_DIR 設定時のみ生ダンプ (.bin + index.json)。未設定なら一切書かない。既存ファイルがあれば上書きせず FAIL。
 #include "infer/anima_block.hpp"
 #include "infer/anima_weights.hpp"
@@ -472,12 +473,12 @@ struct Dumper
     uint64_t                 estimate = 0;
     std::vector<std::string> errors;
 
-    // 見積り: (block,phase) 8 組 x {q,k} x (C++ + 変種 a-d の 5 本) の FP16 [H,S,Dh] + 32 組 x 3 枝の y (FP32 [S,C])。
+    // 見積り: (block,phase) 8 組 x {q,k} x (C++ + 変種 a-d の 5 本 + q/k_normed (a) 1 本) の FP16 [H,S,Dh] + 32 組 x 3 枝の y (FP32 [S,C])。
     static uint64_t estimate_bytes()
     {
         const uint64_t roped = static_cast<uint64_t>(kH) * kS * kDh * 2;
         const uint64_t y     = static_cast<uint64_t>(kS) * kC * 4;
-        return 8ull * 2ull * 5ull * roped + 32ull * 3ull * y;
+        return 8ull * 2ull * 6ull * roped + 32ull * 3ull * y;
     }
 
     // 初期化。失敗 (既存 index.json・作れない) は例外。
@@ -660,12 +661,20 @@ std::string bname(int b, const std::string& ph)
 }
 
 // RRR の変種 1 本: GEMM 出力 (FP16・デバイス) から qk-norm -> split_heads -> RoPE まで回して host へ。
-void finish_qk(const __half* gemm_out, const __half* wnorm, const float* d_cos, const float* d_sin, __half* work, __half* heads, std::vector<uint16_t>& roped)
+// normed が非 null なら、RoPE を掛ける直前の q/k_normed (FP16・split_heads 後の [H,S,Dh]) もホストへ取る。
+void finish_qk(const __half* gemm_out, const __half* wnorm, const float* d_cos, const float* d_sin, __half* work, __half* heads, std::vector<uint16_t>& roped,
+               std::vector<uint16_t>* normed = nullptr)
 {
     const size_t SC = static_cast<size_t>(kS) * kC;
     PAR_CUDA(cudaMemcpy(work, gemm_out, SC * sizeof(__half), cudaMemcpyDeviceToDevice));
     launch_rms_norm_rows_f16(work, wnorm, work, static_cast<long long>(kS) * kH, kDh, 1e-5f);  // anima_block.cpp の eps_qk と同じ
     launch_split_heads_b(work, heads, 1, kS, kH, kDh);
+    if (normed != nullptr)
+    {
+        PAR_CUDA(cudaDeviceSynchronize());
+        normed->resize(static_cast<size_t>(kH) * kS * kDh);
+        PAR_CUDA(cudaMemcpy(normed->data(), heads, normed->size() * sizeof(uint16_t), cudaMemcpyDeviceToHost));  // RoPE 直前の q/k_normed
+    }
     launch_rope_apply_f16(heads, d_cos, d_sin, 1, kH, kS, kDh, kDh / 2);
     PAR_CUDA(cudaDeviceSynchronize());
     roped.resize(static_cast<size_t>(kH) * kS * kDh);
@@ -748,6 +757,7 @@ void run_rrr(const AnimaWeights& w, const BlockData& d, const CppRun& cr, int b,
 
     std::vector<uint16_t> proj[4][2];   // GEMM 直後の FP16 (ホスト)
     std::vector<uint16_t> roped[4][2];  // 最後まで回した RoPE 後
+    std::vector<uint16_t> normed_a[2];  // (a) の RoPE 直前 q/k_normed (事前登録 2 の (1) 用)
     for (int q = 0; q < 2; ++q)
     {
         launch_gemm_fp16(d_h.p, wmat[q], d_proj[0][q]->p, kS, kC, kC, 1.0f, 0.0f, false, true);   // (a)
@@ -769,7 +779,7 @@ void run_rrr(const AnimaWeights& w, const BlockData& d, const CppRun& cr, int b,
         {
             proj[v][q].resize(SC);
             PAR_CUDA(cudaMemcpy(proj[v][q].data(), d_proj[v][q]->p, SC * sizeof(uint16_t), cudaMemcpyDeviceToHost));
-            finish_qk(d_proj[v][q]->p, wnrm[q], d_cos.p, d_sin.p, d_work.p, d_heads.p, roped[v][q]);
+            finish_qk(d_proj[v][q]->p, wnrm[q], d_cos.p, d_sin.p, d_work.p, d_heads.p, roped[v][q], v == 0 ? &normed_a[q] : nullptr);
         }
     }
 
@@ -789,6 +799,18 @@ void run_rrr(const AnimaWeights& w, const BlockData& d, const CppRun& cr, int b,
         return;
     }
     g.lines.push_back(tag + " premise OK: (a) 経由の q/k_roped は C++ Taps と bit 一致 (math mode は DEFAULT / 自前 handle 2 本)");
+
+    // RoPE 単体の独立検証 (事前登録 2 の (1)): (a) の q/k_normed をホスト double で回転 -> RNE -> kernel 出力 (= Taps と bit 一致) と比較。
+    for (int q = 0; q < 2; ++q)
+    {
+        const RopeCheckStat rs = rope_check_double(normed_a[q].data(), roped[0][q].data(), d.rcos.data(), d.rsin.data(), kH, kS, kDh);
+        g.lines.push_back("[A22-ROPE] " + bname(b, ph) + " " + qk[q] + " mismatch=" + std::to_string(rs.mismatch) + "/" + std::to_string(rs.n) + " max_ulp=" +
+                          std::to_string(rs.max_ulp) + " n_ge2ulp=" + std::to_string(rs.n_ge2ulp) + " ROPE=" + (rs.pass() ? "PASS" : "FAIL"));
+        if (!rs.pass())
+        {
+            g.add(Verdict::Fail, std::string("ROPE(") + qk[q] + " max_ulp=" + std::to_string(rs.max_ulp) + " n_ge2ulp=" + std::to_string(rs.n_ge2ulp) + ")");
+        }
+    }
 
     for (int q = 0; q < 2; ++q)
     {
@@ -836,6 +858,9 @@ void run_rrr(const AnimaWeights& w, const BlockData& d, const CppRun& cr, int b,
         {
             dump.put(base + vname[v], "float16", {static_cast<size_t>(kH), static_cast<size_t>(kS), static_cast<size_t>(kDh)}, roped[v][q].data(), HN * 2);
         }
+        // RoPE 直前の q/k_normed (a)。命名は roped と同形式
+        dump.put("b" + std::to_string(b) + "_" + ph + "_attn1_" + qk[q] + "_normed_a_lib", "float16", {static_cast<size_t>(kH), static_cast<size_t>(kS), static_cast<size_t>(kDh)},
+                 normed_a[q].data(), HN * 2);
     }
 }
 
