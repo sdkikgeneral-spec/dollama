@@ -18,13 +18,13 @@
 - ライセンス: CircleStone Labs Non-Commercial License v1.2 + NVIDIA Open Model License。個人研究で研究利用可
   (`THIRD_PARTY_NOTICES.md` §2 の Anima 行)。
 
-## 2. 段一覧 (状態は 2026-10-27 時点・A1 行と A2 行の A2-P R-a / R-b0 / R-b0b / 波 2・P6・R-b①・R-b② 分と枝出力・uncond 標本の決裁のみ 2026-10-30 追記)
+## 2. 段一覧 (状態は 2026-10-27 時点・A1 行と A2 行の A2-P R-a / R-b0 / R-b0b / 波 2・P6・R-b①・R-b② 分と枝出力・uncond 標本の決裁のみ 2026-10-30 追記・A2 行の A2-2 結果と診断段のみ 2026-11-06 追記)
 
 | 段 | 内容 | 状態 |
 |---|---|---|
 | A0 | 参照 golden ダンプ (FP32) + 活性値表 + VAE conv3d→conv2d 検証 | ✅ 完了 (研究機実走 2026-10-22/23・スクリプト `b605f2a`・ログ `30a7a61`) |
 | A1 | Qwen3 TE の OV IR 変換 + NPU/iGPU/CPU ベンチ + tokenizer 変換 | ✅ 完了 (2026-10-30)。変換・ベンチは 2026-10-22/23 (同上)。C++ グルー (`anima_text_tokenizer.hpp`・`qwen3_encoder.hpp`) と test_anima_te は `0c97dc5`・`c33ce9b` で実装し、研究機 (HEAD `c33ce9b`) で T1〜T4 PASS・meson test 63/63 OK (§4.4)。**A5 へ送る残件あり** (改行の扱い・n==L の拒否・L=64・NPU→CPU 退避・空 prompt の C++ 経路の突合 = §4.4「残件」)。旧記述「C++ グルー・test_anima_te は未着手 (計画上は A1 に含む)。グルーは A2 計画に含まれず未割当」は 2026-10-30 にユーザーが A2 と並行で進めると決めて解消 (依頼者申告・計画ファイルは repo 外) |
-| A2 | DiT 部品カーネル (A2-0 → A0' ∥ A2-1 → A2-2 → A2-3) | **A2 計画 = 2026-10-23 ユーザー承認** (依頼者申告・承認の一次記録は repo 外)。**A2-0 / A0' / A2-1 は研究機実走済 (2026-10-27・§5.1)**・A2-0 の期待「0 化 0 件」は未充足。**A2-2 は未着手** (parity ハーネス未実装・A2-2 計画自体は 10-23 承認済みだが、2026-10-27 の A2 レビュー (§5.2) で物差し・部品の不足が指摘されたため (部品不足はソース確認済み・物差しの不足はレビューの算術 + 推測 + 判断)、先に準備段 A2-P (§5.3・2026-10-27 承認・実装中) を行い、その後ハーネス設計案をユーザーに提示してから着手)。A2-P のうち R-a (P1 物差し・P2 名前対応表の研究機実走) は済 = P1 FP32 恒等式 PASS・P2 685/685 bit 一致 PASS・P6 は「要」と判定され未実施 (§5.3「結果」・スクリプト `ef510d9`・ログ `93ece21`)。R-b の途中確認 R-b0 (K1〜K4・K6 = `8b1f92c` のビルド + meson test) は済 = 62 本中 OK 61 / FAIL 1 (groupnorm の multi-block 帯域ゲート 244.173 < 300 GB/s・単独再実行は OK)・K 部品の test は全 OK・K6 の golden 突合は別走で合格 (golden_a2 / golden の 2 本とも max\|diff\| 2.08616e-06 ≤ 目安 1e-5)。ただし K2 の「B=1 旧口と新口 bit 一致」は R-b0 時点では自己比較で未検証だった → コードレビュー指摘の是正 3 本 (`e839f7b`・`89aaa9f`・`c777281`) 後の再実走 R-b0b で 7c9462e 凍結カーネルとの bit 一致を検証済み・meson test 62/62 OK・**R-b は未完了** (§5.3「結果」R-b0 / R-b0b・ログ `docs/logs/anima-a2/prep/rb0/`・`rb0b/`)。本書 = A2-3 の前半。 → 2026-10-30 追記: 波 2 (`0fda0b2` P6 用・`6848b21` K5・`c547487` P3〜P5) を実装し研究機で実走 = **P6**: step0 cond の in-graph 最大がオフライン値と一致・全体の最大 216.7466 は **step0 uncond** (A2-2 の標本 = step0 cond はこの入力を含まない・uncond を標本に足すか (P6 の副産物 golden の追加) は**ユーザー決裁で未決**・§5.3「結果」P6) / **R-b①** (HEAD `6848b21`): meson test 66/66 OK・K5 実重み件数 (全体値) が A2-0 と一致 / **R-b②** (HEAD `c547487`・CPU): P3 ① ② PASS (両案とも全 12 枝)・P4 PASS・P5 slim VALID。 **A2-P の作業は完了** (§5.3 冒頭と「結果」末尾の完了判断)。上の「R-b は未完了」「実装中」は当時の記録。**未決の決裁 (ユーザー) = 枝出力 FP16 / FP32 の決定・P6 の uncond 標本を A2-2 に含めるか**・次 = A2-2 ハーネス設計案の提示 (A2-2 は未着手のまま)。 → 2026-10-30 ユーザー決裁 2 件 (ユーザーがメインセッションに直接回答・依頼者申告・一次記録は repo 外): ① **枝出力は FP16 / FP32 を設定で切り替え可能にし、既定は FP32 (scheme_f32out)**・A5 で 1 枚生成が出たら両設定で画質・速度を比べて既定を見直す ② **step0 uncond を A2-2 の標本に含める** (新 golden `models/anima/golden_a2u/` を正典に追加・既存は置き換えない)。A2-2 ハーネス設計案も同日ユーザー承認 (依頼者申告・計画ファイルは repo 外)。詳細は §5.3「決裁点」の 2 つ目の注記。上の「未決の決裁 = …」「次 = 設計案の提示」は当時の記録。A2-2 は承認済み・着手 (A2-2 の実装は HEAD `4e24cc7` (git 管理下) には無い・作業ツリーの未 commit 変更は対象外) |
+| A2 | DiT 部品カーネル (A2-0 → A0' ∥ A2-1 → A2-2 → A2-3) | **A2 計画 = 2026-10-23 ユーザー承認** (依頼者申告・承認の一次記録は repo 外)。**A2-0 / A0' / A2-1 は研究機実走済 (2026-10-27・§5.1)**・A2-0 の期待「0 化 0 件」は未充足。**A2-2 は未着手** (parity ハーネス未実装・A2-2 計画自体は 10-23 承認済みだが、2026-10-27 の A2 レビュー (§5.2) で物差し・部品の不足が指摘されたため (部品不足はソース確認済み・物差しの不足はレビューの算術 + 推測 + 判断)、先に準備段 A2-P (§5.3・2026-10-27 承認・実装中) を行い、その後ハーネス設計案をユーザーに提示してから着手)。A2-P のうち R-a (P1 物差し・P2 名前対応表の研究機実走) は済 = P1 FP32 恒等式 PASS・P2 685/685 bit 一致 PASS・P6 は「要」と判定され未実施 (§5.3「結果」・スクリプト `ef510d9`・ログ `93ece21`)。R-b の途中確認 R-b0 (K1〜K4・K6 = `8b1f92c` のビルド + meson test) は済 = 62 本中 OK 61 / FAIL 1 (groupnorm の multi-block 帯域ゲート 244.173 < 300 GB/s・単独再実行は OK)・K 部品の test は全 OK・K6 の golden 突合は別走で合格 (golden_a2 / golden の 2 本とも max\|diff\| 2.08616e-06 ≤ 目安 1e-5)。ただし K2 の「B=1 旧口と新口 bit 一致」は R-b0 時点では自己比較で未検証だった → コードレビュー指摘の是正 3 本 (`e839f7b`・`89aaa9f`・`c777281`) 後の再実走 R-b0b で 7c9462e 凍結カーネルとの bit 一致を検証済み・meson test 62/62 OK・**R-b は未完了** (§5.3「結果」R-b0 / R-b0b・ログ `docs/logs/anima-a2/prep/rb0/`・`rb0b/`)。本書 = A2-3 の前半。 → 2026-10-30 追記: 波 2 (`0fda0b2` P6 用・`6848b21` K5・`c547487` P3〜P5) を実装し研究機で実走 = **P6**: step0 cond の in-graph 最大がオフライン値と一致・全体の最大 216.7466 は **step0 uncond** (A2-2 の標本 = step0 cond はこの入力を含まない・uncond を標本に足すか (P6 の副産物 golden の追加) は**ユーザー決裁で未決**・§5.3「結果」P6) / **R-b①** (HEAD `6848b21`): meson test 66/66 OK・K5 実重み件数 (全体値) が A2-0 と一致 / **R-b②** (HEAD `c547487`・CPU): P3 ① ② PASS (両案とも全 12 枝)・P4 PASS・P5 slim VALID。 **A2-P の作業は完了** (§5.3 冒頭と「結果」末尾の完了判断)。上の「R-b は未完了」「実装中」は当時の記録。**未決の決裁 (ユーザー) = 枝出力 FP16 / FP32 の決定・P6 の uncond 標本を A2-2 に含めるか**・次 = A2-2 ハーネス設計案の提示 (A2-2 は未着手のまま)。 → 2026-10-30 ユーザー決裁 2 件 (ユーザーがメインセッションに直接回答・依頼者申告・一次記録は repo 外): ① **枝出力は FP16 / FP32 を設定で切り替え可能にし、既定は FP32 (scheme_f32out)**・A5 で 1 枚生成が出たら両設定で画質・速度を比べて既定を見直す ② **step0 uncond を A2-2 の標本に含める** (新 golden `models/anima/golden_a2u/` を正典に追加・既存は置き換えない)。A2-2 ハーネス設計案も同日ユーザー承認 (依頼者申告・計画ファイルは repo 外)。詳細は §5.3「決裁点」の 2 つ目の注記。上の「未決の決裁 = …」「次 = 設計案の提示」は当時の記録。A2-2 は承認済み・着手 (A2-2 の実装は HEAD `4e24cc7` (git 管理下) には無い・作業ツリーの未 commit 変更は対象外) → 2026-11-06 追記: A2-2 の実装は `7d1d53d` (U0)・`9787718` (H1) で commit 済み・研究機実走ログは `5ad9057`。U1 (uncond 標本) は全項目 PASS (ruler cond は失敗 2 回 (引数のパス区切りの差で exit 1・no-op で exit 2) の後 3 回目で成功)。H2 は parity **32 組すべて FAIL** (ゲート A・M は全 32 組で PASS (FAIL・HOLD 0 件)・B1 は HOLD 2 組・他の 30 組は PASS・B2 FAIL 5 組・R 全組 FAIL) で停止規則により停止。2026-11-06 ユーザー決裁 D1〜D4 (依頼者申告) でゲート R・B2 を置換 (閾値を緩めたのではない・A / M / B1 は不変) し、**A2-2 診断段** (S1 test 側改修 → S2 別主体レビュー → S3 研究機 1 走行 → S4 判読してユーザーへ案) へ。A2-2 は未完了・原因は未切り分け。詳細は §5.4。上の「A2-2 の実装は HEAD `4e24cc7` には無い」は当時の記録 |
 | A3 | DiT 全段 + adapter + flow sampler (`anima_dit.cu`・`flow_scheduler.hpp`) | 未着手。**A3 以降は計画未承認** (A2-2 の結果を見て再提示する想定) |
 | A4 | VAE decoder (`anima_vae.cu`・conv2d 畳み込み版) | 未着手 |
 | A5 | backend 結線 (`AnimaBackend`・`DOLLAMA_BACKEND=anima` / `--preset anima-base` のみ・既定 SDXL 不変) + 研究機 e2e | 未着手 |
@@ -257,7 +257,7 @@ FP16 上限 65504。グループ判定 (meta `fp16_summary_by_group`): **TE / ad
 | A2-0 | 重みレンジ検査 `scripts/dollma_check_anima_weight_range.py` (on-disk dtype・\|w\|>65504 件数・サブノーマル件数・0 化件数・tensor 種別別 min/max)。出力 `docs/logs/anima-a2/` | pytest 緑 + 実重みの件数表 (inf・0 化 0 件が期待値・サブノーマル件数は記録) | **実施 (2026-10-27)・期待「0 化 0 件」は未充足** (この期待自体が合否基準として不適切だった・§5.2)。`anima-base-v1.0` 685 tensor 全 BF16・非有限 0・\|w\|>65504 0・cast inf 0 (inf は充足) / 実 cast で 0 になる非ゼロ **7,945** (閾値 \|w\|<2^-24 の数え方では 14,703) / サブノーマル 15,198,412 / 不正確変換 1,180,042 / 最大 \|w\| 123 (`adapter_embed`)。verdict「FP16 範囲外 / 不正確変換あり」(範囲外 = サブノーマル側・上限超えは 0 件)。pytest 20 passed (開発機)。詳細は表下「A2-0」 |
 | A0' | golden 再ダンプ (`scripts/dollma_dump_anima_golden.py`): 捕捉 block {0,15,25,27} + block27 出力 (`--capture-blocks a2`)・未測定段の hook (`--extra-hooks`)・**bf16 teacher-forcing 物差し** (`--tf-bf16`・閾値の物差し)。tf-bf16 = FP32 run の step0 cond で、各捕捉 block の入力を bf16 化して当該 block の bf16 コピーに**単独で**通し `dit_b{N}_tfbf16_*` で保存 (次 block の入力は FP32 のまま = block 間で誤差が累積しない・rope cos/sin は FP32 のまま渡す)。`--dtype bf16` (full-bf16 run・誤差が累積する) は A3 e2e の物差しで **A2 判定には使わない**。`--determinism` と複数 block 捕捉の同時指定は不可 (validate_args) → 決定性は別プロセス 2 本の `--compare` で見る | ゲート全 PASS・既存 golden (block0) と bit 一致 (`--compare --common` = 共通キーのみ比較・片側のみのキーは FAIL にしない) | **充足 (2026-10-27)**。既定再ダンプ: ゲート 5 ALL PASS・同一プロセス 2 回 BIT-EXACT・既存 golden と 166/166 BIT-EXACT。a2 (`--capture-blocks a2 --extra-hooks --tf-bf16`): ゲート ALL PASS・`--common` 共通 166 キー BIT-EXACT・別プロセス a2_b と 670/670 BIT-EXACT・tf-bf16 キー 222 本 (4 block)。詳細は表下「A0'」 |
 | A2-1 | 新規カーネル (`src/kernels/` に追加のみ・各 `src/tests/test_<k>.cu`): ln_modulate / gated_residual_add / rms_norm_rows / rope_apply / gemm_fp16_out_f32 / 純 FP32 GEMM の口 / FP16→FP32 変換 / plain add / embedding gather | 研究機 `meson test -C build` で新規 test 緑 + 既存 test 全緑。単体 test は相対/ulp 閾値・massive activation パターン入力必須 | **新規 6 本 全 PASS (2026-10-27)**・初回 compile 成功 (修正 commit なし・閾値は `7c9462e` のまま)。meson 61 本 = OK 60 (うち text_conditioner / txt2img は `[SKIP] tokenizers.dll` で exit 0 = 中身は未実行) / **TIMEOUT 1** (`scheduler` 30.33s・単独再実行 0.36s OK) / FAIL 0。★部品だけでは block を組めない (§5.2 重大 3)。詳細は表下「A2-1」 |
-| A2-2 | 4 block 部品 parity (block {0,15,25,27})。比較量は delta (= out − in) と枝ごとの gate⊙y。attn2 など小さい段は rms 比 MAE | 閾値 = bf16 teacher-forcing (`dit_b{N}_tfbf16_*`) vs FP32 golden の乖離 (段別)。それ以下なら合格 | **未着手** (parity ハーネス未実装・A2-2 計画自体は 10-23 承認済みだが、2026-10-27 の A2 レビュー (§5.2) で物差し・部品の不足が指摘されたため (部品不足はソース確認済み・物差しの不足はレビューの算術 + 推測 + 判断)、先に準備段 A2-P (§5.3・2026-10-27 承認・実装中) を行い、その後ハーネス設計案をユーザーに提示してから着手・2026-10-27 時点 → 2026-10-30 にハーネス設計案をユーザー承認 (依頼者申告)・承認済み・着手で、A2-2 の実装は HEAD `4e24cc7` (git 管理下) には無い・作業ツリーの未 commit 変更は対象外 = §5.3「決裁点」の 2 つ目の注記)。この着手確認と、重み方式の判断 (表下「A2-0」) は別の判断。★「閾値 = tf-bf16 の out/delta」は甘いとレビューで指摘 (§5.2 重大 1・2) → 物差しは §5.3 の準備段 (P1・P3) で作り直す |
+| A2-2 | 4 block 部品 parity (block {0,15,25,27})。比較量は delta (= out − in) と枝ごとの gate⊙y。attn2 など小さい段は rms 比 MAE | 閾値 = bf16 teacher-forcing (`dit_b{N}_tfbf16_*`) vs FP32 golden の乖離 (段別)。それ以下なら合格 | **未着手** (parity ハーネス未実装・A2-2 計画自体は 10-23 承認済みだが、2026-10-27 の A2 レビュー (§5.2) で物差し・部品の不足が指摘されたため (部品不足はソース確認済み・物差しの不足はレビューの算術 + 推測 + 判断)、先に準備段 A2-P (§5.3・2026-10-27 承認・実装中) を行い、その後ハーネス設計案をユーザーに提示してから着手・2026-10-27 時点 → 2026-10-30 にハーネス設計案をユーザー承認 (依頼者申告)・承認済み・着手で、A2-2 の実装は HEAD `4e24cc7` (git 管理下) には無い・作業ツリーの未 commit 変更は対象外 = §5.3「決裁点」の 2 つ目の注記)。この着手確認と、重み方式の判断 (表下「A2-0」) は別の判断。★「閾値 = tf-bf16 の out/delta」は甘いとレビューで指摘 (§5.2 重大 1・2) → 物差しは §5.3 の準備段 (P1・P3) で作り直す。→ 2026-11-06 追記: U1・H1・H2 は実施済み。H2 は 32 組すべて FAIL (R 全組・B2 5 組・B1 HOLD 2 組 (他の 30 組は PASS)・A / M は全 32 組で PASS (FAIL・HOLD 0 件))・停止規則で停止 → ゲート R・B2 を置換する決裁 (D1・D2) の後、診断段へ。**未完了** (§5.4) |
 | A2-3 | 記録: 本書の新設 + CLAUDE.md 計測表 A0/A1 行 | record-auditor の検査 | 本書 (検査前) |
 
 **実走条件 (共通)**: 研究機 `KIK-WIN-RTX58`・2026-10-27・HEAD `7c9462e`・作業ツリー clean・研究機で commit なし
@@ -745,6 +745,66 @@ embedding_gather の T5 weights 位置は A3 に持ち越し (準備段では触
 → 2026-10-30 更新 (2 つ目): 残る決裁 2 件はどちらもユーザー決裁で決まり、A2-2 ハーネス設計案も同日ユーザー承認 (依頼者申告・「決裁点」の 2 つ目の注記)。A2-P に残る決裁・作業は無い。次 = A2-2 の実装 (U0 / U1: スクリプト改修 → 研究機で uncond 標本を作る・H1: C++ block とハーネス・H2: 研究機で実走)。
 任意の K7 は未実施。
 
+### 5.4 A2-2 結果 (U1・H1b・H2 = 研究機 2026-10-30〜31) と診断段 (2026-11-06 決裁)
+
+> **状態 (2026-11-06)**: H2 で parity **32 組すべて FAIL** (ゲート A・M は全 32 組で PASS (FAIL・HOLD 0 件)・B1 は HOLD 2 組・他の 30 組は PASS・B2 FAIL 5 組・R 全組 FAIL)。計画の停止規則で止めた。
+> 2026-11-06 のユーザー決裁 D1〜D4 (依頼者申告・下) でゲート R と B2 を**置換**し、**A2-2 診断段** (S1〜S4) を行う。**A2-2 は未完了・原因は未切り分け**。
+> ログ: `docs/logs/anima-a2/a22/u1/` (研究機 HEAD `7d1d53d`)・`docs/logs/anima-a2/a22/h2/` (研究機 HEAD `9787718`)・回収 commit `5ad9057`。
+> 全 18 本の `*.log` で冒頭の HEAD と末尾の `HEAD after ... porcelain: []` が一致 (走行前後で HEAD 不変・作業ツリー clean・record-writer が全ファイルで確認)。以下の l. は `*.log.stdout` の行番号。
+
+**実装 (開発機)**: U0 = `7d1d53d` (golden ダンプの `--capture-phase {cond,uncond}`・`--check-uncond`・block_sim / ruler の uncond 対応・massive 添字の全件保存・N_floor)。
+H1 = `9787718` (`src/infer/anima_block.{hpp,cpp}`・`anima_block_config.hpp` (env `DOLLAMA_ANIMA_BRANCH_OUT`・既定 F32)・`src/tests/test_anima_block_parity.cpp`・`anima_parity_common.hpp`)。
+H1 の CUDA 部は開発機で未コンパイルのまま commit し (`9787718` 本文)、研究機 H1b で初ビルドした (`h2/status.txt` l.1 = exit 0)。台帳の手順「test 緑 → レビュー → commit」と順序が違う点は波 1・K5 と同じ。
+
+**U1 (uncond 標本・研究機 HEAD `7d1d53d`)**
+- 既定 cond の再ダンプ vs `golden_a2`: 670 / 670 tensor **BIT-EXACT** (`u1/s0_compare.log.stdout` l.1-3)。
+- uncond ダンプ (`golden_a2u`): GATES ALL PASS (`u1/s1_uncond_dump.log.stdout` l.56)・`--check-uncond` (a)〜(d) ALL PASS (`u1/s1_check_uncond.log.stdout` l.17)・
+  block 内部 (`^dit_b[0-9]+_` 等) を除いた共通 222 キーが `golden_a2` と BIT-EXACT (`u1/s1_compare_common.log.stdout` l.1-4)。
+- ruler cond の作り直し: 旧 `ruler.json` と添字以外の差 0 件 (`u1/s2_ruler_cond.log.stdout` l.211)。3 回目で成功した: 1 回目 exit 1 (引数のパス区切りだけの差)・2 回目 exit 2 (`--overwrite` の付け忘れで no-op) (`u1/status.txt` l.7-12・研究機実行者の注記)。
+- ruler uncond: block25 attn1 logit 最大 **216.7464 at (13, 624, 2432)** (`u1/s2_ruler_uncond.log.stdout` l.206)。位置は P6 の step0 uncond (`prep/p6/p6_first/anima_logit_per_step.json` の rows・step 0 uncond = 216.74655 at [0, 13, 624, 2432]) と一致。
+  同ログの見出し「step0 cond」(ログ l.205) と判定文「step0 cond で一致 … (P6 不要)」(ログ l.207) は capture phase を見ない固定の文言で、uncond 走行でもそのまま出る (出力元はスクリプト側の `git show 7d1d53d:scripts/dollma_anima_a2_ruler.py` l.410 / l.462)。
+- uncond 模擬: 判定 PASS (`u1/s3_sim_uncond.log.stdout` l.5・l.61 = 両方式とも全枝 PASS)・事前 pytest 85 passed (`u1/s3_pytest.log.stdout` l.12)。
+- N_floor: cond max 2.119e-03 / nfloor_delta 4.866e-04・uncond max 1.967e-03 / nfloor_delta 4.955e-04 (`u1/s4_nfloor_{cond,uncond}.log.stdout` l.1)。
+
+**H1b / H2 (研究機 HEAD `9787718`・2026-10-31)**
+- meson test 全体 68 本: OK 66 / FAIL 1 (`anima_block_parity`) / TIMEOUT 1 (`scheduler` 30.24s) (`h2/h2_meson_all.log.stdout` l.125-130)。scheduler の TIMEOUT は本記録では調べていない。
+- 異常系: env 7 本のうち 1 本だけ設定 → 32 組とも `FAIL:not_run` (`h2/h2_abn1_weights_only.log.stdout` l.40)・全未設定 → SKIP・exit 0 (`h2/h2_abn2_no_env.log.stdout` l.7)。ヘッダコメントの仕様どおり (`git show 9787718:src/tests/test_anima_block_parity.cpp` l.18-19)。
+- parity 単独 (`h2/h2_parity_single.log.stdout` l.16-48): `SUMMARY combos=32 pass=0 hold=0 fail=32` (l.48)・119.54s (l.50)。組 = block {0,15,25,27} × cond/uncond × chained/iso × f32out/f16out。
+
+| ゲート (閾値は `anima_parity_common.hpp` l.41-47 @`9787718`) | 結果 |
+|---|---|
+| A (対 golden ≤ P1 物差し) / M (変調) | **全 32 組で PASS** (FAIL・HOLD 0 件 = ログに `FAIL:A` / `FAIL:M` / `HOLD:A` / `HOLD:M` が 0 件) |
+| B1 (対模擬 ≤ max(0.25×模擬誤差, 4×N_floor)・HOLD 帯あり) | **HOLD 2 組** = b0 uncond iso f32out (l.33: attn2 1.409e-04 > 上限 1.018e-04・ff 2.442e-05 > 2.351e-05) / b0 uncond iso f16out (l.35: attn2 2.362e-04 > 1.996e-04・ff 1.188e-04 > 1.174e-04)。他の 30 組は B1 PASS (FAIL・HOLD 0 件) |
+| B2 (配線の識別: rel(C++, 同方式) < 0.5 × rel(C++, 他方式)) | **FAIL 5 組 (7 枝)** = b0 cond iso f16out の attn2・ff (l.19) / b27 cond iso f16out の ff (l.31) / b0 uncond iso f32out の attn2 (l.33) / b0 uncond iso f16out の attn2・ff (l.35) / b27 uncond iso f16out の ff (l.47)。same / other の比は 0.565〜0.947 (record-writer がログの値から計算) |
+| R (attn1 の RoPE 後 q / k を模擬と FP16 ビット比較: 不一致 ≤2%・最大 ≤2 ulp) | **32 組すべて FAIL**。不一致率 **8.713e-03〜2.244e-02**・最大 **507〜7719 ulp** |
+
+- R は attn1 の q / k だけを見る (test l.63・l.380-393 @`9787718`) ので、chained / iso・f32out / f16out に依存せず、block × phase の 8 測定がそれぞれ 4 回表示されている (ログ上の値は 7 種類で、b0 は cond と uncond が同値)。
+  8 測定とも最大 ulp で閾値を超える。不一致率 2% 超は b15 (cond / uncond の q・k) と b27 の k (cond 2.205e-02・uncond 2.244e-02)。b0 は不一致率 0.87〜0.91% だが最大 507 / 641 ulp。
+- **停止**: 計画 (`~/.claude/plans/linear-wibbling-giraffe.md` l.105・版管理外) の停止規則「A / M / B1 / B2 / R の FAIL と HOLD … 直さずに止めて報告する。閾値は緩めない」に当たり、修正せず止めた。原因の切り分けは未実施 (`5ad9057` 本文)。
+
+**2026-11-06 レビュー (Fable・要旨・依頼者申告・レビュー本文は repo 外)**。以下はすべて**疑い・未検証**:
+- R: RoPE 前 q / k の GEMM の累積順の差 (模擬 = PyTorch CPU の sgemm / C++ = cuBLAS) で 1 FP16 ulp の差が生じ、RoPE の回転で項が打ち消し合う要素で ulp 単位の差が増幅される疑い。そうなら「最大 2 ulp」の基準は**前提が成り立っていない**疑い。
+- B2: 比の形の判定 (同方式 < 0.5 × 他方式) は、方式差が小さい枝では構造的に配線を識別できない疑い。
+- 見落としの仮説: cuBLAS の `CUBLAS_DEFAULT_MATH` が FP16 GEMM で reduced-precision reduction を許している可能性。
+- 前提の現物 (record-writer が確認): C++ の q / k / v は `launch_gemm_fp16` (`src/infer/anima_block.cpp` l.308-310 @`9787718`) → 既定は cuBLAS GemmEx (`src/kernels/gemm.cu` l.529-534・形状条件 `use_cublas` 経由)・
+  ハンドルは `CUBLAS_DEFAULT_MATH` で作る (同 l.373)。模擬は `torch.matmul` (`git show 7d1d53d:scripts/dollma_anima_block_sim.py` l.266) で device 指定がない (CPU)。reduced-precision reduction が実際に効いているかは**未確認**。
+
+**2026-11-06 ユーザー決裁 D1〜D4** (ユーザー本人の発言・メインセッション経由の依頼者申告・一次記録は repo 外)
+- **D1 (ゲート R の置換)**: R を「不一致率 2%・最大 2 ulp」から、**ペアノルム基準 r** と**対 golden rel_l2 物差し**へ置き換える。
+  r = |y_cpp − y_sim| / (√2·ulp16(pair_norm) + ulp16(|y_sim|))。事前に固定する判定: **max r ≤ 2 かつ r > 1 の割合 ≤ 1e-5 → 前提側** / **r > 4 が 1 件でも → 実装側**。不一致率は表示のみにする。
+  対 golden 物差しの閾値と偏りの数値基準は、決裁本文では定めていない (**未決**)。
+  pair_norm = RoPE の回転の対 (d と d+64) にある y_sim の 2 要素のノルム (PL の具体化・S1 実装の定義)。中間帯 (前提側でも実装側でもない) の扱いは決裁に無い。
+- D1 に対する補足 (決裁本文ではない・出典を分ける):
+  - メインセッションの運用方針 (依頼者申告): 対 golden 物差しの閾値は値を見てからユーザー決裁に諮る。ulp16 の細部 (2^-14 未満と 0 は 2^-24) は S4 でユーザーに確認する予定。
+  - メインからの追加指示 (依頼者申告): 偏りの数値基準は **S3 の前にユーザー決裁**を得る。PL 案 = r > 1 の件数の 50% 超が 1 群に集中し、かつその群の要素比率の 4 倍以上。
+  - PL の具体化: ulp16 の細部 (上記) は PL が補った定義。中間帯は S1 で MID (= HOLD 扱い) にしている (作業ツリーの未 commit の S1 実装 `src/tests/anima_parity_common.hpp` l.385-387・l.516-519 で確認・commit 前のため行番号は変わり得る)。
+- **D2 (ゲート B2 の置換)**: B2 を C++ の自己整合に置き換える = round16(y_f32out) と y_f16out の差が最大 ≤1 ulp・f16out の全要素が FP16 で表現可能。「同じ iso 入力で比べる」は PL の具体化 (依頼者申告)。
+- **D3 (診断の範囲)**: 診断は test 側で行い、ライブラリ (`src/infer`・`src/kernels`) は変えない。reduced-precision reduction の切り分けは必須。fast_math の A/B はやらない。「test 側の指標・ダンプの追加だけで」という手段の具体化は PL による (依頼者申告)。
+- **D4**: B1 HOLD (b0 uncond iso の attn2 / ff) の段分解は、模擬の中間量を出し直す必要があるので別段に切る (**未解消**)。
+- 旧 R・旧 B2 は**閾値を緩めたのではなく置換**で、旧値 (不一致率・最大 ulp・比) は表示に降格する。**A・M・B1 の閾値は変えない**。
+
+**次の段 = A2-2 診断段**: S1 test 側の改修 (開発機・実装中) → S2 別主体レビュー → (偏りの数値基準のユーザー決裁 = S3 の前・メインからの追加指示) → S3 研究機で 1 走行 → S4 判読してユーザーへ案を出す。
+
 
 ## 6. 構造の確定値 (diffusers 0.38.0 現物照合・A2-2 の golden 突合で最終確認)
 
@@ -841,6 +901,10 @@ embedding_gather の T5 weights 位置は A3 に持ち越し (準備段では触
   A2-2 ハーネス設計案の承認 (いずれも依頼者申告) を §5.3「決裁点」に 2 つ目の注記として記載し、§2 見出しと A2 行・§5 の枝出力 GEMM 項と精度レバー・§5.2 重大 2・§5.3 冒頭・完了判断・未決一覧に → 注記を追加 (旧文は残した)。
   誤差比 (f16out / f32out) は依頼文の「attn1/ff で 3〜4 倍」が b15 attn1 (1.29) と b25 ff (1.29) に合わないため、`full/block_sim.txt` l.18-29 から計算した範囲で書いた。
   同日 record-auditor 指摘 (条件付き PASS・中 3 / 軽微 1) の是正: 「未実装」「実装はまだ無い」を HEAD `4e24cc7` (git 管理下) の範囲に限定 (並行作業の未 commit 変更が作業ツリーにあるため)・決裁 ① の「画質・速度を比べて既定を見直す」の出典 (メインセッションの提案とユーザーの承認・依頼者申告) を追記し §2 の文言を揃えた・次の作業の列挙を U0 / U1・H1・H2 に。
+- 2026-11-06 (A2-2 結果と診断段の記録・record-writer): §5.4 を新設。U1 (`a22/u1/`・HEAD `7d1d53d`) と H1b / H2 (`a22/h2/`・HEAD `9787718`) の結果を各ログから行番号付きで転記
+  (parity 32 組すべて FAIL・ゲート別の内訳・R の値域・停止規則での停止)。2026-11-06 のレビュー要旨 (疑い・未検証として) とユーザー決裁 D1〜D4 (依頼者申告) と次の段 (診断段 S1〜S4) を記載。
+  §2 見出しと A2 行・§5.1 の A2-2 行に → 注記を追加 (旧文「A2-2 の実装は HEAD `4e24cc7` には無い」等は当時の記録として残した)。
+  同日 record-auditor 指摘 (条件付き PASS・中 4 / 軽微 4) の是正: A・M・B1 の「FAIL / HOLD なし」を「PASS (FAIL・HOLD 0 件)」に明確化・決裁本文と、メインの運用方針 / 追加指示・PL の具体化の出典を分離・偏りの基準を S3 前のユーザー決裁と明記・ruler の行番号をログ側に・pair_norm と中間帯 (MID) を追記。中 4 (CLAUDE.md 計測表への行追加) はメインが CLAUDE.md:180-181 に直接追記した (record-writer は辞退)。
 
 - 2026-10-27: A0' 行と A2-2 行の bf16 物差しを実装 (`scripts/dollma_dump_anima_golden.py` の `register_tf_bf16`・`validate_args`・`compare_common`) に合わせて是正。旧記述「bf16 実行版を同 capture で 1 本」は full-bf16 run (`--dtype bf16`) と読め、A2 判定に使うのは teacher-forcing (`--tf-bf16`) のほう。数値は未実走のため無し。
 

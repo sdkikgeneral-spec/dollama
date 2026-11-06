@@ -1,6 +1,6 @@
 # docs/logs/anima-a2 — Anima A2 研究機実走ログ (R0〜R3・2026-10-27)
 
-台帳: `docs/anima-plan.md` §5.1 (結果欄と表下の補足)。`prep/` (準備段 A2-P・`rb0/`・`rb0b/`・`p6/`・`rb1/`・`p3/` を含む) は同 §5.3「結果」。本ファイルはログの所在と意味だけを書く。
+台帳: `docs/anima-plan.md` §5.1 (結果欄と表下の補足)。`prep/` (準備段 A2-P・`rb0/`・`rb0b/`・`p6/`・`rb1/`・`p3/` を含む) は同 §5.3「結果」。`a22/` (A2-2) は同 §5.4。本ファイルはログの所在と意味だけを書く。
 
 ## 実走条件
 
@@ -112,6 +112,14 @@ R0〜R3 は依頼者 (開発機セッション) の採番で、実行順を示�
 - `full.log` / `full/block_sim.txt`・`full/block_sim.json`: 本走 (`--export-slim models/anima/golden_a2_slim`・exit 0)。`block_sim.txt` は `full.log` の stdout と同内容。
 - `slim_manifest/manifest.json`: P5 slim golden の manifest (status・判定・head・抜粋 tensor の sha256 等)。slim 本体は研究機 `models/anima/golden_a2_slim/` (gitignore 下) にあり回収していない。
 
+### `a22/` (A2-2 = U1 と H1b / H2・回収 commit `5ad9057`・台帳 §5.4)
+- `u1/` (研究機 HEAD `7d1d53d`): `runlog.ps1` ラッパが `<tag>.log` に冒頭 (HEAD・porcelain・date・host・cmd)・stdout・stderr・末尾 (exit・秒・peak・実行後の HEAD / porcelain) を書き、`<tag>.log.stdout` / `.stderr` も残す。
+  `s0_*` = 既定 cond の再ダンプと golden_a2 比較・`s1_*` = uncond ダンプ / `--check-uncond` / 共通キー比較・`s2_*` = ruler (cond は `try1` / `try2` の失敗 2 回を含む)・`s3_*` = pytest と uncond 模擬・`s4_*` = N_floor。
+  `ruler_{cond,uncond}/`・`sim_uncond/`・`nfloor_{cond,uncond}.json`・`slim_uncond_manifest.json` は成果物の写し。`status.txt` は各段の exit と運用者の注記。
+- `h2/` (研究機 HEAD `9787718`): `h2wrap.ps1` ラッパ (同じ書式・GPU used は system-wide)。`h1b_compile` = ビルド・`h2_meson_all` = meson test 全体・`h2_parity_single` = parity 単独 `-v`・
+  `h2_abn1_weights_only` / `h2_abn2_no_env` = env の異常系 2 本。`status.txt` は各走行の exit・秒・peak。
+- `u1/`・`h2/` の各 `*.log` (計 18 本) は冒頭の HEAD と末尾の `HEAD after ... porcelain: []` が一致している。
+
 ## このディレクトリに無いもの
 
-- 研究機 commit・`anima-aesthetic-v1.1` の A2-0 検査・A2-2 (parity ハーネス未実装・未着手)。
+- 研究機 commit・`anima-aesthetic-v1.1` の A2-0 検査・A2-2 (parity ハーネス未実装・未着手)。 → 2026-11-06 追記: A2-2 のログは `a22/` に追加済み (上の節)。この行の「未実装・未着手」は当時の記録。
