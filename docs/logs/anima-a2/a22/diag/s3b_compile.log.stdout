@@ -1,0 +1,39 @@
+ninja: Entering directory `E:/Develop/Projects/dollama/build'
+[1/4] Compiling C++ object src/test_anima_block_config.exe.p/tests_test_anima_block_config.cpp.obj
+..\src\infer/anima_block_config.hpp(64): warning C4996: 'getenv': This function or variable may be unsafe. Consider using _dupenv_s instead. To disable deprecation, use _CRT_SECURE_NO_WARNINGS. See online help for details.
+[2/4] Linking target src/test_anima_block_config.exe
+[3/4] Compiling C++ object src/test_anima_block_parity.exe.p/tests_test_anima_block_parity.cpp.obj
+..\src\infer/anima_block_config.hpp(64): warning C4996: 'getenv': This function or variable may be unsafe. Consider using _dupenv_s instead. To disable deprecation, use _CRT_SECURE_NO_WARNINGS. See online help for details.
+../src/tests/test_anima_block_parity.cpp(1034): warning C4996: 'getenv': This function or variable may be unsafe. Consider using _dupenv_s instead. To disable deprecation, use _CRT_SECURE_NO_WARNINGS. See online help for details.
+../src/tests/test_anima_block_parity.cpp(1130): warning C4996: 'getenv': This function or variable may be unsafe. Consider using _dupenv_s instead. To disable deprecation, use _CRT_SECURE_NO_WARNINGS. See online help for details.
+../src/tests/test_anima_block_parity.cpp(1135): warning C4996: 'getenv': This function or variable may be unsafe. Consider using _dupenv_s instead. To disable deprecation, use _CRT_SECURE_NO_WARNINGS. See online help for details.
+[4/4] Linking target src/test_anima_block_parity.exe
+tests_test_anima_block_parity.cpp.obj
+infer_anima_block.cpp.obj
+infer_anima_weights.cpp.obj
+kernels_gemm.cu.obj
+kernels_activation.cu.obj
+kernels_attention.cu.obj
+kernels_attention_fast.cu.obj
+kernels_dit_misc.cu.obj
+kernels_gated_residual_add.cu.obj
+kernels_ln_modulate.cu.obj
+kernels_rms_norm_rows.cu.obj
+kernels_rope_apply.cu.obj
+openvino.lib
+cudart.lib
+cublas.lib
+kernel32.lib
+user32.lib
+gdi32.lib
+winspool.lib
+shell32.lib
+ole32.lib
+oleaut32.lib
+uuid.lib
+comdlg32.lib
+advapi32.lib
+Activating VS 18.11.3
+INFO: automatically activated MSVC compiler environment
+INFO: autodetecting backend as ninja
+INFO: calculating backend command to run: "C:\Program Files\Microsoft Visual Studio\18\Community\Common7\IDE\CommonExtensions\Microsoft\CMake\Ninja\ninja.EXE" -C E:/Develop/Projects/dollama/build

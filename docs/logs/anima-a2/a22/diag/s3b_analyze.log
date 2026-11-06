@@ -1,0 +1,14 @@
+== HEAD: 40ac87e7ca36c0c19587303b975b61e5b5c52bf4
+== porcelain: []
+== date: 2026-11-07T01:24:00.2610921+09:00  host: KIK-WIN-RTX58
+== cmd: $R='E:\Develop\Projects\dollama\models\anima'; $H='E:\Develop\dollama-runs\anima-a2\a22\diag'
+Set-Location E:\Develop\Projects\dollama
+$env:PYTHONUTF8='1'
+py -3.12 scripts\dollma_anima_a22_dump_analyze.py --dump-dir $H\dump2 --slim "$R\golden_a2_slim" --slim-u "$R\golden_a2_slim\uncond" --golden "$R\golden\anima_io.safetensors" --out-json $H\s3b_dump_analyze.json --out-txt $H\s3b_dump_analyze.txt
+exit $LASTEXITCODE
+
+== stdout ==
+== stderr ==
+[ERROR] No runtime installed that matches 3.12. Try running "py install 3.12".
+== exit: -1610612730  elapsed_s: 1.1  peak_ws_GB(python,py): 0  gpu_used_peak_MiB(system-wide): 608
+== HEAD after: 40ac87e7ca36c0c19587303b975b61e5b5c52bf4 porcelain: []

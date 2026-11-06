@@ -1,0 +1,16 @@
+[a22-dump] b0_cond_k n_gt1=724 n_gt4=60 max_r=94.026
+[a22-dump] b0_cond_q n_gt1=931 n_gt4=141 max_r=132.430
+[a22-dump] b0_uncond_k n_gt1=724 n_gt4=60 max_r=94.026
+[a22-dump] b0_uncond_q n_gt1=931 n_gt4=141 max_r=132.430
+[a22-dump] b15_cond_k n_gt1=159 n_gt4=11 max_r=10.770
+[a22-dump] b15_cond_q n_gt1=171 n_gt4=11 max_r=15.592
+[a22-dump] b15_uncond_k n_gt1=185 n_gt4=10 max_r=8.698
+[a22-dump] b15_uncond_q n_gt1=181 n_gt4=9 max_r=21.539
+[a22-dump] b25_cond_k n_gt1=145 n_gt4=8 max_r=14.083
+[a22-dump] b25_cond_q n_gt1=199 n_gt4=9 max_r=18.177
+[a22-dump] b25_uncond_k n_gt1=150 n_gt4=4 max_r=9.988
+[a22-dump] b25_uncond_q n_gt1=197 n_gt4=2 max_r=7.437
+[a22-dump] b27_cond_k n_gt1=1352 n_gt4=107 max_r=57.384
+[a22-dump] b27_cond_q n_gt1=1150 n_gt4=109 max_r=90.638
+[a22-dump] b27_uncond_k n_gt1=1294 n_gt4=99 max_r=65.947
+[a22-dump] b27_uncond_q n_gt1=1091 n_gt4=107 max_r=50.625
