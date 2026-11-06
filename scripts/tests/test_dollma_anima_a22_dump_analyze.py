@@ -246,9 +246,8 @@ def test_real_index_copy_parses():
     assert n == 16  # 4 block x 2 phase x q/k
 
 
-def test_end_to_end(tmp_path):
-    H, S = 2, 4
-    root = tmp_path
+def _build_e2e(root, H=2, S=4, slim_rope=True, golden_sin_bump=False):
+    """合成の dump / slim (cond・uncond) / golden を作り、パスを返す。"""
     dump = root / "dump"
     slim = root / "slim"
     slim_u = root / "slim_u"
@@ -257,7 +256,7 @@ def test_end_to_end(tmp_path):
     rcos, rsin = identity_table(S)
     ents = []
     for ph, sd in (("cond", slim), ("uncond", slim_u)):
-        tensors = {"dit_rope_cos_f32": rcos, "dit_rope_sin_f32": rsin}
+        tensors = {"dit_rope_cos_f32": rcos, "dit_rope_sin_f32": rsin} if slim_rope else {}
         for qk in ("q", "k"):
             sim, cpp = _make_case(H, S, seed=7 if qk == "q" else 8)
             if ph == "cond" and qk == "q":
@@ -269,22 +268,90 @@ def test_end_to_end(tmp_path):
             ents.append(_write_dump(str(dump), nm, cpp, "float16"))
             ents.append(_write_dump(str(dump), f"b0_{ph}_attn1_{qk}_roped_a_lib", cpp, "float16"))
         write_safetensors(str(sd / "block0.safetensors"), tensors)
+        tsha = {k: {"sha256": hashlib.sha256(np.ascontiguousarray(v, dtype=np.float32).tobytes()).hexdigest()}
+                for k, v in tensors.items()}
         with open(sd / "manifest.json", "w", encoding="utf-8") as f:
-            json.dump({"status": "VALID", "files": {"block0": {"file": "block0.safetensors", "tensors": {}}}}, f)
+            json.dump({"status": "VALID", "capture_phase": ph,
+                       "files": {"block0": {"file": "block0.safetensors", "tensors": tsha}}}, f)
     with open(dump / "index.json", "w", encoding="utf-8") as f:
         json.dump({"byte_order": "little", "schema": "anima_a22_dump_v1", "entries": ents}, f)
     gold = root / "golden.safetensors"
-    write_safetensors(str(gold), {"dit_rope_cos_f32": rcos.reshape(1, 1, S, A.DH), "dit_rope_sin_f32": rsin.reshape(1, 1, S, A.DH)})
-    oj, ot = root / "o.json", root / "o.txt"
-    rc = A.main(["--dump-dir", str(dump), "--slim", str(slim), "--slim-u", str(slim_u), "--golden", str(gold),
-                 "--out-json", str(oj), "--out-txt", str(ot)])
+    gsin = rsin.copy()
+    if golden_sin_bump:
+        gsin[1, 30] = np.nextafter(gsin[1, 30], np.float32(2.0))
+    write_safetensors(str(gold), {"dit_rope_cos_f32": rcos.reshape(1, 1, S, A.DH), "dit_rope_sin_f32": gsin.reshape(1, 1, S, A.DH)})
+    return dump, slim, slim_u, gold
+
+
+def _argv(root, dump, slim, slim_u, gold):
+    return ["--dump-dir", str(dump), "--slim", str(slim), "--slim-u", str(slim_u), "--golden", str(gold),
+            "--out-json", str(root / "o.json"), "--out-txt", str(root / "o.txt")]
+
+
+def test_end_to_end(tmp_path):
+    dump, slim, slim_u, gold = _build_e2e(tmp_path)
+    rc = A.main(_argv(tmp_path, dump, slim, slim_u, gold))
     assert rc == 0
-    rep = json.loads(oj.read_text(encoding="utf-8"))
+    rep = json.loads((tmp_path / "o.json").read_text(encoding="utf-8"))
     assert sorted(rep["results"]) == ["b0_cond_k", "b0_cond_q", "b0_uncond_k", "b0_uncond_q"]
     r = rep["results"]["b0_cond_q"]
     assert r["n_gt4"] == 1 and r["variants_bit_equal_cpp"] == {"a_lib": True}
-    assert r["sim_f32out_equals_f16out"] is True and r["rope_source"] == "golden"
+    assert r["sim_f32out_equals_f16out"] is True and r["rope_source"].startswith("golden")
+    assert r["rope_golden_equal_slim"] is True
     assert r["gt4_elements"]["items"][0]["axis"] == "w"
     assert rep["results"]["b0_uncond_k"]["n_gt4"] == 0
-    txt = ot.read_text(encoding="utf-8")
+    txt = (tmp_path / "o.txt").read_text(encoding="utf-8")
     assert "=== b0_cond_q ===" in txt and "(c) hw:" in txt
+
+
+def test_slim_phase_swapped_raises(tmp_path):
+    # --slim と --slim-u を取り違えたら capture_phase 照合で例外
+    dump, slim, slim_u, gold = _build_e2e(tmp_path)
+    with pytest.raises(ValueError, match="capture_phase"):
+        A.main(_argv(tmp_path, dump, slim_u, slim, gold))
+
+
+def test_slim_manifest_rules(tmp_path):
+    def mk(name, **kw):
+        d = tmp_path / name
+        d.mkdir()
+        j = {"status": "VALID", "files": {"block0": {"file": "block0.safetensors", "tensors": {}}}}
+        j.update(kw)
+        (d / "manifest.json").write_text(json.dumps(j), encoding="utf-8")
+        return str(d)
+    nocp = mk("nocp")
+    assert 0 in A.load_slim_manifest(nocp, "cond")  # cond は capture_phase 欠落を許容
+    with pytest.raises(ValueError):
+        A.load_slim_manifest(nocp, "uncond")
+    with pytest.raises(ValueError):
+        A.load_slim_manifest(mk("smoke", smoke=True, capture_phase="cond"), "cond")
+    with pytest.raises(ValueError):
+        A.load_slim_manifest(mk("partial", partial=True, capture_phase="cond"), "cond")
+    with pytest.raises(ValueError):
+        A.load_slim_manifest(mk("inv", status="INVALID.x", capture_phase="cond"), "cond")
+
+
+def test_sim_sha_missing_raises(tmp_path):
+    dump, slim, slim_u, gold = _build_e2e(tmp_path)
+    mp = slim / "manifest.json"
+    j = json.loads(mp.read_text(encoding="utf-8"))
+    del j["files"]["block0"]["tensors"]["sim_scheme_f16out_attn1_q_roped"]
+    mp.write_text(json.dumps(j), encoding="utf-8")
+    with pytest.raises(ValueError, match="sha256"):
+        A.main(_argv(tmp_path, dump, slim, slim_u, gold))
+
+
+def test_golden_rope_mismatch_uses_slim(tmp_path):
+    dump, slim, slim_u, gold = _build_e2e(tmp_path, golden_sin_bump=True)
+    assert A.main(_argv(tmp_path, dump, slim, slim_u, gold)) == 0
+    rep = json.loads((tmp_path / "o.json").read_text(encoding="utf-8"))
+    r = rep["results"]["b0_cond_q"]
+    assert r["rope_golden_equal_slim"] is False and r["rope_source"].startswith("slim:cond:block0")
+    assert "[warn]" in (tmp_path / "o.txt").read_text(encoding="utf-8")
+
+
+def test_golden_used_when_slim_has_no_rope(tmp_path):
+    dump, slim, slim_u, gold = _build_e2e(tmp_path, slim_rope=False)
+    assert A.main(_argv(tmp_path, dump, slim, slim_u, gold)) == 0
+    r = json.loads((tmp_path / "o.json").read_text(encoding="utf-8"))["results"]["b0_cond_q"]
+    assert r["rope_source"] == "golden" and r["rope_golden_equal_slim"] is None

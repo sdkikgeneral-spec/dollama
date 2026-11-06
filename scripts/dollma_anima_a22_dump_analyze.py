@@ -14,16 +14,18 @@
               同じ名前の変種 (_a_lib 等) は C++ と bit 一致かだけ記録する。
   --slim      cond の slim ディレクトリ (manifest.json + block{N}.safetensors)。
   --slim-u    uncond の slim ディレクトリ。
-              模擬 sim_scheme_{f32out|f16out}_attn1_{q|k}_roped ([1,H,S,Dh] FP32) を読む (test_anima_block_parity.cpp l.148-156 と同じ)。
+              模擬 sim_scheme_{f32out|f16out}_attn1_{q|k}_roped ([1,H,S,Dh] FP32) を読む (test_anima_block_parity.cpp の load_block と同じ)。
   --golden    golden safetensors (anima_io.safetensors)。dit_rope_cos_f32 / dit_rope_sin_f32 を [S,128] に揃えて読む
-              (test_anima_rope.cpp l.248-256 と同じキー)。省略時は slim block の同名テンソル (test_anima_block_parity.cpp l.133-134)。
+              (test_anima_rope.cpp の test_golden と同じキー)。省略時は slim block の同名テンソル (test_anima_block_parity.cpp の load_block)。
 
 r の定義は src/tests/anima_parity_common.hpp と一致させる:
-  ulp16         l.404-419  (|x|<2^-14 は 2^-24・非有限は inf・それ以外 2^(floor(log2|x|)-10))
-  rope_pair_norm l.421-424 (模擬のペア d <-> d+64 の sqrt(a^2+b^2)・double)
-  r_ratio       l.427-430  (|Δ| / (sqrt(2)*ulp16(pair_norm) + ulp16(y_sim)))
-  r_element     l.536-545  (どちらかが非有限なら、同じ非有限で 0・それ以外 inf)
-  軸区間        l.392-400 / l.433-437 (d%64: t [0,22) / h [22,43) / w [43,64))
+  ulp16          (|x|<2^-14 は 2^-24・非有限は inf・それ以外 2^(floor(log2|x|)-10))
+  rope_pair_norm (模擬のペア d <-> d+64 の sqrt(a^2+b^2)・double)
+  r_ratio        (|Δ| / (sqrt(2)*ulp16(pair_norm) + ulp16(y_sim)))
+  r_element      (どちらかが非有限なら、同じ非有限で 0・それ以外 inf)
+  軸区間          kRopeHalf / kRopeEndT / kRopeEndH と rope_axis_of_d (d%64: t [0,22) / h [22,43) / w [43,64))
+slim manifest の照合は同 hpp の load_slim_manifest と同じ規則 (status=VALID・smoke/partial 拒否・capture_phase 照合)。
+--golden 指定時、slim block にも RoPE 表があれば bit 一致を確かめ、不一致なら警告して slim 側 (kernel が使った表) を採る。
 
 実行例 (研究機):
   py -3.12 scripts/dollma_anima_a22_dump_analyze.py --dump-dir E:/Develop/dollama-runs/anima-a2/a22/diag/dump
@@ -42,14 +44,14 @@ import numpy as np
 
 SCHEMA = "anima_a22_dump_analyze_v1"
 
-# 軸区間と grid (anima_parity_common.hpp l.398-402)
+# 軸区間 (anima_parity_common.hpp の kRopeHalf / kRopeEndT / kRopeEndH)
 ROPE_HALF = 64
 ROPE_END_T = 22
 ROPE_END_H = 43
 DH = 128
 
 AXIS_NAMES = ("t", "h", "w")
-SCHEMES = ("f32out", "f16out")  # test_anima_block_parity.cpp l.67 の順
+SCHEMES = ("f32out", "f16out")  # test_anima_block_parity.cpp の kSchemes の順
 VARIANTS = ("a_lib", "b_default", "c_noreduced", "d_f32out_rne")
 # 分位点
 QS = (0.0, 0.01, 0.1, 0.25, 0.5, 0.75, 0.9, 0.99, 1.0)
@@ -70,7 +72,7 @@ DUMP_RE = re.compile(r"^b(\d+)_(cond|uncond)_attn1_([qk])_roped_cpp$")
 # r の定義 (anima_parity_common.hpp と一致)
 # ----------------------------------------------------------------
 def ulp16(x):
-    """FP16 の 1 ulp (anima_parity_common.hpp l.404-419)。x は配列可・float64 を返す。"""
+    """FP16 の 1 ulp (anima_parity_common.hpp の ulp16)。x は配列可・float64 を返す。"""
     a = np.abs(np.asarray(x, dtype=np.float64))
     _, e = np.frexp(a)  # a = m * 2^e (m in [0.5,1)) -> floor(log2 a) = e - 1
     out = np.ldexp(1.0, (e - 1 - 10).astype(np.int32)).astype(np.float64)
@@ -80,19 +82,19 @@ def ulp16(x):
 
 
 def rope_pair_norm(a, b):
-    """anima_parity_common.hpp l.421-424 (double で計算)。"""
+    """anima_parity_common.hpp の rope_pair_norm (double で計算)。"""
     a = np.asarray(a, dtype=np.float64)
     b = np.asarray(b, dtype=np.float64)
     return np.sqrt(a * a + b * b)
 
 
 def r_ratio(abs_diff, pair_norm, y_sim):
-    """anima_parity_common.hpp l.427-430。"""
+    """anima_parity_common.hpp の r_ratio。"""
     return np.asarray(abs_diff, dtype=np.float64) / (math.sqrt(2.0) * ulp16(pair_norm) + ulp16(y_sim))
 
 
 def r_elements(cpp_f16, sim_f32, pair_norm):
-    """r_element (l.536-545) の配列版。cpp_f16 は float16 配列 (bits を view したもの)、sim_f32 は float32 配列。"""
+    """anima_parity_common.hpp の r_element の配列版。cpp_f16 は float16 配列 (bits を view したもの)、sim_f32 は float32 配列。"""
     c = np.asarray(cpp_f16).astype(np.float32).astype(np.float64)
     s = np.asarray(sim_f32, dtype=np.float32).astype(np.float64)
     fin = np.isfinite(c) & np.isfinite(s)
@@ -105,7 +107,7 @@ def r_elements(cpp_f16, sim_f32, pair_norm):
 
 
 def axis_of_d(d):
-    """anima_parity_common.hpp l.433-437 (0=t / 1=h / 2=w)。d は配列可。"""
+    """anima_parity_common.hpp の rope_axis_of_d (0=t / 1=h / 2=w)。d は配列可。"""
     dd = np.asarray(d) % ROPE_HALF
     return np.where(dd < ROPE_END_T, 0, np.where(dd < ROPE_END_H, 1, 2))
 
@@ -194,13 +196,28 @@ def safe_open_np(path):
         return _MiniSafeOpen(path)
 
 
-def load_slim_manifest(slim_dir):
-    """manifest.json の files.block{N} -> {file, tensors}。"""
-    with open(os.path.join(slim_dir, "manifest.json"), "r", encoding="utf-8") as f:
+def load_slim_manifest(slim_dir, expect_phase):
+    """manifest.json の files.block{N} -> {file, tensors}。
+    照合は anima_parity_common.hpp の load_slim_manifest と同じ規則: status は VALID のみ (INVALID* も拒否)・
+    smoke / partial は拒否・capture_phase は expect_phase と一致 (欠落は cond のときだけ許容)。"""
+    path = os.path.join(slim_dir, "manifest.json")
+    with open(path, "r", encoding="utf-8") as f:
         j = json.load(f)
     st = j.get("status", "")
+    if st.startswith("INVALID"):
+        raise ValueError(f"slim manifest が {st}: {path}")
     if st != "VALID":
-        raise ValueError(f"slim manifest の status が VALID でない ('{st}'): {slim_dir}")
+        raise ValueError(f"slim manifest の status が VALID でない ('{st}'): {path}")
+    if j.get("smoke", False) or j.get("partial", False):
+        raise ValueError(f"slim manifest が smoke / partial 由来: {path}")
+    cp = j.get("capture_phase") or ""
+    if not cp:
+        if expect_phase != "cond":
+            raise ValueError(f"slim manifest に capture_phase が無い ({expect_phase} には必須): {path}")
+    elif cp != expect_phase:
+        raise ValueError(f"slim manifest の capture_phase='{cp}' が期待 '{expect_phase}' と違う: {path}")
+    if not isinstance(j.get("files"), dict):
+        raise ValueError(f"slim manifest に files が無い: {path}")
     out = {}
     for k, v in (j.get("files") or {}).items():
         if k.startswith("block"):
@@ -222,7 +239,9 @@ def load_sim_roped(slim_dir, manifest, block, qk, H, S):
             nm = f"sim_scheme_{sc}_attn1_{qk}_roped"
             a = np.asarray(f.get_tensor(nm))
             exp = (ent.get("tensors") or {}).get(nm, {}).get("sha256")
-            if exp and _sha_arr(a) != exp:
+            if not exp:
+                raise ValueError(f"manifest に sha256 が無い: {nm} ({path})")
+            if _sha_arr(a) != exp:
                 raise ValueError(f"slim テンソルが manifest の sha256 と不一致: {nm} ({path})")
             if a.size != H * S * DH:
                 raise ValueError(f"{nm} の要素数 {a.size} != H*S*Dh {H * S * DH}")
@@ -233,6 +252,10 @@ def load_sim_roped(slim_dir, manifest, block, qk, H, S):
 def load_rope_table(path, S):
     """dit_rope_cos_f32 / dit_rope_sin_f32 を [S,128] float32 で返す。"""
     with safe_open_np(path) as f:
+        keys = set(f.keys())
+        for k in ("dit_rope_cos_f32", "dit_rope_sin_f32"):
+            if k not in keys:
+                raise KeyError(f"{k} が無い: {path}")
         c = np.asarray(f.get_tensor("dit_rope_cos_f32"), dtype=np.float32).reshape(-1, DH)
         s = np.asarray(f.get_tensor("dit_rope_sin_f32"), dtype=np.float32).reshape(-1, DH)
     if c.shape[0] != S or s.shape[0] != S:
@@ -590,7 +613,7 @@ def run(args):
     manifests = {}
     report = {"schema": SCHEMA, "dump_dir": args.dump_dir, "dump_schema": idx["schema"],
               "slim": args.slim, "slim_u": args.slim_u, "golden": args.golden,
-              "r_definition": "anima_parity_common.hpp ulp16 l.404-419 / rope_pair_norm l.421-424 / r_ratio l.427-430 / r_element l.536-545",
+              "r_definition": "anima_parity_common.hpp の ulp16 / rope_pair_norm / r_ratio / r_element",
               "axis_ranges_mod64": {"t": [0, ROPE_END_T], "h": [ROPE_END_T, ROPE_END_H], "w": [ROPE_END_H, ROPE_HALF]},
               "results": {}}
     texts = []
@@ -600,7 +623,7 @@ def run(args):
             texts.append(f"[skip] b{b} {ph} {qk}: slim 未指定")
             continue
         if ph not in manifests:
-            manifests[ph] = load_slim_manifest(slims[ph])
+            manifests[ph] = load_slim_manifest(slims[ph], ph)
         name = idx["targets"][(b, ph, qk)]
         ent = idx["entries"][name]
         H, S, D = ent["shape"]
@@ -622,13 +645,32 @@ def run(args):
                 else:
                     variants[v] = bool(np.array_equal(read_dump(args.dump_dir, ve, False).view(np.uint16), cpp.view(np.uint16)))
         # RoPE 表
+        slim_tab = None
+        try:
+            slim_tab = load_rope_table(os.path.join(slims[ph], manifests[ph][b]["file"]), S)
+        except KeyError:
+            slim_tab = None  # slim block に RoPE 表が無い
+        rope_golden_equal_slim = None
         if args.golden:
             if "golden" not in rope_cache:
                 rope_cache["golden"] = load_rope_table(args.golden, S)
-            rcos, rsin = rope_cache["golden"]
-            rope_src = "golden"
+            gcos, gsin = rope_cache["golden"]
+            if slim_tab is not None:
+                rope_golden_equal_slim = bool(np.array_equal(gcos.view(np.uint32), slim_tab[0].view(np.uint32)) and
+                                              np.array_equal(gsin.view(np.uint32), slim_tab[1].view(np.uint32)))
+            if slim_tab is not None and not rope_golden_equal_slim:
+                msg = f"[warn] b{b} {ph} {qk}: golden と slim の RoPE 表が bit 不一致 -> slim 側 (kernel が使った表) を採用"
+                print(msg, file=sys.stderr, flush=True)
+                texts.append(msg)
+                rcos, rsin = slim_tab
+                rope_src = f"slim:{ph}:block{b} (golden 不一致)"
+            else:
+                rcos, rsin = gcos, gsin
+                rope_src = "golden" + ("" if slim_tab is None else " (slim と bit 一致)")
         else:
-            rcos, rsin = load_rope_table(os.path.join(slims[ph], manifests[ph][b]["file"]), S)
+            if slim_tab is None:
+                raise ValueError(f"--golden 省略時に slim block{b} ({ph}) に RoPE 表が無い")
+            rcos, rsin = slim_tab
             rope_src = f"slim:{ph}:block{b}"
         sims = load_sim_roped(slims[ph], manifests[ph], b, qk, H, S)
         same = bool(np.array_equal(sims["f32out"].view(np.uint32), sims["f16out"].view(np.uint32)))
@@ -636,7 +678,8 @@ def run(args):
             key = f"b{b}_{ph}_{qk}" + ("" if same else f"_sim_{sc}")
             res = analyze_tensor(cpp, sims[sc], rcos, rsin, max_list=args.max_list)
             res.update({"block": b, "phase": ph, "qk": qk, "sim_scheme": sc, "sim_f32out_equals_f16out": same,
-                        "dump_name": name, "variants_bit_equal_cpp": variants, "rope_source": rope_src})
+                        "dump_name": name, "variants_bit_equal_cpp": variants, "rope_source": rope_src,
+                        "rope_golden_equal_slim": rope_golden_equal_slim})
             report["results"][key] = res
             texts.append(summarize(key, res))
             print(f"[a22-dump] {key} n_gt1={res['n_gt1']} n_gt4={res['n_gt4']} max_r={res['max_r']:.3f}", flush=True)
