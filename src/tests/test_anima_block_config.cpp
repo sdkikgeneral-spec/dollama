@@ -11,6 +11,7 @@
 #include "io/bf16.hpp"
 #include "tests/anima_parity_common.hpp"
 
+#include <cmath>
 #include <cstdio>
 #include <cstdlib>
 #include <filesystem>
@@ -566,16 +567,55 @@ void test_rope_check()
             }
         }
         check(rope_check_double(x.data(), z.data(), c3.data(), s3.data(), H, S, Dh).mismatch == 0, "既知角度 (30 度) は手計算と一致");
-        // 1 ulp ずらす -> mismatch=1・max_ulp=1・n_ge2ulp=0・pass
+        // 1 ulp ずらす -> double 基準の mismatch=1・max_ulp=1 だが、FP32 模擬のどれとも一致しないので FAIL
         std::vector<uint16_t> z1 = z;
         z1[3] = static_cast<uint16_t>(z1[3] + 1);
         const RopeCheckStat s1 = rope_check_double(x.data(), z1.data(), c3.data(), s3.data(), H, S, Dh);
-        check(s1.mismatch == 1 && s1.max_ulp == 1 && s1.n_ge2ulp == 0 && s1.pass(), "1 ulp ずらすと mismatch=1・max_ulp=1 (PASS)");
-        // 2 ulp ずらす -> n_ge2ulp=1・FAIL
+        check(s1.mismatch == 1 && s1.max_ulp == 1 && s1.n_ge2ulp == 0 && s1.n_nomatch == 1 && !s1.pass(), "1 ulp ずらすと n_nomatch=1 (FAIL)");
         std::vector<uint16_t> z2 = z;
         z2[5] = static_cast<uint16_t>(z2[5] + 2);
         const RopeCheckStat s2 = rope_check_double(x.data(), z2.data(), c3.data(), s3.data(), H, S, Dh);
-        check(s2.mismatch == 1 && s2.max_ulp == 2 && s2.n_ge2ulp == 1 && !s2.pass(), "2 ulp ずらすと n_ge2ulp=1 (FAIL)");
+        check(s2.max_ulp == 2 && s2.n_ge2ulp == 1 && s2.n_nomatch == 1 && !s2.pass(), "2 ulp ずらすと n_nomatch=1 (FAIL)");
+    }
+
+    // 打ち消しの大きい合成ケース: a*c0 と b*s0 がほぼ等しく y0 が副正規域へ落ちる。非契約・FMA 2 種の FP32 値は PASS・1 ulp16 ずらせば FAIL。
+    // double 参照との差が 2 ulp 以上になるケース (n_ge2ulp>=1) でも新基準では PASS することを確かめる。
+    {
+        bool found_ge2 = false;
+        for (int trial = 0; trial < 4000 && !found_ge2; ++trial)
+        {
+            const float av = 800.0f + 0.5f * static_cast<float>(trial % 200);
+            const float bv = 0.75f * av + 0.25f * static_cast<float>(trial / 200);  // a*c と b*s がほぼ打ち消す (積 ~500・結果 ~1e-4 以下)
+            const float c  = 0.6000000238f + 1.0e-7f * static_cast<float>(trial);  // float 丸め由来の微小残差を持たせる
+            const float sv = 0.7999999523f - 1.3e-7f * static_cast<float>(trial);
+            const uint16_t xin[2] = {f32_to_f16_rne(av), f32_to_f16_rne(bv)};  // Dh=2 (half=1)
+            const float    fa = f16_to_f32(xin[0]), fb = f16_to_f32(xin[1]);
+            const float    cs1[2] = {c, c}, sn1[2] = {sv, sv};
+            volatile float pa = fa * c, pb = fb * sv;
+            const float    va = pa, vb = pb;
+            const float    cands[3] = {va - vb, std::fmaf(fa, c, -vb), std::fmaf(-fb, sv, va)};
+            for (int k = 0; k < 3; ++k)
+            {
+                // y1 側は kernel 出力として FP32 の正しい値のいずれか (ここでは y0 側の 3 通りを検証し y1 は非契約値で固定)
+                volatile float p1 = fb * c, p2 = fa * sv;
+                const float    w1 = p1, w2 = p2;
+                const uint16_t out[2] = {f32_to_f16_rne(cands[k]), f32_to_f16_rne(w1 + w2)};
+                const RopeCheckStat st = rope_check_double(xin, out, cs1, sn1, 1, 1, 2);
+                check(st.n == 2 && st.n_nomatch == 0 && st.pass(), "FP32 の正しい値 (非契約 / FMA) は PASS");
+                if (st.n_ge2ulp >= 1)
+                {
+                    found_ge2 = true;  // double 基準なら FAIL になる組でも新基準は PASS
+                }
+                uint16_t bad[2] = {out[0], out[1]};
+                bad[0]          = static_cast<uint16_t>(bad[0] + 1);
+                // 3 通りのどれとも一致しない値になる場合のみ FAIL を要求する (隣の候補と偶然一致する場合を除く)
+                if (bad[0] != f32_to_f16_rne(cands[0]) && bad[0] != f32_to_f16_rne(cands[1]) && bad[0] != f32_to_f16_rne(cands[2]))
+                {
+                    check(!rope_check_double(xin, bad, cs1, sn1, 1, 1, 2).pass(), "1 ulp16 ずらすと FAIL");
+                }
+            }
+        }
+        check(found_ge2, "double 基準なら n_ge2ulp>=1 になる打ち消しケースが見つかる (新基準では PASS)");
     }
 }
 

@@ -417,8 +417,10 @@ struct RopeCheckStat
     size_t n         = 0;
     size_t mismatch  = 0;  // ビットが違う要素数
     int    max_ulp   = 0;
-    size_t n_ge2ulp  = 0;  // 差が 2 ulp 以上の要素数
-    bool   pass() const { return n > 0 && n_ge2ulp == 0; }
+    size_t n_ge2ulp  = 0;  // 差が 2 ulp 以上の要素数 (double 参照基準・info のみ)
+    size_t n_nomatch = 0;  // FP32 模擬 3 通り (非契約 / FMA 2 種) のどれとも bit 一致しない要素数 (合否の基準)
+    // 合否は n_nomatch のみ。mismatch / max_ulp / n_ge2ulp は double 参照との差の表示用 (FMA 契約で正しい kernel でも出る)。
+    bool   pass() const { return n > 0 && n_nomatch == 0; }
 };
 
 // RoPE 前の q/k_normed (FP16 [H,S,Dh]) を double で回転し、RNE で FP16 に丸めて kernel 出力 roped と比べる。
@@ -440,10 +442,23 @@ inline RopeCheckStat rope_check_double(const uint16_t* normed, const uint16_t* r
                 const double y0 = a * static_cast<double>(cs[tb + d]) - b * static_cast<double>(sn[tb + d]);
                 const double y1 = b * static_cast<double>(cs[tb + d + half]) + a * static_cast<double>(sn[tb + d + half]);
                 const uint16_t r[2] = {double_to_f16_rne(y0), double_to_f16_rne(y1)};
+                // FP32 模擬 3 通り。非契約側は volatile で積を丸めさせ、ホストコンパイラの FMA 契約を防ぐ。
+                const float fa = f16_to_f32(normed[base + d]), fb = f16_to_f32(normed[base + d + half]);
+                const float c0 = cs[tb + d], s0 = sn[tb + d], c1 = cs[tb + d + half], s1 = sn[tb + d + half];
+                volatile float pa0 = fa * c0, pb0 = fb * s0, pb1 = fb * c1, pa1 = fa * s1;
+                const float    va0 = pa0, vb0 = pb0, vb1 = pb1, va1 = pa1;
+                volatile float n0 = va0 - vb0, n1 = vb1 + va1;
+                const uint16_t cand[2][3] = {
+                    {f32_to_f16_rne(n0), f32_to_f16_rne(std::fmaf(fa, c0, -vb0)), f32_to_f16_rne(std::fmaf(-fb, s0, va0))},
+                    {f32_to_f16_rne(n1), f32_to_f16_rne(std::fmaf(fb, c1, va1)), f32_to_f16_rne(std::fmaf(fa, s1, vb1))}};
                 for (int k = 0; k < 2; ++k)
                 {
                     const uint16_t got = roped[base + d + k * half];
                     ++st.n;
+                    if (got != cand[k][0] && got != cand[k][1] && got != cand[k][2])
+                    {
+                        ++st.n_nomatch;
+                    }
                     if (got != r[k])
                     {
                         ++st.mismatch;

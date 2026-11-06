@@ -23,7 +23,7 @@
 //   B2' : 同じ iso 入力で round16_RNE(y_f32out) vs y_f16out (最大 <= 1 ulp かつ表現可能)。旧 B2 は [info] 表示のみ。
 //   [A22-RRR]: cuBLAS reduced-precision reduction の切り分け (attn1 前半を公開 launch 関数で組み直し・射程は射影 GEMM のみ 4 変種)。表示のみ。
 //   [A22-GOLD]: golden RoPE 表の関係 assert と、golden の q/k_normed を FP32 で回転した参照に対する rel_l2 (値のみ)。
-//   [A22-ROPE]: RoPE 単体の独立検証 (事前登録 2 の (1))。(a) の RoPE 直前 q/k_normed をホスト double で回転 -> RNE -> kernel 出力と比較。全要素 <=1 ulp で PASS・FAIL は 4 組の [A22] 行へ反映。
+//   [A22-ROPE]: RoPE 単体の独立検証 (事前登録 2 の (1))。(a) の RoPE 直前 q/k_normed をホスト double で回転 -> RNE -> kernel 出力と比較。FP32 模擬 3 通り (非契約 / FMA 2 種) のどれかと全要素 bit 一致で PASS (double 参照との差は info)・FAIL は 4 組の [A22] 行へ反映。
 //   DOLLAMA_A22_DUMP_DIR 設定時のみ生ダンプ (.bin + index.json)。未設定なら一切書かない。既存ファイルがあれば上書きせず FAIL。
 #include "infer/anima_block.hpp"
 #include "infer/anima_weights.hpp"
@@ -795,6 +795,10 @@ void run_rrr(const AnimaWeights& w, const BlockData& d, const CppRun& cr, int b,
     }
     if (!premise)
     {
+        for (int q = 0; q < 2; ++q)
+        {
+            g.lines.push_back("[A22-ROPE] " + bname(b, ph) + " " + qk[q] + " 未実施 (RRR 前提不成立)");
+        }
         g.rrr_problem = true;
         return;
     }
@@ -805,10 +809,10 @@ void run_rrr(const AnimaWeights& w, const BlockData& d, const CppRun& cr, int b,
     {
         const RopeCheckStat rs = rope_check_double(normed_a[q].data(), roped[0][q].data(), d.rcos.data(), d.rsin.data(), kH, kS, kDh);
         g.lines.push_back("[A22-ROPE] " + bname(b, ph) + " " + qk[q] + " mismatch=" + std::to_string(rs.mismatch) + "/" + std::to_string(rs.n) + " max_ulp=" +
-                          std::to_string(rs.max_ulp) + " n_ge2ulp=" + std::to_string(rs.n_ge2ulp) + " ROPE=" + (rs.pass() ? "PASS" : "FAIL"));
+                          std::to_string(rs.max_ulp) + " n_ge2ulp=" + std::to_string(rs.n_ge2ulp) + " (double 参照との差・info) n_nomatch=" + std::to_string(rs.n_nomatch) + " ROPE=" + (rs.pass() ? "PASS" : "FAIL"));
         if (!rs.pass())
         {
-            g.add(Verdict::Fail, std::string("ROPE(") + qk[q] + " max_ulp=" + std::to_string(rs.max_ulp) + " n_ge2ulp=" + std::to_string(rs.n_ge2ulp) + ")");
+            g.add(Verdict::Fail, std::string("ROPE(") + qk[q] + " max_ulp=" + std::to_string(rs.max_ulp) + " n_nomatch=" + std::to_string(rs.n_nomatch) + ")");
         }
     }
 
