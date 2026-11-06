@@ -200,6 +200,224 @@ void test_judges()
     check(line.find("HOLD:B1(ff)") != std::string::npos, "結果行に理由");
 }
 
+// ---- R' / B2' の純関数 (D1 / D2) ----
+void test_rprime()
+{
+    // ulp16: 2^-14 前後・0・負・大きい値
+    const double mn = std::ldexp(1.0, -14);
+    check(ulp16(0.0) == std::ldexp(1.0, -24), "ulp16(0) = 2^-24");
+    check(ulp16(-0.0) == std::ldexp(1.0, -24), "ulp16(-0) = 2^-24");
+    check(ulp16(mn) == std::ldexp(1.0, -24), "ulp16(2^-14) = 2^-24 (正規数の下端 e=-14 -> -14-10)");
+    check(ulp16(std::nextafter(mn, 0.0)) == std::ldexp(1.0, -24), "ulp16(2^-14 の直下) = 2^-24 (副正規)");
+    check(ulp16(std::nextafter(mn, 1.0)) == std::ldexp(1.0, -24), "ulp16(2^-14 の直上) = 2^-24");
+    check(ulp16(std::ldexp(1.0, -13)) == std::ldexp(1.0, -23), "ulp16(2^-13) = 2^-23");
+    check(ulp16(1.0) == std::ldexp(1.0, -10) && ulp16(-1.0) == std::ldexp(1.0, -10), "ulp16(+-1) = 2^-10");
+    check(ulp16(std::nextafter(2.0, 0.0)) == std::ldexp(1.0, -10), "ulp16(2 の直下) = 2^-10");
+    check(ulp16(2.0) == std::ldexp(1.0, -9), "ulp16(2) = 2^-9");
+    check(ulp16(1.5) == std::ldexp(1.0, -10), "ulp16(1.5) = 2^-10");
+    check(ulp16(65504.0) == 32.0, "ulp16(65504) = 2^5");
+    check(std::isinf(ulp16(std::numeric_limits<double>::infinity())), "ulp16(inf) = inf");
+    // 実際の FP16 の隣接値の差と一致する (正規数の全指数)
+    for (int e = -14; e <= 14; ++e)
+    {
+        const float    x = std::ldexp(1.5f, e);
+        const uint16_t h = f32_to_f16_rne(x);
+        const double   d = static_cast<double>(f16_to_f32(static_cast<uint16_t>(h + 1))) - static_cast<double>(f16_to_f32(h));
+        check(ulp16(x) == d, "ulp16 は FP16 の隣接値の差に一致 e=" + std::to_string(e));
+    }
+
+    // pair_norm: d と d+64 の対で共有する値の定義
+    check(close(rope_pair_norm(3.0, 4.0), 5.0, 1e-15), "pair_norm 3-4-5");
+    check(rope_pair_norm(-3.0, 4.0) == rope_pair_norm(4.0, -3.0), "pair_norm は符号と順序に依らない");
+
+    // r の分母: sqrt(2)*ulp16(pn) + ulp16(|y|)。r = 2 / 4 ちょうど
+    {
+        const double pn = 1.0, y = 0.5;
+        const double den = std::sqrt(2.0) * ulp16(pn) + ulp16(y);
+        check(r_ratio(2.0 * den, pn, y) == 2.0, "r = 2 ちょうど");
+        check(r_ratio(4.0 * den, pn, y) == 4.0, "r = 4 ちょうど");
+        check(r_ratio(0.0, pn, y) == 0.0, "r = 0");
+        check(r_ratio(den, pn, -y) == 1.0, "y の符号は ulp16 で無視される");
+    }
+
+    // r_element
+    {
+        const uint16_t one = f32_to_f16_rne(1.0f);
+        check(r_element(one, 1.0f, 1.0) == 0.0, "r_element 一致 = 0");
+        const uint16_t next = static_cast<uint16_t>(one + 1);  // 1 + 2^-10
+        const double   r    = r_element(next, 1.0f, 1.0);
+        check(close(r, std::ldexp(1.0, -10) / (std::sqrt(2.0) * std::ldexp(1.0, -10) + std::ldexp(1.0, -10)), 1e-12), "r_element 1 ulp ずれ");
+        check(std::isinf(r_element(static_cast<uint16_t>(0x7c00), 1.0f, 1.0)), "r_element: C++ が inf なら inf");
+        check(r_element(static_cast<uint16_t>(0x7c00), std::numeric_limits<float>::infinity(), 1.0) == 0.0, "r_element: 同じ inf は 0");
+    }
+
+    // RStats / judge_rprime の境界
+    {
+        RStats a(16, 1);
+        for (int i = 0; i < 100000; ++i)
+        {
+            a.add(0.5, 0, 0, 0);
+        }
+        check(judge_rprime(a) == RPrime::Premise, "全 r=0.5 は PREMISE");
+        RStats b = a;
+        b.add(2.0, 0, 0, 0);  // r = 2 ちょうど (r > 1 は 1 件 / n = 100001 -> 比率は 1e-5 をわずかに下回る)
+        check(b.n_gt1 == 1 && b.n_gt4 == 0 && b.max_r == 2.0, "r=2 は g1 のみ");
+        check(judge_rprime(b) == RPrime::Premise, "max r = 2 ちょうど・比率 9.99990e-6 は PREMISE");
+        RStats c = a;
+        c.add(1.0, 0, 0, 0);  // r = 1 ちょうどは r > 1 に数えない
+        check(c.n_gt1 == 0, "r = 1 ちょうどは r>1 でない");
+        c.add(std::nextafter(1.0, 2.0), 0, 0, 0);
+        check(c.n_gt1 == 1, "r = 1 + eps は r>1");
+        // 比率ちょうど 1e-5: n = 100000 のうち 1 件が r>1
+        RStats e(16, 1);
+        for (int i = 0; i < 99999; ++i)
+        {
+            e.add(0.1, 0, 0, 0);
+        }
+        e.add(1.5, 0, 0, 0);
+        check(e.n == 100000 && e.n_gt1 == 1 && e.frac_gt1() == 1e-5, "比率 1e-5 ちょうど");
+        check(judge_rprime(e) == RPrime::Premise, "比率 1e-5 ちょうどは PREMISE (<=)");
+        e.add(1.5, 0, 0, 0);  // 2 件 / 100001 > 1e-5
+        check(judge_rprime(e) == RPrime::Mid, "比率 > 1e-5 は MID");
+        RStats f(16, 1);
+        f.add(2.0000001, 0, 0, 0);
+        check(judge_rprime(f) == RPrime::Mid, "max r が 2 をわずかに超えると MID");
+        RStats g(16, 1);
+        g.add(4.0, 0, 0, 0);
+        check(g.n_gt4 == 0 && judge_rprime(g) == RPrime::Mid, "r = 4 ちょうどは IMPL でない (MID)");
+        g.add(std::nextafter(4.0, 5.0), 0, 0, 0);
+        check(g.n_gt4 == 1 && judge_rprime(g) == RPrime::Impl, "r > 4 が 1 件で IMPL");
+        check(judge_rprime(RStats(16, 1)) == RPrime::Impl, "要素 0 件は IMPL");
+        RStats h(16, 1);
+        h.add(std::numeric_limits<double>::infinity(), 0, 0, 0);
+        check(judge_rprime(h) == RPrime::Impl, "r = inf は IMPL");
+        check(rprime_verdict(RPrime::Premise) == Verdict::Pass && rprime_verdict(RPrime::Mid) == Verdict::Hold &&
+                  rprime_verdict(RPrime::Impl) == Verdict::Fail,
+              "R' -> 総合判定の写像");
+        check(std::string(rprime_name(RPrime::Premise)) == "PREMISE" && std::string(rprime_name(RPrime::Mid)) == "MID" &&
+                  std::string(rprime_name(RPrime::Impl)) == "IMPL",
+              "R' 表記");
+    }
+
+    // 偏り区分: 軸・grid・head
+    {
+        check(rope_axis_of_d(0) == 0 && rope_axis_of_d(21) == 0 && rope_axis_of_d(22) == 1 && rope_axis_of_d(42) == 1 && rope_axis_of_d(43) == 2 &&
+                  rope_axis_of_d(63) == 2,
+              "RoPE 軸区間 (前半)");
+        check(rope_axis_of_d(64) == 0 && rope_axis_of_d(85) == 0 && rope_axis_of_d(86) == 1 && rope_axis_of_d(106) == 1 && rope_axis_of_d(107) == 2 &&
+                  rope_axis_of_d(127) == 2,
+              "RoPE 軸区間 (後半は前半の複製)");
+        RStats s(16, 1);
+        s.add(3.0, 5, 64 * 3 + 9, 100);  // head5・d 後半 (100-64=36 -> h 軸)・grid h=3,w=9
+        check(s.head[5].g1 == 1 && s.dhalf[1].g1 == 1 && s.axis[1].g1 == 1 && s.hmod[3].g1 == 1 && s.wmod[1].g1 == 1 && s.tpos[0].g1 == 1,
+              "区分: head / d 後半 / 軸 h / grid h%8=3 / w%8=1 / t=0");
+        check(s.n_gt4 == 0 && s.head[5].g4 == 0, "r=3 は g4 でない");
+        s.add(5.0, 15, 4095, 0);
+        check(s.head[15].g4 == 1 && s.hmod[63 % 8].g4 == 1 && s.wmod[63 % 8].g4 == 1 && s.axis[0].g4 == 1 && s.dhalf[0].g4 == 1, "区分: 末尾 token (h=63,w=63)");
+        check(format_r_bias(s).find("head[5:1/0") != std::string::npos, "偏り表示の書式");
+    }
+
+    // compute_r_stats: d と d+64 が同じ pair_norm を使う (相方が大きいと自分の分母も大きくなる)
+    {
+        const int             H = 1, S = 1, Dh = 128;
+        std::vector<float>    sim(Dh, 0.0f);
+        std::vector<uint16_t> cpp(Dh, f32_to_f16_rne(0.0f));
+        sim[3 + 64] = 1000.0f;  // pair_norm = 1000
+        cpp[3]      = f32_to_f16_rne(0.25f);  // d=3 側は sim = 0 だが相方が大きいので分母が大きい
+        cpp[3 + 64] = f32_to_f16_rne(1000.0f);
+        const RStats st     = compute_r_stats(cpp.data(), sim.data(), H, S, Dh);
+        const double expect = 0.25 / (std::sqrt(2.0) * ulp16(1000.0) + ulp16(0.0));
+        check(st.n == 128 && close(st.max_r, expect, 1e-12), "compute_r_stats: 相方の大きさで分母が決まる");
+        check(st.max_r < 1.0, "pair_norm 共有で丸め幅内なら r < 1");
+        check(throws([&] { compute_r_stats(cpp.data(), sim.data(), 1, 1, 64); }), "Dh != 128 は例外");
+    }
+
+    // golden RoPE 表の関係 (cos / sin とも d と d+64 が bit 一致)
+    {
+        const int          S = 2, Dh = 128;
+        std::vector<float> c(S * Dh), s(S * Dh);
+        for (int i = 0; i < S; ++i)
+        {
+            for (int d = 0; d < 64; ++d)
+            {
+                c[i * Dh + d] = c[i * Dh + d + 64] = std::cos(0.1f * (d + 1) * (i + 1));
+                s[i * Dh + d] = s[i * Dh + d + 64] = std::sin(0.1f * (d + 1) * (i + 1));
+            }
+        }
+        RopeTableRelations r = check_rope_table_relations(c.data(), s.data(), S, Dh);
+        check(r.cos_bad == 0 && r.sin_bad == 0, "RoPE 表の関係: 一致");
+        s[1 * Dh + 70] = std::nextafter(s[1 * Dh + 70], 2.0f);  // 1 bit ずらす
+        r              = check_rope_table_relations(c.data(), s.data(), S, Dh);
+        check(r.cos_bad == 0 && r.sin_bad == 1, "RoPE 表の関係: sin の 1 bit 違いを検出");
+        c[0 * Dh + 5] = -c[0 * Dh + 5];
+        r             = check_rope_table_relations(c.data(), s.data(), S, Dh);
+        check(r.cos_bad == 1, "RoPE 表の関係: cos の違いを検出");
+        // -0 と +0 は bit が違う
+        std::vector<float> c2(Dh, 1.0f), s2(Dh, 0.0f);
+        s2[64] = -0.0f;
+        check(check_rope_table_relations(c2.data(), s2.data(), 1, Dh).sin_bad == 1, "+0 と -0 は bit 不一致");
+        // t 軸の恒等
+        std::vector<float> c3(Dh, 0.5f), s3(Dh, 0.5f);
+        for (int d = 0; d < Dh; ++d)
+        {
+            if (rope_axis_of_d(d) == 0)
+            {
+                c3[d] = 1.0f;
+                s3[d] = 0.0f;
+            }
+        }
+        check(count_rope_t_axis_nonidentity(c3.data(), s3.data(), 1, Dh) == 0, "t 軸恒等: 成立");
+        c3[21] = 0.99f;
+        check(count_rope_t_axis_nonidentity(c3.data(), s3.data(), 1, Dh) == 1, "t 軸恒等: 破れを検出");
+    }
+
+    // layout 文字列
+    check(parse_head_layout("B,H,S,Dh") == HeadLayout::BHSD && parse_head_layout("B,S,H,Dh") == HeadLayout::BSHD &&
+              parse_head_layout("(unknown)") == HeadLayout::Unknown && parse_head_layout("") == HeadLayout::Unknown,
+          "parse_head_layout");
+
+    // B2': 表現可能判定・ulp 判定
+    {
+        const std::vector<float> rep = {0.0f, 1.0f, -2.5f, f16_to_f32(0x0001), f16_to_f32(0x7bff), 1.0f + std::ldexp(1.0f, -10)};
+        check(count_unrepresentable_f16(rep.data(), rep.size()) == 0, "FP16 表現可能: 全て可 (副正規・最大値含む)");
+        const std::vector<float> non = {1.0f + std::ldexp(1.0f, -11), 70000.0f, std::numeric_limits<float>::quiet_NaN(), std::numeric_limits<float>::infinity()};
+        check(count_unrepresentable_f16(non.data(), non.size()) == 4, "FP16 表現不可: 1+2^-11 / 65504 超 / NaN / inf");
+        const float nz = -0.0f;
+        check(count_unrepresentable_f16(&nz, 1) == 0, "-0 は表現可能");
+
+        const float        base = 1.0f;
+        std::vector<float> y32 = {base, base, base};
+        std::vector<float> y16 = {base, base, base};
+        size_t             unrep = 99;
+        UlpStat            st    = b2prime_stat(y32.data(), y16.data(), 3, unrep);
+        check(st.mismatch == 0 && st.max_ulp == 0 && unrep == 0 && judge_b2prime(st, unrep), "B2': 完全一致は PASS");
+        y16[1] = f16_to_f32(static_cast<uint16_t>(f32_to_f16_rne(base) + 1));  // +1 ulp
+        st     = b2prime_stat(y32.data(), y16.data(), 3, unrep);
+        check(st.mismatch == 1 && st.max_ulp == 1 && judge_b2prime(st, unrep), "B2': +1 ulp は PASS");
+        y16[1] = f16_to_f32(static_cast<uint16_t>(f32_to_f16_rne(base) - 1));
+        st     = b2prime_stat(y32.data(), y16.data(), 3, unrep);
+        check(st.max_ulp == 1 && judge_b2prime(st, unrep), "B2': -1 ulp は PASS");
+        y16[1] = f16_to_f32(static_cast<uint16_t>(f32_to_f16_rne(base) + 2));
+        st     = b2prime_stat(y32.data(), y16.data(), 3, unrep);
+        check(st.max_ulp == 2 && !judge_b2prime(st, unrep), "B2': 2 ulp は FAIL");
+        // y32 が FP16 格子の中間付近でも round16(y32) と比べるので、同じ丸めなら一致
+        y32[0] = 1.0f + std::ldexp(1.0f, -10) * 0.75f;  // 1 + 2^-10 へ丸まる
+        y16[0] = f16_to_f32(static_cast<uint16_t>(f32_to_f16_rne(1.0f) + 1));
+        y16[1] = 1.0f;
+        y32[1] = 1.0f;
+        st     = b2prime_stat(y32.data(), y16.data(), 3, unrep);
+        check(st.mismatch == 0 && judge_b2prime(st, unrep), "B2': round16(y32) と同じなら一致");
+        // 表現不可能な y_f16out は 0 ulp でも FAIL
+        y16[2] = 1.0f + std::ldexp(1.0f, -12);
+        y32[2] = y16[2];
+        st     = b2prime_stat(y32.data(), y16.data(), 3, unrep);
+        check(unrep == 1 && !judge_b2prime(st, unrep), "B2': 表現不可能な値があれば FAIL");
+        UlpStat empty;
+        check(!judge_b2prime(empty, 0), "B2': 要素 0 件は FAIL");
+        check(judge_b2(0.1, 1.0) && !judge_b2(0.5, 1.0), "旧 judge_b2 は残置");
+    }
+}
+
 std::string write_tmp(const std::filesystem::path& dir, const std::string& name, const std::string& body)
 {
     const auto p = dir / name;
@@ -240,7 +458,7 @@ void test_json()
     auto slim = [&](const std::string& status, const std::string& phase_field, const std::string& extra)
     {
         return R"({"status":")" + status + R"(",)" + phase_field + extra +
-               R"("files":{"block15":{"file":"block15.safetensors","tensors":{"dit_temb_f32":{"sha256":"aa"}}}}})";
+               R"("files":{"block15":{"file":"block15.safetensors","tensors":{"dit_temb_f32":{"sha256":"aa"},"dit_b15_attn1_q_normed_f32":{"sha256":"cc","layout":"B,S,H,Dh"}}}}})";
     };
     const fs::path sd = dir / "slim";
     fs::create_directories(sd);
@@ -248,6 +466,7 @@ void test_json()
     const SlimManifest sm = load_slim_manifest(sd.string(), "cond");
     check(sm.blocks.size() == 1 && sm.file.at(15) == "block15.safetensors", "slim 読み込み");
     check(check_ruler_vs_slim(ok, sm).empty(), "ruler / slim の sha 一致");
+    check(sm.layout.at(15).at("dit_b15_attn1_q_normed_f32") == "B,S,H,Dh" && sm.layout.at(15).count("dit_temb_f32") == 0, "slim の layout 欄の読み込み");
     check(throws([&] { load_slim_manifest(sd.string(), "uncond"); }), "capture_phase 無しは uncond に不可");
     write_tmp(sd, "manifest.json", slim("INVALID.partial", "", ""));
     check(throws([&] { load_slim_manifest(sd.string(), "cond"); }), "INVALID.* は拒否");
@@ -295,6 +514,7 @@ int main()
     test_ulp();
     test_sha256();
     test_judges();
+    test_rprime();
     test_json();
     if (g_fail == 0)
     {

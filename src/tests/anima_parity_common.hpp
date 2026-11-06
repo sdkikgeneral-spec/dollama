@@ -10,6 +10,7 @@
 // 閾値は計画の承認で固定済み。A2-2 で観測した値を閾値の緩和にも A3 の閾値にも使わない。
 // nlohmann/json が必要 (meson の json_dep)。
 
+#include "io/bf16.hpp"
 #include "io/safetensors.hpp"
 
 #include <nlohmann/json.hpp>
@@ -377,6 +378,348 @@ inline bool judge_r(const UlpStat& st)
 }
 
 // ----------------------------------------------------------------
+// R' (RoPE 後 q/k・2026-11-06 決裁 D1) と B2' (D2) の純関数
+// ----------------------------------------------------------------
+// 旧 R (不一致率 <= 2% かつ最大 2 ulp) は判定から外し [info] 表示だけにする (judge_r / compare_half は残す)。
+// R' は「C++ の RoPE 後 FP16 と模擬の差を、模擬の回転ペアの大きさで決まる丸め幅で割った比 r」で判定する。
+//   pair_norm[s,h,d] = sqrt(y_sim[d]^2 + y_sim[d+64]^2)  (d < 64 と相方 d+64 で共有)
+//   r = |y_cpp - y_sim| / (sqrt(2) * ulp16(pair_norm) + ulp16(|y_sim|))
+//   PREMISE = max r <= 2 かつ (r > 1 の件数 / 要素数) <= 1e-5 / IMPL = r > 4 が 1 件でも / それ以外 MID
+constexpr double kRpPremiseMaxR = 2.0;
+constexpr double kRpImplMinR    = 4.0;   // r がこれを「超える」要素が 1 件でもあれば IMPL
+constexpr double kRpPremiseFrac = 1e-5;  // r > 1 の要素比率の上限
+
+// RoPE 軸区間と latent grid の定数 (根拠)。
+//   src/models/anima_rope.hpp:8-12  : head_dim=128 -> dim_h = dim_w = 42・dim_t = 44。全幅 128 = [t(22) h(21) w(21)] を 2 回並べた並び。
+//   src/models/anima_rope.hpp:99-125: 前半 [0,64) を t(22) -> h(21) -> w(21) の順に書き、後半 [64,128) は前半の複製。
+//   -> d%64 の区間: t = [0,22) / h = [22,43) / w = [43,64)。rotate_half のペアは d <-> d+64。
+//   token 順 = (t,h,w) の C 順 flatten = ((t*H)+h)*W + w (anima_rope.hpp:11 と :104)。
+//   S=4096 は T=1 x H=64 x W=64 (infer/anima_block.hpp の AnimaBlockDims・anima_rope_dit の既定引数)。
+constexpr int kRopeHalf = 64;
+constexpr int kRopeEndT = 22;  // d%64 < 22 が t 軸
+constexpr int kRopeEndH = 43;  // 22 <= d%64 < 43 が h 軸・それ以上が w 軸
+constexpr int kGridH    = 64;
+constexpr int kGridW    = 64;
+
+// FP16 の 1 ulp (正規数: 2^(floor(log2|x|)-10)・|x| < 2^-14 (0 を含む) は 2^-24)。非有限は inf。
+inline double ulp16(double x)
+{
+    const double a = std::fabs(x);
+    if (!std::isfinite(a))
+    {
+        return std::numeric_limits<double>::infinity();
+    }
+    if (a < std::ldexp(1.0, -14))
+    {
+        return std::ldexp(1.0, -24);
+    }
+    int e = 0;
+    std::frexp(a, &e);  // a = m * 2^e (m in [0.5,1)) -> floor(log2 a) = e - 1
+    return std::ldexp(1.0, e - 1 - 10);
+}
+
+inline double rope_pair_norm(double a, double b)
+{
+    return std::sqrt(a * a + b * b);
+}
+
+// r の分母側を渡す低水準版 (境界値 r=2 / r=4 のテスト用)。
+inline double r_ratio(double abs_diff, double pair_norm, double y_sim)
+{
+    return abs_diff / (std::sqrt(2.0) * ulp16(pair_norm) + ulp16(y_sim));
+}
+
+// RoPE 軸 (0=t / 1=h / 2=w)。d は Dh 内の添字 (0..127)。
+inline int rope_axis_of_d(int d)
+{
+    const int dd = d % kRopeHalf;
+    return dd < kRopeEndT ? 0 : (dd < kRopeEndH ? 1 : 2);
+}
+
+struct RBin
+{
+    uint64_t n  = 0;  // この区分の要素数
+    uint64_t g1 = 0;  // r > 1
+    uint64_t g4 = 0;  // r > 4
+};
+
+// r の集計。偏り (head / d 前半後半 / RoPE 軸 / grid の t・h mod 8・w mod 8) は表示のみで閾値を持たない。
+struct RStats
+{
+    uint64_t          n = 0, n_gt1 = 0, n_gt4 = 0;
+    double            max_r = 0.0;
+    std::vector<RBin> head, dhalf, axis, tpos, hmod, wmod;
+
+    explicit RStats(int H = 16, int T = 1)
+        : head(static_cast<size_t>(H)), dhalf(2), axis(3), tpos(static_cast<size_t>(T)), hmod(8), wmod(8)
+    {
+    }
+
+    void add(double r, int h, int s, int d)
+    {
+        const int t  = s / (kGridH * kGridW);
+        const int gh = (s / kGridW) % kGridH;
+        const int gw = s % kGridW;
+        RBin*     bins[6] = {&head[static_cast<size_t>(h)],
+                             &dhalf[d >= kRopeHalf ? 1 : 0],
+                             &axis[static_cast<size_t>(rope_axis_of_d(d))],
+                             &tpos[static_cast<size_t>(std::min<int>(t, static_cast<int>(tpos.size()) - 1))],
+                             &hmod[static_cast<size_t>(gh % 8)],
+                             &wmod[static_cast<size_t>(gw % 8)]};
+        ++n;
+        for (RBin* b : bins)
+        {
+            ++b->n;
+        }
+        max_r = std::max(max_r, r);
+        if (r > 1.0)
+        {
+            ++n_gt1;
+            for (RBin* b : bins)
+            {
+                ++b->g1;
+            }
+        }
+        if (r > kRpImplMinR)
+        {
+            ++n_gt4;
+            for (RBin* b : bins)
+            {
+                ++b->g4;
+            }
+        }
+    }
+    double frac_gt1() const { return n ? static_cast<double>(n_gt1) / static_cast<double>(n) : 0.0; }
+};
+
+enum class RPrime
+{
+    Premise = 0,
+    Mid     = 1,
+    Impl    = 2,
+};
+
+inline const char* rprime_name(RPrime v)
+{
+    switch (v)
+    {
+    case RPrime::Premise:
+        return "PREMISE";
+    case RPrime::Mid:
+        return "MID";
+    case RPrime::Impl:
+        return "IMPL";
+    }
+    return "IMPL";
+}
+
+// PREMISE=PASS / MID=HOLD / IMPL=FAIL。
+inline Verdict rprime_verdict(RPrime v)
+{
+    return v == RPrime::Premise ? Verdict::Pass : (v == RPrime::Mid ? Verdict::Hold : Verdict::Fail);
+}
+
+// R' 判定。要素 0 件・max r が非有限は IMPL (黙って通さない)。
+inline RPrime judge_rprime(const RStats& st)
+{
+    if (st.n == 0 || !std::isfinite(st.max_r) || st.n_gt4 > 0)
+    {
+        return RPrime::Impl;
+    }
+    if (st.max_r <= kRpPremiseMaxR && st.frac_gt1() <= kRpPremiseFrac)
+    {
+        return RPrime::Premise;
+    }
+    return RPrime::Mid;
+}
+
+// 1 要素の r (cpp は FP16 ビット列・sim は FP32 container)。どちらかが非有限なら、同じ非有限なら 0・それ以外は inf。
+inline double r_element(uint16_t cpp_bits, float sim, double pair_norm)
+{
+    const float c = f16_to_f32(cpp_bits);
+    if (!std::isfinite(c) || !std::isfinite(sim))
+    {
+        return ((std::isnan(c) && std::isnan(sim)) || c == sim) ? 0.0 : std::numeric_limits<double>::infinity();
+    }
+    return r_ratio(std::fabs(static_cast<double>(c) - static_cast<double>(sim)), pair_norm, static_cast<double>(sim));
+}
+
+// [H,S,Dh] の C++ (FP16 ビット列) と模擬 (FP32) から r を集計する。Dh は 128 (RoPE ペア距離 64) 固定。
+inline RStats compute_r_stats(const uint16_t* cpp, const float* sim, int H, int S, int Dh)
+{
+    if (Dh != 2 * kRopeHalf)
+    {
+        throw std::invalid_argument("compute_r_stats: Dh は 128 固定");
+    }
+    RStats st(H, std::max(1, S / (kGridH * kGridW)));
+    for (int h = 0; h < H; ++h)
+    {
+        for (int s = 0; s < S; ++s)
+        {
+            const size_t base = (static_cast<size_t>(h) * S + s) * Dh;
+            for (int d = 0; d < kRopeHalf; ++d)
+            {
+                const double pn = rope_pair_norm(static_cast<double>(sim[base + d]), static_cast<double>(sim[base + d + kRopeHalf]));
+                st.add(r_element(cpp[base + d], sim[base + d], pn), h, s, d);
+                st.add(r_element(cpp[base + d + kRopeHalf], sim[base + d + kRopeHalf], pn), h, s, d + kRopeHalf);
+            }
+        }
+    }
+    return st;
+}
+
+// 偏り表示 (r > 1 が 1 件以上ある区分だけ。各区分 "番号:g1/g4(elem=要素の占有率 g1=r>1 件数の占有率)")。
+// 要素の占有率と g1 の占有率を並べて偏りを読む (閾値は作らない)。
+inline std::string format_r_bias(const RStats& st)
+{
+    auto cat = [&](const char* name, const std::vector<RBin>& bins) -> std::string
+    {
+        std::string o   = std::string(name) + "[";
+        bool        any = false;
+        for (size_t i = 0; i < bins.size(); ++i)
+        {
+            if (bins[i].g1 == 0)
+            {
+                continue;
+            }
+            char buf[128];
+            std::snprintf(buf, sizeof(buf), "%s%zu:%llu/%llu(elem=%.3f,g1=%.3f)", any ? " " : "", i, static_cast<unsigned long long>(bins[i].g1),
+                          static_cast<unsigned long long>(bins[i].g4), st.n ? static_cast<double>(bins[i].n) / static_cast<double>(st.n) : 0.0,
+                          st.n_gt1 ? static_cast<double>(bins[i].g1) / static_cast<double>(st.n_gt1) : 0.0);
+            o += buf;
+            any = true;
+        }
+        return o + (any ? "]" : "-]");
+    };
+    return cat("head", st.head) + " " + cat("dhalf", st.dhalf) + " " + cat("axis(t/h/w)", st.axis) + " " + cat("t", st.tpos) + " " +
+           cat("h%8", st.hmod) + " " + cat("w%8", st.wmod);
+}
+
+inline bool float_bits_equal(float a, float b)
+{
+    uint32_t x, y;
+    std::memcpy(&x, &a, sizeof(x));
+    std::memcpy(&y, &b, sizeof(y));
+    return x == y;
+}
+
+// golden の RoPE 表の関係。全 s・d < 64 について [s,d] と [s,d+64] が bit 一致であること (cos / sin とも)。
+//   rope_apply.cu:41-42 の回転規約は y_d = a*c0 - b*s0 / y_{d+h} = b*c1 + a*s1 (c0=cos[d], c1=cos[d+h], s0=sin[d], s1=sin[d+h])。
+//   これが各ペアで直交回転 (ノルム保存・pair_norm が回転前後で共有できる前提) になるには c0 == c1 かつ s0 == s1 が要る。
+//   diffusers の cat([emb]*2) 配置 (anima_rope.hpp:99) ならそうなる。返り値は不一致 (s,d) 対の数。
+struct RopeTableRelations
+{
+    size_t cos_bad = 0;
+    size_t sin_bad = 0;
+};
+
+inline RopeTableRelations check_rope_table_relations(const float* cos_tab, const float* sin_tab, int S, int Dh)
+{
+    RopeTableRelations r;
+    const int          half = Dh / 2;
+    for (int s = 0; s < S; ++s)
+    {
+        for (int d = 0; d < half; ++d)
+        {
+            const size_t i = static_cast<size_t>(s) * Dh + d;
+            if (!float_bits_equal(cos_tab[i], cos_tab[i + half]))
+            {
+                ++r.cos_bad;
+            }
+            if (!float_bits_equal(sin_tab[i], sin_tab[i + half]))
+            {
+                ++r.sin_bad;
+            }
+        }
+    }
+    return r;
+}
+
+// t 軸 (d%64 < 22) が全 s で恒等 (cos == 1・sin == 0) でない要素数 (T=1 の格子で成り立つはずの確認・表示のみ)。
+inline size_t count_rope_t_axis_nonidentity(const float* cos_tab, const float* sin_tab, int S, int Dh)
+{
+    size_t bad = 0;
+    for (int s = 0; s < S; ++s)
+    {
+        for (int d = 0; d < Dh; ++d)
+        {
+            if (rope_axis_of_d(d) == 0)
+            {
+                const size_t i = static_cast<size_t>(s) * Dh + d;
+                if (cos_tab[i] != 1.0f || sin_tab[i] != 0.0f)
+                {
+                    ++bad;
+                }
+            }
+        }
+    }
+    return bad;
+}
+
+// slim manifest の layout 文字列 (scripts/dollma_anima_block_sim.py の _axes_of_golden_head) -> head 軸の並び。
+enum class HeadLayout
+{
+    Unknown = 0,
+    BHSD    = 1,  // [B,H,S,Dh]
+    BSHD    = 2,  // [B,S,H,Dh]
+};
+
+inline HeadLayout parse_head_layout(const std::string& s)
+{
+    if (s == "B,H,S,Dh")
+    {
+        return HeadLayout::BHSD;
+    }
+    if (s == "B,S,H,Dh")
+    {
+        return HeadLayout::BSHD;
+    }
+    return HeadLayout::Unknown;
+}
+
+// B2' (D2): round16_RNE(y_f32out) と y_f16out の比較。f16out の y が全要素 FP16 表現可能 (FP32->FP16->FP32 往復で bit 不変・有限) であること。
+// 非有限は「表現可能でない」と数える (y が非有限なら B2' でも通さない)。
+inline size_t count_unrepresentable_f16(const float* a, size_t n)
+{
+    size_t k = 0;
+    for (size_t i = 0; i < n; ++i)
+    {
+        if (!std::isfinite(a[i]) || !float_bits_equal(f16_to_f32(f32_to_f16_rne(a[i])), a[i]))
+        {
+            ++k;
+        }
+    }
+    return k;
+}
+
+constexpr int kB2pMaxUlp = 1;
+
+// 最大 <= 1 ulp かつ表現不可能 0 件。n = 0 は不合格。
+inline bool judge_b2prime(const UlpStat& st, size_t n_unrepresentable)
+{
+    return st.n > 0 && st.max_ulp <= kB2pMaxUlp && n_unrepresentable == 0;
+}
+
+// y_f32out (FP32) と y_f16out (FP16 値を FP32 container) から B2' の統計を作る (round16_RNE(y_f32out) vs y_f16out)。
+inline UlpStat b2prime_stat(const float* y_f32out, const float* y_f16out, size_t n, size_t& n_unrepresentable)
+{
+    n_unrepresentable = count_unrepresentable_f16(y_f16out, n);
+    UlpStat st;
+    st.n = n;
+    for (size_t i = 0; i < n; ++i)
+    {
+        const uint16_t a = f32_to_f16_rne(y_f32out[i]);
+        const uint16_t b = f32_to_f16_rne(y_f16out[i]);
+        if (a != b)
+        {
+            ++st.mismatch;
+            st.max_ulp = std::max(st.max_ulp, half_ulp_distance(a, b));
+        }
+    }
+    return st;
+}
+
+// ----------------------------------------------------------------
 // JSON 読み込み (UTF-8)
 // ----------------------------------------------------------------
 inline nlohmann::json read_json_file(const std::string& path)
@@ -498,6 +841,7 @@ struct SlimManifest
     std::string                                              capture_phase;  // 無ければ空 (cond の旧 manifest)
     std::vector<int>                                         blocks;
     std::map<int, std::map<std::string, std::string>>        tensor_sha;     // block -> テンソル名 -> sha256
+    std::map<int, std::map<std::string, std::string>>        layout;         // block -> テンソル名 -> layout 文字列 (q/k_normed 等。無ければ無し)
     std::map<int, std::string>                               file;           // block -> ファイル名
 };
 
@@ -562,6 +906,10 @@ inline SlimManifest load_slim_manifest(const std::string& dir, const std::string
         for (auto t = it.value().at("tensors").begin(); t != it.value().at("tensors").end(); ++t)
         {
             m.tensor_sha[b][t.key()] = t.value().at("sha256").get<std::string>();
+            if (t.value().contains("layout") && t.value()["layout"].is_string())
+            {
+                m.layout[b][t.key()] = t.value()["layout"].get<std::string>();
+            }
         }
     }
     std::sort(m.blocks.begin(), m.blocks.end());
@@ -888,6 +1236,7 @@ struct ComboResult
     Verdict                  verdict = Verdict::Pass;
     std::vector<std::string> reasons;  // FAIL / HOLD の理由 (ゲート名付き)
     std::vector<std::string> info;     // 数値 (合否に入れない表示を含む)
+    std::vector<std::string> sub_lines;  // 行頭 "[info] ..." で別行に出す参考値 (旧 R / 旧 B2 など・合否に入れない)
 
     void add(Verdict v, const std::string& why)
     {
