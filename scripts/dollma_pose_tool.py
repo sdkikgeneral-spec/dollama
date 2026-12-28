@@ -380,7 +380,19 @@ def handler(app):
             self.end_headers()
             self.wfile.write(body)
 
+        def local(self):
+            """この画面からの要求だけを通す。別サイトの名前や Origin で来たもの (DNS rebinding など) は断る。"""
+            ok = [f"{h}:{self.server.server_port}" for h in ("127.0.0.1", "localhost")]
+            origin = self.headers.get("Origin")
+            if self.headers.get("Host") in ok and (origin is None or origin in ["http://" + h for h in ok]):
+                return True
+            self.close_connection = True
+            self.send(403, {"error": "この画面以外からの要求は受け付けない"})
+            return False
+
         def do_GET(self):
+            if not self.local():
+                return
             p = urllib.parse.urlparse(self.path).path
             if p == "/":
                 with open(PAGE, "rb") as f:
@@ -400,6 +412,8 @@ def handler(app):
             self.send(404, {"error": "無い"})
 
         def do_POST(self):
+            if not self.local():
+                return
             # ほかのサイトのページから操作されないよう、JSON の要求だけを受ける
             raw = self.rfile.read(int(self.headers.get("Content-Length", 0)))
             if self.headers.get("Content-Type", "").split(";")[0] != "application/json":

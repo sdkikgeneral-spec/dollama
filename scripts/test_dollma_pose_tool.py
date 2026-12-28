@@ -77,6 +77,22 @@ def test_http(server):
 
 
 @need
+def test_rejects_other_sites(server):
+    def code(path, body=None, **h):
+        try:
+            return urllib.request.urlopen(urllib.request.Request(server + path, body, h)).status
+        except urllib.error.HTTPError as e:
+            return e.code
+    port = server.rsplit(":", 1)[1]
+    js = {"Content-Type": "application/json"}
+    assert code("/api/status") == code("/api/status", Host=f"localhost:{port}") == 200
+    assert code("/api/status", Host=f"evil.example:{port}") == code("/", Host="127.0.0.1") == 403
+    assert code("/api/stop", b"{}", Host=f"evil.example:{port}", **js) == 403
+    assert code("/api/stop", b"{}", Origin="http://evil.example", **js) == code("/api/stop", b"{}", Origin="null", **js) == 403
+    assert code("/api/stop", b"{}", Origin=server, **js) == 200
+
+
+@need
 def test_paint_accepts_only_one(monkeypatch):
     """同時に 2 件押されても 1 件だけ通す (2026-12-27 に元図が混ざった)。"""
     app = t.App("使わない")
