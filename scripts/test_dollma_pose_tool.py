@@ -127,8 +127,8 @@ def test_prompts_faces(monkeypatch):
     monkeypatch.setattr(t.pc, "ask", lambda *a: ('{"caption":"A person stands.","tags":["standing","angry"]}',))
     s = {"base": "callharvey3d_standingnatural", "text": "立って怒る", "face_auto": True}
     out = app.prompts(s, 5, 4)
-    assert len({p for p, _ in out}) == len({f for _, f in out}) == 4 and out == app.prompts(s, 5, 4)
-    assert all("Facial expression" in p for p, _ in out)
+    assert len({p for p, _, _ in out}) == len({f for _, f, _ in out}) == 4 and out == app.prompts(s, 5, 4)
+    assert all("Facial expression" in p for p, _, _ in out)
     # 出てきた顔の名前をそのまま欄に入れると、同じ顔立ちの文面になる
     again = app.prompts({**s, "face_auto": False, "face": out[2][1]}, 5, 1)[0]
     assert again == out[2]
@@ -138,6 +138,28 @@ def test_prompts_faces(monkeypatch):
     # 語彙に当たらない感情は、LLM のタグを残す。打ち消した感情は残さない
     assert "angry" in app.prompts({"base": s["base"], "text": "腕を組む"}, 5, 1)[0][0]
     assert "angry" not in app.prompts({"base": s["base"], "text": "怒っていない少年が立つ"}, 5, 1)[0][0]
+
+
+@need
+@pytest.mark.skipif(not os.path.isdir(t.dh.FOLDER), reason="頭の形の部品が無い")
+def test_run_uses_head_per_image(monkeypatch, tmp_path):
+    """頭の形が違う絵には、それぞれの元図を別の名前で送る。"""
+    app = t.App("使わない")
+    monkeypatch.setattr(t, "OUT", str(tmp_path))
+    monkeypatch.setitem(t.SIZES, "正方形", (256, 256))
+    app.painter.state, sent, used = "準備完了", {}, []
+    monkeypatch.setattr(app.painter, "upload", lambda name, png: sent.setdefault(name, png) and name)
+    monkeypatch.setattr(app.painter, "paint", lambda job: used.append(job["ref"]) or b"png")
+    s = {"base": "callharvey3d_standingnatural", "frame": "顔", "size": "正方形", "seed": 5, "n": 4, "face_auto": True}
+    job = app.paint(s)
+    for _ in range(300):
+        if job["done"]:
+            break
+        t.time.sleep(.1)
+    assert job["done"] and not job["error"] and len(used) == 4
+    assert len(set(used)) == 4 == len(set(sent.values()))
+    # 頭の形を使った後でも、指定なしの図は元と同じ
+    assert app.png(s, (256, 256)) == t.App("使わない").png(s, (256, 256))
 
 
 def test_esc():

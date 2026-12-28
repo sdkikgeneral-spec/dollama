@@ -23,6 +23,7 @@ import numpy as np
 import dollma_bakeoff as bakeoff
 import dollma_bakeoff_refs as refs
 import dollma_face as df
+import dollma_head as dh
 import dollma_pose as dp
 import dollma_pose_extra as extra
 import dollma_prompt_compiler as pc
@@ -36,6 +37,7 @@ SIZES = {"縦": (832, 1216), "正方形": (1024, 1024), "横": (1216, 832)}
 FRAMES = ("全身", "上半身", "顔", "右手", "左手")
 HANDS = {"おまかせ": "", "骨ばった手": "bony hands with visible knuckles and tendons, thick fingers",
          "ぷに手": "soft rounded hands with smooth tapered fingers"}
+HAND_NEAR = 1.9  # 指先がこれより頭の中心に近いポーズでは、頭の形を弱める
 # 指示の言葉 → カメラ。長い言い方を先に見る
 CAMERA = [("真上", dict(pitch=80)), ("真下", dict(pitch=-60)), ("真横", dict(yaw=90)), ("真後ろ", dict(yaw=180)),
           ("少し下から", dict(pitch=-12)), ("少し上から", dict(pitch=15)), ("地面すれすれ", dict(pitch=-20)),
@@ -127,6 +129,7 @@ class Stage:
 
     def __init__(self):
         self.doll = dp.Doll()
+        self.head = dh.Head(self.doll.rest)
         self.lock = threading.Lock()
         self.shapes = dp.hand_shapes()
 
@@ -157,10 +160,25 @@ class Stage:
                       dist=target[1] * np.tan(np.radians(17.5)) / np.tan(np.radians(kw["fov"] / 2)))
         return kw
 
-    def draw(self, s, size, ss=2):
+    def draw(self, s, size, ss=2, head=None):
+        """head = 頭の形 (dollma_head の部品と強さ)。人形は使い回すので、毎回元の形から作り直す。"""
         with self.lock:
+            self.doll.rest = self.head.base
             kw = self.pose(s)
-            return dp.render(self.doll.vertices(), self.doll.tris, size, ss=ss, **kw)
+            verts, fit = self.doll.vertices(), None
+            if head:
+                if self.hand_gap() < HAND_NEAR:  # 頬や顎に触れる指が、ふくらんだ顔に埋まらないように
+                    head = {k: x * 0.4 for k, x in head.items()}
+                self.doll.rest, fit = self.head.shape(head), verts
+                verts = self.doll.vertices()
+                self.doll.rest = self.head.base
+            return dp.render(verts, self.doll.tris, size, ss=ss, fit=fit, **kw)
+
+    def hand_gap(self):
+        """指先と頭の中心の、いちばん近い距離 (人形の単位 = 10cm)。"""
+        d = self.doll
+        mid = (d.point("head") + d.point("head", "tail")) / 2
+        return min(np.linalg.norm(d.point(f"finger{f}-3.{side}", "tail") - mid) for f in range(1, 6) for side in "LR")
 
     def facing(self, s):
         """体の正面がカメラから見てどちらを向くか。文面と図の前後を食い違わせないために使う。"""
@@ -309,15 +327,26 @@ class App:
     def __init__(self, host):
         self.stage, self.painter = Stage(), Painter(host)
         self.poses, self.vocab, self.known = load_poses(), pc.load_vocab(), pc.load_tags()
-        self.faces, self.scenes = df.load(), df.load_scenes()
+        self.faces, self.scenes, self.heads = df.load(), df.load_scenes(), dh.load_shapes()
         self.expr_tags = {t for e in self.faces if e["cat"] in df.EXPRS for t in e["tags"]}
         self.job = {"id": "", "images": [], "faces": [], "n": 0, "error": "", "done": True, "sec": 0}
         self.gate = threading.Lock()  # 2 つの画面から同時に「描く」を押されても 1 件だけ通す
 
-    def png(self, s, size, ss=2):
+    def png(self, s, size, ss=2, head=None):
         b = io.BytesIO()
-        self.stage.draw(s, size, ss).save(b, "PNG")
+        self.stage.draw(s, size, ss, head).save(b, "PNG")
         return b.getvalue()
+
+    def head_of(self, s):
+        """画面の人形に使う頭の形。おまかせの分は 1 枚ごとに違うので含めない。"""
+        looks, _ = df.resolve(s, df.find(s.get("text", ""), self.faces, self.vocab), self.faces)
+        return self.gain(s, dh.parts_of([e["ja"][0] for e in looks], self.heads))
+
+    @staticmethod
+    def gain(s, head):
+        """頭の形の誇張 (1 = 表のまま)。"""
+        g = min(max(float(s.get("head_gain") or 1), 0), 2.5)
+        return {k: x * g for k, x in head.items()}
 
     def suggest(self, text):
         cam = camera_from(text)
@@ -340,7 +369,7 @@ class App:
                               if t in keep or not own_expr or t not in self.expr_tags]
 
     def prompts(self, s, seed, n):
-        """n 枚分の [(文面, 顔立ちの名前)]。おまかせなら 1 枚ごとに違う顔にする。"""
+        """n 枚分の [(文面, 顔立ちの名前, 頭の形)]。おまかせなら 1 枚ごとに違う顔にする。"""
         text = s.get("text", "").strip()
         hits, facing = df.find(text, self.faces, self.vocab), self.stage.facing(s)
         own = bool(s.get("expr")) or any(e["cat"] in df.EXPRS for _, e, _ in df.spans(text, self.faces, self.vocab, True))
@@ -352,7 +381,7 @@ class App:
         for auto in autos:
             looks, exprs = df.resolve(s, hits, self.faces, auto)
             out.append((build_prompt(s, caption, tags, self.stage.shapes, facing, df.describe(looks, exprs)),
-                        "、".join(e["ja"][0] for e in looks)))
+                        "、".join(e["ja"][0] for e in looks), self.gain(s, dh.parts_of([e["ja"][0] for e in looks], self.heads))))
         return out
 
     def paint(self, s):
@@ -384,13 +413,17 @@ class App:
             os.makedirs(folder, exist_ok=True)
             seed = int(s.get("seed") or 0) or int(time.time()) % 1_000_000
             plan = self.prompts(s, seed, n)
-            with open(os.path.join(folder, "ref.png"), "wb") as f:
-                f.write(ref)
-            name = self.painter.upload(f"tool_{job['id']}.png", ref)
             with open(os.path.join(folder, "settings.json"), "w", encoding="utf-8") as f:
-                json.dump({**s, "prompt": plan[0][0], "prompts": [p for p, _ in plan], "faces": [x for _, x in plan],
+                json.dump({**s, "prompt": plan[0][0], "prompts": [p for p, _, _ in plan], "faces": [x for _, x, _ in plan],
+                           "heads": [h for _, _, h in plan],
                            "seed_first": seed, "size_px": size}, f, ensure_ascii=False, indent=1)
-            for k, (prompt, face) in enumerate(plan):
+            last = None
+            for k, (prompt, face, head) in enumerate(plan):
+                if head != last:  # 頭の形が違えば、元図も描き直して別の名前で送る
+                    png = self.png(s, size, head=head) if head else ref
+                    with open(os.path.join(folder, f"ref{k + 1}.png" if k else "ref.png"), "wb") as f:
+                        f.write(png)
+                    name, last = self.painter.upload(f"tool_{job['id']}_{k + 1}.png", png), head
                 png = self.painter.paint(dict(
                     name="tool", ref=name, lllite="anima_3dpose_6200.safetensors", strength=float(s.get("strength", 1.6)),
                     prompt=prompt, negative=NEGATIVE,
@@ -468,7 +501,7 @@ def handler(app):
                     return self.send(200, app.suggest(s["text"]))
                 if self.path == "/api/doll":
                     w, h = SIZES[s["size"] if s.get("size") in SIZES else app.stage.auto_size(s)]
-                    return self.send(200, app.png(s, (w * 5 // 8, h * 5 // 8), ss=1), "image/png")
+                    return self.send(200, app.png(s, (w * 5 // 8, h * 5 // 8), ss=1, head=app.head_of(s)), "image/png")
                 if self.path == "/api/paint":
                     return self.send(200, app.paint(s))
                 if self.path == "/api/start":

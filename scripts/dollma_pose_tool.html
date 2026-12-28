@@ -53,7 +53,7 @@ const post=(p,b)=>fetch(p,{method:'POST',headers:{'Content-Type':'application/js
 function opts(id,list,first){$(id).replaceChildren(...(first?[new Option(first,'')]:[]),...list.map(x=>Array.isArray(x)?new Option(x[1],x[0]):new Option(x,x)));}
 function state(){const s={own_camera:own};for(const k of ['text','base','hand_r','hand_l','edits','yaw','pitch','frame','size','fov','who','hand_look','look','expr','expr_level','face'])s[k]=$(k).value;s.face_auto=$('face_auto').checked;return s;}
 function groups(id,first,list){$(id).replaceChildren(new Option(first,''));const m=new Map();for(const e of list){if(!m.has(e.group)){const g=document.createElement('optgroup');g.label=e.group;m.set(e.group,g);$(id).append(g);}m.get(e.group).append(new Option(e.note?e.ja+' — '+e.note:e.ja,e.ja));}}
-function useFace(f){$('face').value=f;$('face_auto').checked=false;}
+function useFace(f){$('face').value=f;$('face_auto').checked=false;later();}
 async function doll(){const n=++seq;$('yv').textContent=$('yaw').value+'°';$('pv').textContent=$('pitch').value+'°';
  const r=await post('/api/doll',state());if(n!==seq)return;
  if(!r.ok){$('msg').textContent=(await r.json()).error;return;}
@@ -65,7 +65,7 @@ $('find').onclick=async()=>{if(!$('text').value.trim())return;$('find').disabled
  $('yaw').value=d.camera.yaw??0;$('pitch').value=d.camera.pitch??0;$('frame').value=d.camera.frame??'全身';
  $('cands').replaceChildren(...d.candidates.map(c=>{const b=document.createElement('button'),i=new Image();i.src='data:image/png;base64,'+c.image;i.alt=c.ja;b.title=c.ja;b.dataset.b=c.base;b.append(i);b.onclick=()=>pick(c.base,c.own_camera);return b;}));
  pick(d.candidates[0].base,d.candidates[0].own_camera);}catch(e){$('msg').textContent='候補を出せなかった: '+e.message;}$('find').disabled=false;};
-for(const k of ['hand_r','hand_l','edits','size'])$(k).addEventListener('input',later);
+for(const k of ['hand_r','hand_l','edits','size','face','text','who'])$(k).addEventListener('input',later);
 for(const k of ['yaw','pitch','frame','fov'])$(k).addEventListener('input',()=>{own=false;later();});
 $('base').onchange=()=>pick($('base').value,$('base').value.startsWith('ref'));
 $('paint').onclick=async()=>{$('msg').textContent='';const r=await post('/api/paint',state());if(!r.ok)$('msg').textContent=(await r.json()).error;poll();};
@@ -80,6 +80,6 @@ opts('head',[...new Set(d.scenes.map(e=>e.head))],'すべての場面');
 const exprs=()=>{const h=$('head').value,q=$('expr_q').value.trim(),v=$('expr').value;const l=d.scenes.filter(e=>(!h||e.head===h)&&(!q||[e.head,e.group,e.alt,e.note].some(x=>(x||'').includes(q))));
  groups('expr',l.length?'指示文にまかせる':'当てはまる表情が無い',l.map(e=>({group:h?e.group:e.head+' / '+e.group,ja:e.ja,note:e.note})));if(v&&!l.some(e=>e.ja===v))$('expr').append(new Option(v+' (選択中)',v));$('expr').value=v;};
 $('head').onchange=$('expr_q').oninput=exprs;exprs();groups('face_add','選ぶと上の欄に足す',d.faces.filter(e=>e.cat==='顔立ち'));
-$('face_add').onchange=()=>{const v=$('face_add').value;if(v)$('face').value=[$('face').value.trim(),v].filter(Boolean).join('、');$('face_add').value='';};
+$('face_add').onchange=()=>{const v=$('face_add').value;if(v)$('face').value=[$('face').value.trim(),v].filter(Boolean).join('、');$('face_add').value='';later();};
 $('base').value='callharvey3d_standingnatural';doll();poll();setInterval(poll,1500);})();
 </script></body></html>

@@ -298,20 +298,21 @@ def set_hand(doll, side, shape):
 
 
 def render(verts, tris, size=(1024, 1024), yaw=0.0, pitch=0.0, fov=35.0, zoom=1.0, look=None, roll=0.0,
-           color=(118, 92, 190), dist=None, depth_map=False, ss=2):
+           color=(118, 92, 190), dist=None, depth_map=False, ss=2, fit=None):
     """黒背景に陰影つきで描く。yaw 正 = 右から見る、pitch 正 = 上から見る。look と dist で寄せられる。
 
     depth_map=True なら奥行き図 (近いほど白) を返す。ss = 縁を滑らかにするための拡大率 (1 = なし・速い)。
+    fit = 写す範囲を決めるための頂点 (頭の形を変えても、体の位置を動かさないため)。
     """
     w, h = size[0] * ss, size[1] * ss
     used = np.unique(tris)
-    v = verts[used]
+    v = (verts if fit is None else fit)[used]
     mid = (v.min(0) + v.max(0)) / 2 if look is None else np.asarray(look, float)
     cam = rot([0, 0, 1], roll) @ rot([1, 0, 0], pitch) @ rot([0, 1, 0], yaw)
     p = (verts - mid) @ cam.T
     half = np.tan(np.radians(fov / 2))  # 縦の画角
     if dist is None:  # 全身が 90% に収まる距離
-        q = p[used]
+        q = (v - mid) @ cam.T
         dist = max((q[:, 2] + np.abs(q[:, 1]) / (0.9 * half)).max(),
                    (q[:, 2] + np.abs(q[:, 0]) / (0.9 * half * w / h)).max()) / zoom
     depth = dist - p[:, 2]
