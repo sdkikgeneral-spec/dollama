@@ -253,78 +253,31 @@
 画角	肩越し	over-the-shoulder shot	
 画角	手前の人物越し	seen past another figure in the foreground	
 画角	白い背景/背景なし	plain white background	white_background,simple_background
-表情	こちらを見る/カメラ目線	looking at the viewer	looking_at_viewer
-表情	目をそらす	looking away	
-表情	横を見る	looking to the side	looking_to_the_side
-表情	上を見る/見上げる	looking up	looking_up
-表情	下を見る/うつむく	looking down	looking_down
-表情	遠くを見る	gazing into the distance	looking_afar
-表情	前を見る	looking straight ahead	looking_ahead
-表情	相手を見る	looking at another person	looking_at_another
-表情	見つめ合う	making eye contact with each other	eye_contact
-表情	横目で見る	glancing sideways	sideways_glance
-表情	流し目	half-lidded sidelong glance	sideways_glance,half-closed_eyes
-表情	手元を見る	looking down at the object in the hands	looking_at_object
-表情	笑う/笑顔/微笑む	smiling	smile
-表情	かすかに笑う	faint smile	light_smile
-表情	歯を見せて笑う/にかっと笑う	broad grin showing teeth	grin
-表情	口を開けて笑う/大笑い	laughing with the mouth wide open	laughing,open_mouth
-表情	にやり/ニヤリ	smirking with one corner of the mouth	smirk
-表情	悪い顔/邪悪な笑み	evil smile	evil_smile
-表情	狂った笑い	crazed smile, eyes wide	crazy_smile
-表情	苦笑い/引きつった笑い	awkward nervous smile	nervous_smile
-表情	作り笑い	forced fake smile	false_smile
-表情	どや顔/得意げ	smug, self-satisfied look	smug
-表情	怒る/怒っている/怒り	angry, brows drawn together	angry
-表情	激怒/怒り狂う	furious, teeth bared and brows sharply knitted	angry,clenched_teeth
-表情	歯を食いしばる	clenching the teeth	clenched_teeth
-表情	睨む/にらむ	glaring fiercely	glaring
-表情	不機嫌/むっとする	displeased frown	frown
-表情	頬を膨らませる/ふくれっ面	pouting with puffed cheeks	pout
-表情	唇をとがらせる	lips pushed forward in a pout	pout
-表情	泣く/泣いている	crying, tears running down the cheeks	crying,tears
-表情	号泣	sobbing loudly with streaming tears	crying,streaming_tears,open_mouth
-表情	涙ぐむ/目に涙	tears welling in the eyes	teardrop,tears
-表情	泣き笑い	smiling through tears	happy_tears,smile
-表情	悲しい/悲しげ	sad, brows raised in the middle	sad
-表情	落ち込む	depressed and dejected, head hanging	depressed
-表情	驚く/びっくり	surprised, eyes wide and mouth open	surprised
-表情	目を見開く	eyes opened wide	wide-eyed
-表情	愕然/ショックを受ける	shocked, frozen expression	wide-eyed
-表情	怖がる/怯える	scared, trembling	scared
-表情	青ざめる	pale with fear, blue shadow over the face	turn_pale
-表情	震える	trembling	trembling
-表情	冷や汗	nervous drops of sweat	nervous_sweating,sweatdrop
-表情	汗をかく	sweating	sweat
-表情	照れる/赤面/頬を染める	blushing	blush
-表情	真っ赤になる	whole face flushed red	full-face_blush
-表情	恥ずかしがる	embarrassed, avoiding eye contact	embarrassed,blush
-表情	困る/困り顔	troubled expression with raised inner brows	worried
-表情	心配そう/不安そう	worried expression	worried
-表情	戸惑う/混乱	confused	confused
-表情	考え込む/考える	deep in thought	thinking
-表情	真剣/真顔	serious expression	serious
-表情	無表情	expressionless	expressionless
-表情	冷たい目/冷ややか	cold, emotionless eyes	expressionless
-表情	虚ろな目/目が死んでいる	empty lifeless eyes	empty_eyes
-表情	ジト目	unimpressed flat stare, eyes half closed	jitome
-表情	眠そう	sleepy, eyelids drooping	sleepy
-表情	あくび	yawning	yawning
-表情	疲れた/疲れ果てた	exhausted	
-表情	苦しむ/痛がる	grimacing in pain	pain
-表情	息を切らす	panting heavily	heavy_breathing
-表情	目を閉じる	eyes closed	closed_eyes
-表情	片目を閉じる/ウインク	winking with one eye closed	one_eye_closed
-表情	目を細める	narrowed eyes	narrowed_eyes
-表情	口を開ける	mouth open	open_mouth
-表情	口を閉じる	mouth closed	closed_mouth
-表情	舌を出す/あっかんべー	sticking the tongue out	tongue_out
-表情	唇を噛む	biting the lower lip	biting_own_lip
-表情	叫ぶ/怒鳴る/大声	shouting with the mouth wide open	shouting,open_mouth
-表情	悲鳴/絶叫	screaming	screaming,open_mouth
-表情	首をかしげる	head tilted to one side	head_tilt
-表情	決意の表情/覚悟	determined expression	determined
-表情	ほっとする/安心	relieved expression, shoulders relaxed	
+視線と口	こちらを見る/カメラ目線	looking at the viewer	looking_at_viewer
+視線と口	目をそらす	looking away	
+視線と口	横を見る	looking to the side	looking_to_the_side
+視線と口	上を見る/見上げる	looking up	looking_up
+視線と口	下を見る/うつむく	looking down	looking_down
+視線と口	遠くを見る	gazing into the distance	looking_afar
+視線と口	前を見る	looking straight ahead	looking_ahead
+視線と口	相手を見る	looking at another person	looking_at_another
+視線と口	見つめ合う	making eye contact with each other	eye_contact
+視線と口	横目で見る	glancing sideways	sideways_glance
+視線と口	流し目	half-lidded sidelong glance	sideways_glance,half-closed_eyes
+視線と口	手元を見る	looking down at the object in the hands	looking_at_object
+視線と口	歯を食いしばる	clenching the teeth	clenched_teeth
+視線と口	唇をとがらせる	lips pushed forward in a pout	pout
+視線と口	目を見開く	eyes opened wide	wide-eyed
+視線と口	震える	trembling	trembling
+視線と口	汗をかく	sweating	sweat
+視線と口	目を閉じる	eyes closed	closed_eyes
+視線と口	片目を閉じる/ウインク	winking with one eye closed	one_eye_closed
+視線と口	目を細める	narrowed eyes	narrowed_eyes
+視線と口	口を開ける	mouth open	open_mouth
+視線と口	口を閉じる	mouth closed	closed_mouth
+視線と口	舌を出す/あっかんべー	sticking the tongue out	tongue_out
+視線と口	唇を噛む	biting the lower lip	biting_own_lip
+視線と口	首をかしげる	head tilted to one side	head_tilt
 動作	殴る/パンチ	throwing a punch, fist driving forward	punching
 動作	殴りかかる	lunging in with a punch, the fist huge in the foreground	punching,foreshortening
 動作	アッパー	uppercut punch rising from below	punching

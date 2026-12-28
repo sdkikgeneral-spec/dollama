@@ -113,6 +113,45 @@ def test_paint_accepts_only_one(monkeypatch):
     assert sum(r is not None for r in res) == 1
 
 
+def test_build_prompt_face():
+    face = {"look": "upturned eyes, long hair", "tags": ["long_hair", ":3"], "expr": "Facial expression: wide eyes, open mouth.",
+            "hair": True}
+    p = t.build_prompt({"look": "short hair, armor"}, "A woman stands.", ["standing"], {}, "facing viewer", face)
+    assert "1girl, solo, upturned eyes, long hair, armor," in p and "short hair" not in p
+    assert "long hair, :3, standing" in p and p.endswith("Facial expression: wide eyes, open mouth. A woman stands.")
+
+
+@need
+def test_prompts_faces(monkeypatch):
+    app = t.App("使わない")
+    monkeypatch.setattr(t.pc, "ask", lambda *a: ('{"caption":"A person stands.","tags":["standing","angry"]}',))
+    s = {"base": "callharvey3d_standingnatural", "text": "立って怒る", "face_auto": True}
+    out = app.prompts(s, 5, 4)
+    assert len({p for p, _ in out}) == len({f for _, f in out}) == 4 and out == app.prompts(s, 5, 4)
+    assert all("Facial expression" in p for p, _ in out)
+    # 出てきた顔の名前をそのまま欄に入れると、同じ顔立ちの文面になる
+    again = app.prompts({**s, "face_auto": False, "face": out[2][1]}, 5, 1)[0]
+    assert again == out[2]
+    # 表情を選んだら、LLM が足した別の表情のタグは残さない
+    p = app.prompts({**s, "face_auto": False, "expr": "苦笑い"}, 5, 1)[0][0]
+    assert "angry" not in p.split(". ")[0]
+    # 語彙に当たらない感情は、LLM のタグを残す。打ち消した感情は残さない
+    assert "angry" in app.prompts({"base": s["base"], "text": "腕を組む"}, 5, 1)[0][0]
+    assert "angry" not in app.prompts({"base": s["base"], "text": "怒っていない少年が立つ"}, 5, 1)[0][0]
+
+
+def test_esc():
+    assert t.esc("gloom (expression)") == r"gloom \(expression\)" == t.esc(t.esc("gloom (expression)"))
+
+
+@need
+def test_paint_limits():
+    app = t.App("使わない")
+    for bad in ({"n": 5}, {"n": -1}, {"expr": "無い表情"}):
+        with pytest.raises(ValueError):
+            app.paint({"base": "callharvey3d_standingnatural", **bad})
+
+
 @need
 def test_facing():
     st, s = t.Stage(), {"base": "callharvey3d_standingnatural"}

@@ -1,0 +1,832 @@
+大分類	仲間	日本語	英文	タグ	崩し	性別
+顔立ち	目	つり目/吊り目	upturned eyes with the outer corners slanting sharply upward	tsurime	0	
+顔立ち	目	たれ目/垂れ目	drooping eyes with the outer corners slanting gently downward	tareme	0	
+顔立ち	目	ぱっちりした目/ぱっちり目	big wide-open eyes with clear round irises and thick upper lashes		0	
+顔立ち	目	大きな瞳	very large irises filling most of each eye, with bright highlights		0	
+顔立ち	目	丸い目/まん丸な目	round circular eyes with evenly curved upper and lower lids		0	
+顔立ち	目	切れ長の目/切れ長	long narrow eyes stretching toward the temples with sharp outer corners		0	
+顔立ち	目	糸目/線のように細い目	eyes so thin they look like two closed curved lines	closed_eyes	0	
+顔立ち	目	細い目	small slit-like eyes with a thin opening and little visible iris	narrowed_eyes	0	
+顔立ち	目	小さな目/小さい目	small eyes set in a wide face, with tiny simple irises		0	
+顔立ち	目	三白眼	small irises with white showing on both sides and below	sanpaku	0	
+顔立ち	目	四白眼	tiny irises floating with white visible on all four sides	constricted_pupils	0	
+顔立ち	目	一重まぶた/一重の目	flat single eyelids with no crease and a straight upper line		0	
+顔立ち	目	二重まぶた/二重の目	clear double eyelid crease running parallel above each eye		0	
+顔立ち	目	奥二重	a faint hidden eyelid crease showing only near the outer corners		0	
+顔立ち	目	重いまぶた/眠たげな目つき	heavy upper lids hanging halfway over the irises at all times	half-closed_eyes	0	
+顔立ち	目	まつげの長い目/長いまつげ	long curled eyelashes fanning out from the upper and lower lids	long_eyelashes	0	
+顔立ち	目	下まつげ	distinct separate lower eyelashes clearly drawn under each eye		0	
+顔立ち	目	鋭い目つき/鋭い目	sharp piercing eyes with a straight hard upper lid line		0	
+顔立ち	目	やさしい目元/柔和な目	soft gentle eyes with relaxed rounded lids and warm highlights		0	
+顔立ち	目	目つきが悪い/悪人面の目	mean-looking eyes with a low flat upper lid and small irises		0	
+顔立ち	目	勝ち気な目	bold upturned eyes with strong upper lashes and large firm irises		0	
+顔立ち	目	寄り目がち/目の間が狭い	eyes set close together near the bridge of the nose		0	
+顔立ち	目	離れ目	eyes set noticeably wide apart on a broad face		0	
+顔立ち	目	くぼんだ目/落ちくぼんだ目	deep-set eyes sunken under the brow ridge with shaded sockets		0	
+顔立ち	目	出目気味/出目	slightly bulging prominent eyeballs with visible rounded lids all around		0	
+顔立ち	目	猫のような目/猫目	cat-like almond eyes with slit pupils and lifted outer corners	slit_pupils	0	
+顔立ち	目	アーモンド形の目	almond-shaped eyes with a tapered outer corner and balanced lids		0	
+顔立ち	目	半月形の目	half-moon eyes with a flat top line and rounded bottom		0	
+顔立ち	目	爬虫類のような目/蛇のような目	snake-like eyes with thin vertical pupils and no highlights	slit_pupils	0	
+顔立ち	目	ハイライトのない瞳	flat dark irises drawn without any highlights	empty_eyes	0	
+顔立ち	目	色素の薄い瞳/淡い瞳	pale lightly-shaded irises with thin outlines and small dark pupils		0	
+顔立ち	目	黒目がち	large dark irises leaving very little white in the eyes		0	
+顔立ち	目	涙袋	soft full pouches drawn just under the lower eyelids		0	
+顔立ち	目	隈のある目/目の下のくま	permanent dark shadows hatched under both eyes	bags_under_eyes	0	
+顔立ち	目	ぐるぐる模様の瞳	unusual ringed irises with concentric circles around the pupils	ringed_eyes	0	
+顔立ち	目	片目が隠れた目元	one eye permanently hidden behind long bangs, the other clearly visible	hair_over_one_eye	0	
+顔立ち	眉	太い眉/太眉	thick bold eyebrows clearly drawn above both eyes	thick_eyebrows	0	
+顔立ち	眉	細い眉	very thin delicate eyebrows drawn as single fine lines		0	
+顔立ち	眉	つり眉/上がり眉	eyebrows slanting upward from the nose toward the temples	v-shaped_eyebrows	0	
+顔立ち	眉	下がり眉/八の字眉	eyebrows slanting downward toward the temples in a gentle inverted V		0	
+顔立ち	眉	まっすぐな眉/一文字眉	perfectly straight horizontal eyebrows sitting level above the eyes		0	
+顔立ち	眉	アーチ眉/弓なりの眉	high rounded arched eyebrows curving smoothly over each eye		0	
+顔立ち	眉	短い眉/麻呂眉	very short round dot-like eyebrows set high on the forehead	short_eyebrows	0	
+顔立ち	眉	長い眉	long eyebrows extending well past the outer corners of the eyes		0	
+顔立ち	眉	濃い眉	dense dark eyebrows filled in heavily with solid ink	thick_eyebrows	0	
+顔立ち	眉	薄い眉	faint sparse eyebrows barely visible above the eyes		0	
+顔立ち	眉	眉なし/眉のない顔	a smooth bare brow ridge with no eyebrows at all	no_eyebrows	0	
+顔立ち	眉	ぼさぼさ眉	shaggy untrimmed eyebrows with loose hairs sticking out	thick_eyebrows	0	
+顔立ち	眉	つながり眉/一本眉	a single eyebrow joined across the bridge of the nose		0	
+顔立ち	眉	目に近い眉	low-set eyebrows sitting very close above the eyes		0	
+顔立ち	眉	目から離れた眉	high-set eyebrows placed far above the eyes on the forehead		0	
+顔立ち	眉	先細りの眉	eyebrows thick at the inner ends and tapering to sharp points		0	
+顔立ち	鼻	高い鼻/鼻が高い	tall straight nose with a clearly shaded high bridge		0	
+顔立ち	鼻	低い鼻/ぺちゃ鼻	low flat nose with almost no bridge, only a small tip		0	
+顔立ち	鼻	小さな鼻/点の鼻	tiny nose suggested by a single small dot	dot_nose	0	
+顔立ち	鼻	大きな鼻	large broad nose taking up much of the middle of the face		0	
+顔立ち	鼻	鷲鼻/かぎ鼻	hooked aquiline nose with a bump on the bridge and downturned tip		0	
+顔立ち	鼻	団子鼻	wide human nose with a large soft rounded tip drawn in thin lines		0	
+顔立ち	鼻	上向きの鼻	short upturned nose with the tip lifted and nostrils slightly visible		0	
+顔立ち	鼻	とがった鼻	sharp pointed nose tip jutting out clearly in profile	pointy_nose	0	
+顔立ち	鼻	鼻筋の通った顔/通った鼻筋	long clean nose bridge drawn as one straight line from brow to tip		0	
+顔立ち	鼻	幅広の鼻	wide flat nose with broad nostrils and a short bridge		0	
+顔立ち	鼻	線だけの鼻	nose drawn as a single tiny angled line without shading		0	
+顔立ち	鼻	しし鼻	short thick snub nose with flaring round nostrils		0	
+顔立ち	口	大きな口/大口の顔立ち	wide mouth whose corners reach far across the face		0	
+顔立ち	口	小さな口/おちょぼ口	very small mouth with tiny compact lips		0	
+顔立ち	口	厚い唇	full thick upper and lower lips with a clear shaded outline	lips	0	
+顔立ち	口	薄い唇	thin narrow lips drawn as a single crisp line		0	
+顔立ち	口	八重歯	a small pointed canine tooth peeking out from the upper lip	fang	0	
+顔立ち	口	牙のある口/牙のある顔	sharp fangs showing at both corners of the mouth	fangs	0	
+顔立ち	口	出っ歯	prominent upper front teeth protruding over the lower lip	buck_teeth	0	
+顔立ち	口	ぎざ歯/ギザギザの歯	a row of jagged saw-like pointed teeth	sharp_teeth	0	
+顔立ち	口	すきっ歯	a visible gap between the two upper front teeth		0	
+顔立ち	口	口角の上がった口	naturally upturned mouth corners even when the face is at rest		0	
+顔立ち	口	への字口	mouth naturally curving downward at both corners like a stern arch		0	
+顔立ち	口	受け口	jutting lower lip and chin pushed slightly ahead of the upper lip		0	
+顔立ち	口	ぽってりした下唇	plump rounded lower lip with a much thinner upper lip	lips	0	
+顔立ち	口	アヒル口	small lips with upturned corners and a slightly protruding upper lip		0	
+顔立ち	口	口紅をした唇/口紅	glossy defined lips with a solidly shaded lipstick shape	lipstick	0	
+顔立ち	輪郭	丸顔	round face with full cheeks and a short soft chin		0	
+顔立ち	輪郭	卵形の顔/卵型の輪郭	smooth oval face narrowing gently toward a rounded chin		0	
+顔立ち	輪郭	面長	long narrow face with a lengthened nose area and long chin		0	
+顔立ち	輪郭	逆三角形の輪郭	inverted triangle face with a broad forehead and narrow pointed chin		0	
+顔立ち	輪郭	四角い顔/角ばった輪郭	square face with a wide angular jaw and flat chin		0	
+顔立ち	輪郭	ホームベース型の顔	pentagon-shaped face with angular jaw corners and a pointed chin		0	
+顔立ち	輪郭	下ぶくれ	pear-shaped face with heavy round cheeks and a narrow forehead		0	
+顔立ち	輪郭	ひし形の顔	diamond-shaped face with wide cheekbones, narrow forehead and narrow chin		0	
+顔立ち	輪郭	細面/細長い顔	slender narrow face with flat cheeks and a fine jawline		0	
+顔立ち	輪郭	小顔	small compact face in proportion to the head and shoulders		0	
+顔立ち	輪郭	とがった顎/シャープな顎	very sharp pointed chin with straight lines down from the cheeks		0	
+顔立ち	輪郭	割れた顎/ケツあご	strong chin with a clear vertical cleft in the middle		0	
+顔立ち	輪郭	しゃくれ顎	long curved chin jutting forward and upward in profile		0	
+顔立ち	輪郭	二重あご	soft double chin folding under the jawline		0	
+顔立ち	輪郭	がっしりした顎/えらの張った顔	heavy thick jaw with wide corners below the ears		0	
+顔立ち	輪郭	高い頬骨/頬骨の出た顔	prominent high cheekbones with light hatching in the hollows below		0	
+顔立ち	輪郭	こけた頬/げっそりした顔	hollow sunken cheeks with shaded lines below the cheekbones		0	
+顔立ち	輪郭	ふっくらした頬/ぷにぷにの頬	plump soft cheeks bulging outward past the line of the jaw		0	
+顔立ち	輪郭	広いおでこ/でこ広	large high forehead with the hairline set far back	forehead	0	
+顔立ち	輪郭	狭いおでこ	low narrow forehead with the hairline close above the eyebrows		0	
+顔立ち	輪郭	彫りの深い顔	deeply carved features with a heavy brow ridge and strong shadows		0	
+顔立ち	輪郭	平たい顔/のっぺりした顔	flat smooth face with shallow features and hardly any shading		0	
+顔立ち	輪郭	太い首	thick sturdy neck as wide as the jaw		0	
+顔立ち	年齢と肌	幼い顔/童顔	childlike youthful face with large low-set eyes and soft round cheeks		0	
+顔立ち	年齢と肌	少年の顔	face of a young boy with round cheeks and a small chin		0	男
+顔立ち	年齢と肌	少女の顔	face of a young girl with soft cheeks and large eyes		0	女
+顔立ち	年齢と肌	十代の顔/思春期の顔	teenage face with smooth skin and a jaw not yet fully formed		0	
+顔立ち	年齢と肌	青年の顔	young adult face with a defined jaw and smooth firm skin		0	
+顔立ち	年齢と肌	大人びた顔	mature composed features with longer proportions and calm-lidded eyes		0	
+顔立ち	年齢と肌	中年の顔/中年	middle-aged face with nasolabial lines and slight creases by the eyes		0	
+顔立ち	年齢と肌	壮年の顔	seasoned face in its fifties with firm creases across the forehead		0	
+顔立ち	年齢と肌	初老の顔/初老	early elderly face with sagging lids and deepening mouth lines		0	
+顔立ち	年齢と肌	老人の顔/老け顔/老人	gaunt elderly face with hollow cheeks, sunken temples and a few deep folds beside the mouth	old	0	
+顔立ち	年齢と肌	おじいさん/老爺	old man with deep wrinkles, bushy white eyebrows and sagging cheeks	old_man	0	男
+顔立ち	年齢と肌	おばあさん/老婆	small round face of an elderly woman with soft sagging cheeks, gentle eyes and many fine wrinkles	old_woman	0	女
+顔立ち	年齢と肌	しわ深い顔/深いしわ	deep carved wrinkles on the forehead, around the eyes and mouth	wrinkled_skin	0	
+顔立ち	年齢と肌	ほうれい線	clear creases running from the sides of the nose to the mouth corners		0	
+顔立ち	年齢と肌	目尻のしわ/笑いじわ	fine fan-shaped creases spreading from the outer corners of the eyes		0	
+顔立ち	年齢と肌	眉間の縦じわ	permanent vertical creases carved between the eyebrows		0	
+顔立ち	年齢と肌	そばかす	light freckles scattered across the nose and upper cheeks	freckles	0	
+顔立ち	年齢と肌	日焼け肌/小麦色の肌	tanned skin shaded with an even light screen tone	tan	0	
+顔立ち	年齢と肌	色黒の肌/褐色の肌	dark skin shaded with a dense even screen tone	dark_skin	0	
+顔立ち	年齢と肌	色白の肌/白い肌	very fair skin left pure white with minimal shading	pale_skin	0	
+顔立ち	年齢と肌	荒れた肌/にきび面	rough skin with small bumps and pimples on the cheeks		0	
+顔立ち	年齢と肌	つるつるの肌/きれいな肌	flawless smooth skin drawn with clean lines and no blemishes		0	
+顔立ち	年齢と肌	血色の悪い顔/不健康そうな顔	sickly face with thin cheeks and faint hatching under the eyes		0	
+顔立ち	年齢と肌	いかつい顔/強面	rugged intimidating face with a heavy brow, broad nose and thick jaw		0	
+顔立ち	年齢と肌	中性的な顔	androgynous face with fine features, a slim jaw and long lashes	androgynous	0	
+顔立ち	髪型	短髪/ショートヘア/短い髪	short hair cut above the ears and nape	short_hair	0	
+顔立ち	髪型	長髪/ロングヘア/長い髪	long hair flowing down past the shoulders to the back	long_hair	0	
+顔立ち	髪型	超ロングヘア/腰より長い髪	extremely long hair reaching below the waist	very_long_hair	0	
+顔立ち	髪型	セミロング/肩までの髪	medium-length hair just touching the shoulders	medium_hair	0	
+顔立ち	髪型	ショートボブ	short bob ending at the jawline with a rounded silhouette	bob_cut	0	
+顔立ち	髪型	ボブカット	chin-length bob cut with even ends all around	bob_cut	0	
+顔立ち	髪型	おかっぱ	straight blunt-cut bob with heavy straight bangs like a doll	bob_cut,blunt_bangs	0	
+顔立ち	髪型	ベリーショート	very short cropped hair closely following the shape of the head	very_short_hair	0	
+顔立ち	髪型	坊主頭/丸刈り	closely shaved head with only faint stubble texture	buzz_cut	0	
+顔立ち	髪型	スキンヘッド/つるつる頭	completely bald smooth head with a small highlight	bald	0	
+顔立ち	髪型	ツーブロック	undercut with shaved sides and longer hair swept on top	undercut	0	
+顔立ち	髪型	角刈り	flat-topped crew cut with squared corners and short sides		0	
+顔立ち	髪型	オールバック	all hair combed straight back, fully exposing the forehead	hair_slicked_back	0	
+顔立ち	髪型	七三分け	neat hair parted to one side and combed flat		0	
+顔立ち	髪型	センター分け/真ん中分け	hair parted in the middle falling to both sides of the face	parted_bangs	0	
+顔立ち	髪型	前髪ぱっつん/ぱっつん前髪	straight blunt bangs cut level just above the eyebrows	blunt_bangs	0	
+顔立ち	髪型	流し前髪/斜め前髪	bangs swept diagonally across the forehead to one side	swept_bangs	0	
+顔立ち	髪型	長い前髪/目にかかる前髪	long bangs falling over and between the eyes	hair_between_eyes	0	
+顔立ち	髪型	片目隠れ/メカクレ	long bangs completely covering one eye	hair_over_one_eye	0	
+顔立ち	髪型	おでこ出し/前髪なし	no bangs, hair pulled back to leave the whole forehead bare	forehead	0	
+顔立ち	髪型	ポニーテール	hair tied high at the back in a single swinging tail	ponytail	0	
+顔立ち	髪型	低めのポニーテール/ひとつ結び	hair gathered loosely low at the nape in one tail	low_ponytail	0	
+顔立ち	髪型	サイドポニー/横結び	hair tied into a single tail on one side of the head	side_ponytail	0	
+顔立ち	髪型	ツインテール	hair tied into two tails high on both sides of the head	twintails	0	
+顔立ち	髪型	おさげ/低いツインテール	two low tails resting in front of the shoulders	low_twintails	0	
+顔立ち	髪型	ツーサイドアップ	two small tied tufts on top with the rest hanging loose	two_side_up	0	
+顔立ち	髪型	ハーフアップ	upper half of the hair tied back, lower half left loose	half_updo	0	
+顔立ち	髪型	ワンサイドアップ	one small tuft tied on one side with the rest loose	one_side_up	0	
+顔立ち	髪型	三つ編み	a single thick braid hanging down the back	single_braid	0	
+顔立ち	髪型	二本の三つ編み	two neat braids hanging in front of both shoulders	twin_braids	0	
+顔立ち	髪型	編み込み/フレンチ編み	braided strands woven close along the side of the head	french_braid	0	
+顔立ち	髪型	お団子頭/お団子ヘア	hair wound into a single round bun on the head	single_hair_bun	0	
+顔立ち	髪型	二つお団子/ツインお団子	two round buns, one on each upper side of the head	double_bun	0	
+顔立ち	髪型	まとめ髪/アップヘア	hair pinned up neatly with the nape left bare	hair_up	0	
+顔立ち	髪型	ドリル髪/縦ロール	thick spiral ringlets hanging on both sides of the face	drill_hair	0	
+顔立ち	髪型	ウェーブヘア/ゆるふわ髪	soft loose waves flowing through the lengths of the hair	wavy_hair	0	
+顔立ち	髪型	くせ毛/天然パーマ	unruly naturally curly locks twisting in different directions	curly_hair	0	
+顔立ち	髪型	アフロヘア	huge round puffy ball of tightly curled hair	afro	0	
+顔立ち	髪型	直毛/さらさらストレート	sleek perfectly straight hair falling in smooth clean lines	straight_hair	0	
+顔立ち	髪型	ツンツン頭/逆立った髪	short stiff hair standing up in sharp spikes	spiked_hair	0	
+顔立ち	髪型	ぼさぼさ髪/寝癖頭	messy tousled hair with stray strands sticking out	messy_hair	0	
+顔立ち	髪型	ウルフカット	layered cut with volume on top and long wispy strands at the nape		0	
+顔立ち	髪型	姫カット	long straight hair with cheek-length side locks cut bluntly	hime_cut	0	
+顔立ち	髪型	アホ毛	a single thick strand sticking up from the top of the head	ahoge	0	
+顔立ち	髪型	外はね	hair ends flicking sharply outward around the neck	flipped_hair	0	
+顔立ち	髪型	内巻き	hair ends curling smoothly inward around the jaw and neck		0	
+顔立ち	髪型	リーゼント	tall slicked pompadour jutting forward over the forehead	pompadour	0	
+顔立ち	髪型	モヒカン	a tall strip of spiked hair with shaved sides	mohawk	0	
+顔立ち	髪色	黒髪	black hair filled with solid ink and narrow white highlights	black_hair	0	
+顔立ち	髪色	白髪/銀髪/白い髪	white hair left mostly unshaded with fine strand lines	white_hair	0	
+顔立ち	髪色	明るい髪/淡い色の髪	light-colored hair with thin outlines and very little shading		0	
+顔立ち	ひげ	無精ひげ	scruffy short stubble dotted over the chin and upper lip	stubble	0	男
+顔立ち	ひげ	口ひげ/鼻の下のひげ	a neat mustache drawn under the nose	mustache	0	男
+顔立ち	ひげ	あごひげ	a short beard growing from the point of the chin	goatee	0	男
+顔立ち	ひげ	ひげもじゃ/豊かなひげ/ひげ	thick full beard covering the cheeks, chin and upper lip	beard	0	男
+顔立ち	ひげ	長いひげ/仙人ひげ	very long flowing beard hanging from the chin to the chest	long_beard	0	男
+顔立ち	ひげ	もみあげ	long thick sideburns running down in front of the ears	sideburns	0	男
+顔立ち	ひげ	ちょびひげ	a tiny square tuft of mustache just under the nose	mustache	0	男
+顔立ち	ひげ	カイゼルひげ	wide waxed mustache with both tips curling upward	mustache	0	男
+顔立ち	ひげ	青ひげ/ひげの剃り跡	shaved jaw shaded with fine dots around the mouth and chin	stubble	0	男
+顔立ち	傷とほくろ	頬の傷/頬に傷	an old slash scar running across one cheek	scar_on_cheek	0	
+顔立ち	傷とほくろ	目の上の傷/片目の傷跡	a vertical scar crossing one eyebrow and eyelid	scar_across_eye	0	
+顔立ち	傷とほくろ	鼻を横切る傷	a horizontal scar running straight across the bridge of the nose	scar_on_nose	0	
+顔立ち	傷とほくろ	額の傷跡	a jagged old scar on the forehead above one eyebrow	scar_on_forehead	0	
+顔立ち	傷とほくろ	顔の傷跡/古傷のある顔	several old healed scars crossing the face	scar_on_face	0	
+顔立ち	傷とほくろ	泣きぼくろ	a small beauty mark just below the outer corner of one eye	mole_under_eye	0	
+顔立ち	傷とほくろ	口元のほくろ	a small beauty mark beside the lower corner of the mouth	mole_under_mouth	0	
+顔立ち	傷とほくろ	顔のあざ	a large irregular birthmark shaded over one side of the face	birthmark	0	
+顔立ち	傷とほくろ	鼻のばんそうこう	a small adhesive bandage stuck across the bridge of the nose	bandaid_on_nose	0	
+顔立ち	傷とほくろ	眼帯	a medical eyepatch covering one eye with a thin strap	eyepatch	0	
+顔立ち	眼鏡	眼鏡をかけた顔/メガネ/眼鏡	wearing eyeglasses with thin clear lenses in front of the eyes	glasses	0	
+顔立ち	眼鏡	丸眼鏡	wearing large round spectacles with thin circular rims	round_eyewear	0	
+顔立ち	眼鏡	四角い眼鏡	wearing rectangular glasses with flat straight frames		0	
+顔立ち	眼鏡	黒縁眼鏡	wearing glasses with thick solid black frames	black-framed_eyewear	0	
+顔立ち	眼鏡	縁なし眼鏡	wearing rimless glasses showing only the lenses and a slim bridge	rimless_eyewear	0	
+顔立ち	眼鏡	瓶底眼鏡/ぐるぐる眼鏡	thick swirl-patterned lenses completely hiding the eyes	coke-bottle_glasses	0	
+顔立ち	眼鏡	サングラス	dark sunglasses with solid black lenses hiding the eyes	sunglasses	0	
+顔立ち	眼鏡	片眼鏡/モノクル	a single round monocle over one eye with a fine cord	monocle	0	
+顔立ち	眼鏡	ずり落ちた眼鏡	glasses slipped low on the nose with eyes peering over the frames	glasses	0	
+感情	笑う	鼻で笑う	cold narrowed eyes, one brow arched, lips closed with a single corner curled up	smirk,closed_mouth	0	
+感情	笑う	腹黒い笑顔	cheerfully closed eyes under a dark shadow, smooth brows, neat closed smile	smile,closed_eyes,shaded_face	0	
+感情	笑う	笑う/笑顔/楽しい/楽しそう	softly curved open eyes, lightly raised brows, open smile showing the upper teeth	smile	0	
+感情	笑う	かすかに笑う/ほほえみ	calm eyes, still brows, only the mouth corners barely lifted	light_smile	0	
+感情	笑う	歯を見せて笑う/にかっと笑う	crinkled eyes, raised brows, broad grin showing a full row of teeth	grin	0	
+感情	笑う	口を開けて笑う/大笑い	eyes squeezed into arcs, lifted brows, mouth wide open in loud laughter	laughing,open_mouth	0	
+感情	笑う	高笑い	head tipped back, haughty closed eyes, arched brows, mouth open high and wide	laughing,open_mouth	0	
+感情	笑う	爆笑	one eye squeezed shut and one watering, high raised brows, wide open laughing mouth	laughing,tears	0	
+感情	笑う	くすくす笑う/忍び笑い	eyes narrowed mischievously, raised brows, lips pursed to hold in a small laugh	smile,closed_mouth	0	
+感情	笑う	失笑/吹き出す	eyes squinting, brows lifted helplessly, lips bursting open with a sudden puff	laughing	0	
+感情	笑う	はにかむ/はにかみ笑い	downcast eyes, soft raised inner brows, small closed-lip smile, faint blush lines	shy,light_smile,blush	0	
+感情	笑う	照れ笑い	eyes curved shut, brows raised at the inner ends, wide sheepish open smile, heavy blush lines	blush,smile,closed_eyes	0	
+感情	笑う	愛想笑い/愛想笑いをする	eyes open and dull, brows politely raised, mouth corners pulled up mechanically	smile	0	
+感情	笑う	にやり/ニヤリ	one brow cocked, sly narrowed eyes, smirk rising at one mouth corner	smirk	0	
+感情	笑う	ほくそ笑む	lowered sidelong eyes, shadowed brows, lips closed in a secretive crooked smile	smirk,closed_mouth	0	
+感情	笑う	せせら笑う	chin raised, eyes looking down with contempt, one brow up, curled upper lip	smug,smirk	0	
+感情	笑う	嘲笑/あざ笑う	mocking half-closed eyes, raised brows, mouth open in a jeering lopsided grin	smirk,half-closed_eyes,open_mouth	0	
+感情	笑う	不気味な笑み	unblinking wide eyes, flat motionless brows, thin mouth stretched unnaturally wide	crazy_smile,wide-eyed	0	
+感情	笑う	悪い顔/邪悪な笑み	shadowed upper face, gleaming narrowed eyes, sharp brows, wicked curled grin	evil_smile,shaded_face	0	
+感情	笑う	狂った笑い	eyes blown wide with tiny pupils, twisted uneven brows, gaping crazed grin	crazy_smile,constricted_pupils	0	
+感情	笑う	苦笑い/引きつった笑い/苦笑する	troubled brows raised at the inner ends, half-closed eyes, one-sided strained smile, sweat drop	nervous_smile,sweatdrop	0	
+感情	笑う	作り笑い	wide arched smile with stiff lips, eyes unchanged and flat, brows frozen	false_smile	0	
+感情	笑う	目が笑っていない	perfect cheerful mouth, but cold wide eyes and perfectly motionless brows	smile,expressionless	0	
+感情	笑う	どや顔/得意げ/ドヤ顔	raised brows, half-closed proud eyes, closed lips curled up, chin lifted	smug,doyagao	0	
+感情	笑う	不敵な笑み	upward glance from under lowered head, one brow raised, confident sideways grin	smirk	0	
+感情	笑う	満面の笑み/破顔する/嬉しい/うれしい/喜ぶ/よろこぶ	eyes closed into upward arcs, high relaxed brows, mouth beaming open from cheek to cheek	smile,closed_eyes,open_mouth	0	
+感情	笑う	優しく微笑む/慈しむ笑み/微笑む/ほほえむ	gentle half-lidded eyes, brows eased downward, tender closed-lip smile	smile,half-closed_eyes,closed_mouth	0	
+感情	笑う	寂しげに笑う	eyes lowered to one side, raised inner brows, weak smile with slack lips	light_smile,sad	0	
+感情	笑う	力なく笑う	unfocused tired eyes, drooping brows, mouth slightly open in a feeble smile	light_smile,half-closed_eyes	0	
+感情	笑う	安堵の笑み	eyes softly shut, brows loosened and drooping, mouth open exhaling into a smile	smile,closed_eyes	0	
+感情	笑う	泣き笑い	tears welling in curved eyes, raised inner brows, wobbly open smile	happy_tears,smile	0	
+感情	怒る	堪忍袋の緒が切れる/ブチ切れる/キレる	narrowed glaring eyes, brows crashing down into a sharp V, mouth wide open shouting with bared teeth, popping vein	angry,open_mouth	0	
+感情	怒る	怒る/怒っている/怒り/立腹する	upturned hard eyes, brows slanted sharply down toward the nose, back teeth clenched, mouth downturned	angry	0	
+感情	怒る	激怒/怒り狂う/怒り心頭	wide glaring eyes with small pupils, steep knitted brows, teeth fully bared in a snarl, popping vein	angry,clenched_teeth,anger_vein	0	
+感情	怒る	不機嫌/むっとする/ムッとする	unhappy half-lidded eyes, lowered brows pinched at the center, closed mouth curving down	frown,closed_mouth	0	
+感情	怒る	むすっとする	sullen eyes turned aside, heavy level brows, lips pressed tight and pushed forward	frown,sideways_glance	0	
+感情	怒る	むくれる	resentful upward eyes, pinched brows, cheeks swollen with air, tiny pursed mouth	pout	0	
+感情	怒る	頬を膨らませる/ふくれっ面	one-sided glare, brows angled down, both cheeks puffed round, lips squeezed	pout	0	
+感情	怒る	ぷんぷん怒る	eyes shut in a huff, raised angled brows, puffed cheeks, small open mouth	pout,closed_eyes,anger_vein	0	
+感情	怒る	睨む/にらむ	fierce fixed eyes under low brows, mouth set in a hard line	glaring,closed_mouth	0	
+感情	怒る	青筋を立てる	bulging veins on the temple, one raised crooked brow, rigid eyes, strained grin	anger_vein	0	
+感情	怒る	苦虫を噛み潰した顔	narrowed eyes, deeply furrowed brows, mouth twisted sideways as if tasting bitterness	frown	0	
+感情	怒る	冷ややかに怒る	cold unmoving eyes looking down, smooth brows, thin unsmiling lips barely parted	expressionless,glaring	0	
+感情	怒る	静かな怒り	shaded eyes staring straight, slightly lowered brows, tightly sealed mouth	closed_mouth	0	
+感情	怒る	苛立つ/いらいらする	restless narrowed eyes, one brow hooked low, teeth bared at one mouth corner	annoyed	0	
+感情	怒る	舌打ちする	irises turned to the side, scrunched brows, one side of the mouth pulled open baring teeth	annoyed,sideways_glance	0	
+感情	怒る	憤慨する	indignant wide eyes, brows raised and angled inward, mouth open mid-protest	angry,open_mouth	0	
+感情	怒る	逆ギレする	defensive bulging eyes, high jagged brows, shouting mouth twisted, flushed lines	angry,shouting	0	
+感情	怒る	恨めしそう	upward eyes from a lowered head, sagging inner brows, downturned trembling lips	glaring,frown	0	
+感情	怒る	敵意をむき出しにする	wild narrowed eyes, brows plunged to the nose, curled lip showing fangs	glaring,fangs	0	
+感情	怒る	軽蔑する/蔑んだ目	eyes looking down sideways under flat lids, one brow lifted, curled lip	jitome,sideways_glance	0	
+感情	怒る	悔しがる/悔しい	eyes squeezed shut with tears, knotted brows, grinding clenched teeth	clenched_teeth,tears,closed_eyes	0	
+感情	悲しむ	わんわん泣く	face scrunched, eyes squeezed into arcs, raised brows, square open mouth like a child	crying,open_mouth,closed_eyes	0	
+感情	悲しむ	喪失感に沈む	open eyes fixed on nothing, brows faintly raised inward, lips dry and parted	empty_eyes,parted_lips	0	
+感情	悲しむ	涙が止まらない	bewildered open eyes overflowing, gently puzzled brows, calm slightly open mouth	tears	0	
+感情	悲しむ	泣く/泣いている	wet half-closed eyes, raised inner brows, open wavering mouth, tears down cheeks	crying,tears	0	
+感情	悲しむ	号泣	eyes squeezed shut gushing tears, steep brows raised at the inner ends, wide wailing mouth	crying,streaming_tears,open_mouth	0	
+感情	悲しむ	涙ぐむ/目に涙/涙目	glossy eyes brimming along the lower lids, lifted inner brows, closed mouth	teardrop,tears	0	
+感情	悲しむ	べそをかく	teary scrunched eyes, pinched raised brows, lower lip stuck out and trembling	tearing_up,pout	0	
+感情	悲しむ	涙をこらえる	eyes held wide and brimming, tense knitted brows, lips pressed and quivering	tearing_up,closed_mouth	0	
+感情	悲しむ	一筋の涙を流す	quiet open eyes with a single tear track, still brows, lips slightly parted	teardrop	0	
+感情	悲しむ	すすり泣く/むせび泣く	eyes closed with wet lashes, drooping brows, mouth tucked in while sniffling	crying,closed_eyes	0	
+感情	悲しむ	声を押し殺して泣く	head bowed, eyes clamped, crumpled brows, biting the lower lip through tears	crying,biting_own_lip	0	
+感情	悲しむ	泣き崩れる	face crumpled, streaming shut eyes, contorted brows, mouth stretched open and downward	crying,streaming_tears	0	
+感情	悲しむ	悲しい/悲しげ	lowered eyes, brows raised in the middle, mouth corners turned down	sad	0	
+感情	悲しむ	しょんぼり/しょげる	eyes cast to the floor, limp drooping brows, small pouting downturned mouth	sad,looking_down	0	
+感情	悲しむ	落ち込む	dull heavy-lidded eyes, sagging brows, slack downturned mouth, head hanging, shadow lines	depressed,gloom_(expression)	0	
+感情	悲しむ	意気消沈する	empty downward gaze, flat tired brows, mouth half open with a long sigh	depressed,sigh	0	
+感情	悲しむ	傷ついた顔	startled wet eyes, pinched uplifted brows, lips parted without words	sad,tearing_up	0	
+感情	悲しむ	切なそう	hazy eyes looking far off, softly knotted inner brows, lips faintly parted	sad	0	
+感情	悲しむ	哀れむ	soft lowered eyes, sympathetic brows raised at the inner ends, lips closed and slightly pursed	sad,closed_mouth	0	
+感情	悲しむ	悲痛な面持ち	tightly shut eyes, deep grooves between brows raised at the inner ends, grimly clamped mouth	closed_eyes,frown	0	
+感情	悲しむ	打ちひしがれる	hollow eyes with shaded face, collapsed brows, slack open mouth, tear tracks	empty_eyes,shaded_face,tears	0	
+感情	悲しむ	孤独な顔	distant sideways eyes, faintly lowered outer brows, small flat unmoving mouth	expressionless,looking_to_the_side	0	
+感情	驚く・怖がる	目を疑う	eyes blinking hard and narrowing, brows bunched, mouth dropped half open		0	
+感情	驚く・怖がる	怖いもの見たさ	one eye peeking half open, raised timid brows, lips curled between fear and smile	nervous_smile,one_eye_closed	0	
+感情	驚く・怖がる	腰を抜かすほど驚く	wide unfocused eyes with irises up, very high brows, mouth slack and askew	surprised,open_mouth	0	
+感情	驚く・怖がる	虚を突かれる	tiny pinpoint pupils, one brow raised high, lips caught parted	constricted_pupils,parted_lips	0	
+感情	驚く・怖がる	驚く/びっくり/目を丸くする	round wide eyes, brows raised high, mouth open in a clear oval	surprised	0	
+感情	驚く・怖がる	愕然/ショックを受ける	frozen wide eyes with shrunken pupils, raised brows, jaw hanging slack	wide-eyed,constricted_pupils	0	
+感情	驚く・怖がる	きょとん	round blank eyes, high relaxed brows, tiny slightly open mouth	surprised	0	
+感情	驚く・怖がる	ぎょっとする	eyes popped wide, one brow raised far above the other, mouth wrenched sideways open	wide-eyed	0	
+感情	驚く・怖がる	呆気にとられる	dull unfocused eyes at normal width, relaxed raised brows, small slack open mouth	surprised,open_mouth	0	
+感情	驚く・怖がる	ぎょろりと目をむく	staring eyeballs with white all around, tensed raised brows, shut grim mouth	wide-eyed,sanpaku	0	
+感情	驚く・怖がる	仰天する/度肝を抜かれる	enormous eyes, brows flying above the hairline, mouth stretched into a tall gape	surprised,wide-eyed,open_mouth	0	
+感情	驚く・怖がる	思わず固まる	unmoving open eyes, brows halted mid-raise, lips stopped half parted, sweat drop	wide-eyed,sweatdrop	0	
+感情	驚く・怖がる	怖がる/怯える/怖くて/怖そう	trembling wide eyes, raised knitted inner brows, quivering wavy mouth	scared,wavy_mouth	0	
+感情	驚く・怖がる	青ざめる	vertical shadow lines over the upper face, small pupils, brows raised at the inner ends, tense mouth	turn_pale,shaded_face	0	
+感情	驚く・怖がる	血の気が引く	pale blank eyes, sinking brows, lips parted and colorless, heavy forehead shading	turn_pale	0	
+感情	驚く・怖がる	恐怖する	bulging eyes with pinpoint pupils, twisted raised brows, mouth open with chattering teeth	scared,constricted_pupils	0	
+感情	驚く・怖がる	ひるむ	eyes half shut in a flinch, brows pinched together, mouth pulled back showing teeth	scared,clenched_teeth	0	
+感情	驚く・怖がる	ぞっとする	sidelong widened eyes, tight raised brows, lips drawn into a stiff grimace, goosebumps	scared,sideways_glance	0	
+感情	驚く・怖がる	不安におののく	wet eyes with irises off center, high peaked inner brows, lower lip caught between teeth	worried,biting_own_lip	0	
+感情	驚く・怖がる	戦々恐々とする	wary upturned eyes from a lowered head, weak brows raised at the inner ends, mouth clamped small	scared,closed_mouth	0	
+感情	驚く・怖がる	拍子抜けする	eyes turned to dull half-circles, one brow dropping, mouth open in a flat oval	sigh	0	
+感情	呆れ・諦め	やれやれ	closed eyes, one brow raised in resignation, crooked half smile while exhaling	closed_eyes,sigh	0	
+感情	困惑・とまどい	釈然としない	unfocused frowning eyes, brows bunched unevenly, mouth pushed into a wavy line	confused,wavy_mouth	0	
+感情	後悔・未練	後悔する	eyes squeezed half shut looking down, anguished brows raised at the inner ends, lower lip bitten hard	biting_own_lip,looking_down	0	
+感情	困惑・とまどい	戸惑いながら喜ぶ	startled moist eyes, troubled raised brows, hesitant mouth beginning to smile	light_smile,surprised	0	
+感情	呆れ・諦め	諦め顔	dull resigned eyes, loosely fallen brows, faint dry smile	half-closed_eyes,light_smile	0	
+感情	軽蔑・嫌悪	見下す	chin lifted, cold eyes under lowered lids, brows high and aloof, thin flat mouth	half-closed_eyes,expressionless	0	
+感情	不安・焦り	冷や汗	strained eyes, awkwardly raised brows, stiff crooked mouth, large sweat drops	nervous_sweating,sweatdrop	0	
+感情	照れ・恥じらい	照れる/赤面/頬を染める	bashful eyes glancing aside, softened brows, small wavy mouth, blush lines	blush	0	
+感情	照れ・恥じらい	真っ赤になる	wide eyes with wavering outlines, steeply raised brows, wavy open mouth, whole face hatched	full-face_blush,open_mouth	0	
+感情	照れ・恥じらい	恥ずかしがる	averted eyes, pinched raised brows, lips pursed tight, blush lines	embarrassed,blush	0	
+感情	困惑・とまどい	困る/困り顔	troubled eyes, raised inner brows, small mouth bent downward	worried	0	
+感情	不安・焦り	心配そう/不安そう	searching moist eyes, furrowed uplifted brows, lips slightly open	worried	0	
+感情	困惑・とまどい	戸惑う/混乱	blinking uncertain eyes, one brow high and one low, mouth half open askew	confused	0	
+感情	気まずさ・後ろめたさ	気まずい	irises pushed to one side, flat lifted brows, tight stretched mouth, single sweat drop	nervous,sweatdrop,sideways_glance	0	
+感情	気まずさ・後ろめたさ	うしろめたい	furtive downward sidelong eyes, sheepish brows raised at the inner ends, lips pulled in	nervous,looking_down	0	
+感情	退屈・無関心	物憂げ	long-lidded distant eyes, faintly drawn brows, relaxed closed mouth, head tilted	half-closed_eyes,expressionless	0	
+感情	疑い・不満	いぶかしむ/訝しむ	one eye narrowed more than the other, uneven brows, mouth skewed to one side	raised_eyebrow,narrowed_eyes	0	
+感情	憧れ・うっとり・感動	うっとり	dreamy half-closed eyes with soft highlights, relaxed lifted brows, lips loosely parted	half-closed_eyes,blush	0	
+感情	疑い・不満	拗ねる	eyes turned away with lids lowered, knitted brows, lips pushed far forward	pout,sideways_glance	0	
+感情	呆れ・諦め	呆れる/あきれる	flat half-lidded stare, one brow sagging, mouth slightly open in a sigh	half-closed_eyes,sigh	0	
+感情	疑い・不満	うんざりする	irises turned up to the upper lids, heavy low brows, mouth stretched wearily sideways	annoyed,rolling_eyes	0	
+感情	退屈・無関心	退屈そう	idle half-shut eyes looking aside, level slack brows, small slanted mouth	bored	0	
+感情	退屈・無関心	無関心	indifferent unfocused eyes, utterly relaxed brows, mouth a short straight line	expressionless,closed_mouth	0	
+感情	無表情・真顔	真剣/真顔	steady direct eyes, slightly lowered brows, mouth firmly closed	serious	0	
+感情	無表情・真顔	無表情	neutral open eyes, level still brows, small straight closed mouth	expressionless	0	
+感情	無表情・真顔	冷たい目/冷ややか	narrow emotionless eyes without highlights, smooth thin brows, mouth unmoved	expressionless	0	
+感情	無表情・真顔	虚ろな目/目が死んでいる	lifeless blank irises, weightless flat brows, lips slightly parted	empty_eyes	0	
+感情	疑い・不満	ジト目	flat upper lids cutting across the irises, straight brows, small closed mouth	jitome	0	
+感情	疲れ・眠気	眠そう/眠い	drooping eyelids, raised slack brows as if fighting sleep, mouth loosely open	sleepy	0	
+感情	疲れ・眠気	あくび	eyes scrunched with a tear, lifted brows, mouth stretched into a large yawn	yawning	0	
+感情	疲れ・眠気	疲れた/疲れ果てた/疲れる	sunken half-closed eyes with bags, sagging brows, mouth hanging open	bags_under_eyes,half-closed_eyes	0	
+感情	苦痛・叫び	苦しむ/痛がる/苦しい	one eye shut tight, contorted brows, teeth clenched in a grimace	pain,clenched_teeth	0	
+感情	苦痛・叫び	息を切らす	squinting eyes, strained brows raised at the inner ends, mouth open panting, sweat running	heavy_breathing,sweat	0	
+感情	苦痛・叫び	叫ぶ/怒鳴る	intense open eyes, brows forced down, mouth stretched wide shouting	shouting,open_mouth	0	
+感情	苦痛・叫び	悲鳴/絶叫	wide eyes with tiny pupils, high raised brows, mouth wide open in a scream	screaming,open_mouth	0	
+感情	安堵・満足	ほっとする/安心	eyes gently closing, brows melting downward, mouth open in a soft exhale	closed_eyes,sigh	0	
+感情	安堵・満足	誇らしげ	bright lifted eyes, raised smooth brows, lips pressed into a satisfied upward curve	smile,closed_mouth	0	
+感情	嫉妬・羨み	嫉妬する	resentful sidelong eyes, tightly pinched brows, biting one corner of the lip	jealous,biting_own_lip	0	
+感情	軽蔑・嫌悪	嫌悪する/うへぇ	squinted eyes recoiling, wrinkled brows and nose, tongue slightly out of a twisted mouth	disgust	0	
+感情	憧れ・うっとり・感動	期待に満ちた顔	eyes sparkling and wide, brows lifted high, mouth slightly open and eager	sparkling_eyes,open_mouth	0	
+感情	憧れ・うっとり・感動	感動する	shimmering wet eyes, raised trembling brows, mouth open in silent wonder	tearing_up,sparkling_eyes	0	
+感情	照れ・恥じらい	ぽうっと見上げる	soft upward eyes, floating raised brows, small round open mouth, blush lines	looking_up,blush	0	
+感情	不安・焦り	焦る/慌てる/あわてる	irises off center, one brow high and one low, mouth wide open, sweat drops	flying_sweatdrops,open_mouth	0	
+感情	気まずさ・後ろめたさ	恐縮する	lowered apologetic eyes, brows deeply raised at the inner ends, small tight smile, sweat drop	nervous_smile,sweatdrop	0	
+感情	擬態語	しゅんとする	eyes dropped under lowered lids, wilted brows, small mouth pinched shut	sad,closed_mouth	0	
+感情	擬態語	ぎろっと睨む	irises cut sharply to one side with small pupils, heavy brows, closed hard mouth	glaring,sideways_glance	0	
+感情	擬態語	にこにこ	steadily smiling arched eyes, relaxed brows, closed mouth curved upward	smile,closed_eyes	0	
+感情	擬態語	にやにや	half-lidded leering eyes, one brow higher than the other, long loose sideways grin	smirk,grin	0	
+感情	擬態語	むすっ	half-lidded sulking eyes, straight heavy brows, mouth bent into an inverted U	frown	0	
+感情	擬態語	ぽかん	dot-like empty eyes, raised idle brows, round mouth hanging open	open_mouth,dot_mouth	0	
+感情	擬態語	うるうる	huge glistening eyes with many highlights, lifted inner brows, tiny trembling mouth	sparkling_eyes,tearing_up	0	
+感情	擬態語	しれっと	cool eyes looking elsewhere, unbothered level brows, small composed closed mouth	expressionless,looking_to_the_side	0	
+感情	擬態語	ぷいっと	eyes shut with face turned aside, raised haughty brows, lips pushed into a small point	closed_eyes,pout	0	
+感情	擬態語	きりっと	clear focused eyes, sharp upward brows, mouth closed neatly and firmly	serious	0	
+感情	擬態語	でれでれする	melting crescent eyes, drooping brows, sloppy wide smile, blush lines	blush,smile	0	
+感情	擬態語	もじもじする	eyes lowered and to the side, timid brows raised at the inner ends, wavy pinched mouth	shy,wavy_mouth,blush	0	
+感情	擬態語	はらはらする	anxious unblinking eyes, raised pinched brows, mouth slightly open holding breath	worried,sweatdrop	0	
+感情	擬態語	いらっとする/カチンとくる/ピキッとくる/腹が立つ	sharp narrow side glance, only one brow angled down, one mouth corner pulled tight	annoyed,anger_vein	0	
+感情	擬態語	ぼんやり	soft unfocused eyes, lifted lazy brows, mouth slightly open and still	expressionless,parted_lips	0	
+感情	擬態語	わくわくする	wide bright eyes, high arched brows, open grin with teeth	sparkling_eyes,grin	0	
+場面	バトル: 向き合う	好敵手に胸を躍らせる	bright eager eyes fixed ahead, sharply raised brows, wide thrilled grin	grin	0	
+場面	バトル: 向き合う	身構えた顔	eyes locked on the opponent, brows drawn in, mouth sealed and tense	serious	0	
+場面	バトル: 向き合う	睨み合う	lower lids tensed in a glare, creased brows, back teeth clenched	glaring,clenched_teeth	0	
+場面	バトル: 向き合う	間合いを測る	irises at the eye corners, level brows, lips still with held breath	serious,closed_mouth	0	
+場面	バトル: 向き合う	不敵に笑う	eyes glaring upward from a lowered face, one brow cocked, mouth corner hooked	smirk	0	
+場面	バトル: 向き合う	挑発する	narrowed eyes looking down, one raised brow, taunting grin showing teeth	grin,raised_eyebrow	0	
+場面	バトル: 向き合う	殺気を放つ	shadowed eyes with pinpoint pupils, sunken brows, utterly motionless mouth	constricted_pupils,shaded_face	0	
+場面	バトル: 向き合う	闘志を燃やす	wide bright eyes, sharply angled brows, mouth firmly closed in resolve	determined	0	
+場面	バトル: 向き合う	余裕を見せる	half-closed lazy eyes, loose brows, thin easy smile	half-closed_eyes,light_smile	0	
+場面	バトル: 向き合う	気圧される	widened wavering eyes, lifted inner brows, mouth half open, sweat on the temple	sweat,parted_lips	0	
+場面	バトル: 向き合う	宣戦布告する	hard direct stare, one brow lowered, mouth open in a firm shout	determined,open_mouth	0	
+場面	バトル: 攻める	必殺技を叫ぶ	eyes flashing with highlights, brows locked in a V, mouth wide open calling out	shouting,determined	0	
+場面	バトル: 攻める	雄叫びを上げる	eyes glaring wide, brows soaring at the ends, mouth roaring wide across	shouting,open_mouth	0	
+場面	バトル: 攻める	気合を入れる	keen focused eyes, knitted brows, mouth open in a short sharp shout	determined,open_mouth	0	
+場面	バトル: 攻める	渾身の一撃を放つ	one eye narrowing, deep furrow between brows, teeth fully bared with effort	clenched_teeth	0	
+場面	バトル: 攻める	狙いを定める	one eye squinted shut, brows pulled together, lips closed and steady	one_eye_closed,serious	0	
+場面	バトル: 攻める	一気に攻め込む	piercing forward eyes, brows pressed low, mouth open drawing breath	serious,open_mouth	0	
+場面	バトル: 攻める	とどめを刺す	cold slit eyes looking down, frozen brows, mouth closed without emotion	expressionless,narrowed_eyes	0	
+場面	バトル: 攻める	狂ったように戦う	wild eyes with tiny pupils, high jagged brows, very wide toothy grin	crazy_smile,constricted_pupils	0	
+場面	バトル: 攻める	勝ち誇る	gloating downward eyes, arched brows, triumphant open grin with teeth	smug,grin	0	
+場面	バトル: 攻める	不意打ちを狙う	sly eyes peeking sideways, low stealthy brows, tongue touching the upper lip	sideways_glance	0	
+場面	バトル: 守る・追い詰められる	虚勢を張る	shaky eyes forced to glare, brows straining downward, trembling forced grin, sweat	sweat,grin	0	
+場面	バトル: 守る・追い詰められる	攻撃を受け止める	one eye closed from the impact, furrowed brows, teeth gritted hard	one_eye_closed,clenched_teeth	0	
+場面	バトル: 守る・追い詰められる	見切る	sharply narrowed calm eyes with small highlights, level brows, mouth closed	narrowed_eyes,closed_mouth	0	
+場面	バトル: 守る・追い詰められる	間一髪でかわす	irises shoved to one side, brows high, mouth open in a sharp gasp, sweat drops	surprised,flying_sweatdrops	0	
+場面	バトル: 守る・追い詰められる	歯を食いしばって耐える	squinted eyes, brows crushed together, teeth grinding, straining neck tendons	clenched_teeth	0	
+場面	バトル: 守る・追い詰められる	殴られてのけぞる	eyes clamped shut, warped brows, mouth knocked open with spit flying	closed_eyes,open_mouth,saliva	0	
+場面	バトル: 守る・追い詰められる	血を吐く	shocked wide eyes, raised inner brows, blood spilling from the open mouth		0	
+場面	バトル: 守る・追い詰められる	膝をつき息を切らす	half-closed blurred eyes, drooping brows, open gasping mouth, dripping sweat	heavy_breathing,sweat	0	
+場面	バトル: 守る・追い詰められる	絶体絶命	wavering outlined pupils, steeply raised inner brows, crooked taut mouth, cold sweat	nervous_sweating	0	
+場面	バトル: 守る・追い詰められる	それでも立ち上がる	sharp eyes glaring up, low stubborn brows, bleeding lip with bared teeth	blood_from_mouth,glaring	0	
+場面	バトル: 守る・追い詰められる	力尽きる	unfocused fading eyes, brows gone slack, mouth half open	half-closed_eyes,parted_lips	0	
+場面	バトル: 守る・追い詰められる	覚悟を決める/もう一度挑む/決意の表情/覚悟/決然と	straight unwavering eyes, quietly gathered brows, lips firmly joined	determined,closed_mouth	0	
+場面	バトル: 守る・追い詰められる	降参を拒む	one swollen eye and one fierce wide eye, lowered brows, crooked grin with a bruised lip	blood_on_face,grin	0	
+場面	思考中	閃きが逃げる	eyes squinting upward, brows pinched then lifting, mouth stuck open on a word	looking_up,open_mouth	0	
+場面	思考中	考え込む/考える	eyes lowered at an angle, brows lightly drawn together, mouth closed	thinking	0	
+場面	思考中	思案顔	narrowed pondering eyes, one brow sloping down, mouth curved downward	thinking,frown	0	
+場面	思考中	推理する	keen sideways eyes, gathered brows, lips barely parted as if muttering	thinking,sideways_glance	0	
+場面	思考中	計算する	irises turned upward in concentration, flat brows, small parted lips counting	looking_up,thinking	0	
+場面	思考中	思い出そうとする	eyes searching up to one side, lifted brows, mouth half open	looking_up,parted_lips	0	
+場面	思考中	悩む/思い悩む	eyes shut, brows tightly knotted, mouth bent into a frown	closed_eyes,frown	0	
+場面	思考中	迷う	irises toward one corner, raised inner brows, biting the lip	biting_own_lip,worried	0	
+場面	思考中	ひらめく	wide eyes with bright highlights, brows raised high, open round mouth	surprised,sparkle	0	
+場面	思考中	気づく/はっとする	eyes opening with a start, raised brows, a small catch of breath	surprised,parted_lips	0	
+場面	思考中	合点がいく	eyes opening a little with understanding, loosened brows, mouth corners lifting	light_smile	0	
+場面	思考中	腑に落ちない	thin sidelong eyes, one brow arched, lips pushed out to one side	raised_eyebrow,pout	0	
+場面	思考中	上の空	eyes gazing far away, weightless brows, mouth idly half open	looking_afar,parted_lips	0	
+場面	思考中	企む	narrow side-glancing eyes, one raised brow, smile on one side only	smirk,sideways_glance	0	
+場面	思考中	半信半疑	one eye slightly narrowed, one brow lifted doubtfully, mouth flat and crooked	raised_eyebrow	0	
+場面	思考中	熟考の末に決める	eyes opening slowly after closing, brows settling level, mouth tightening with resolve	determined	0	
+場面	試行中・作業中	コツをつかむ	eyes brightening on the work, one brow lifting, small pleased open mouth	looking_down,light_smile	0	
+場面	試行中・作業中	集中する	eyes fixed downward on the work, gathered brows, mouth shut	serious,looking_down	0	
+場面	試行中・作業中	没頭する	unblinking absorbed eyes, level brows, lips slightly parted and forgotten	parted_lips	0	
+場面	試行中・作業中	慎重に手を動かす	close-focused squinting eyes, pinched brows, tongue tip poking from the mouth corner	tongue_out,narrowed_eyes	0	
+場面	試行中・作業中	試しにやってみる	testing upward glance, curious raised brows, puckered small mouth		0	
+場面	試行中・作業中	おそるおそる触る	one eye half shut, timid lifted inner brows, mouth drawn back nervously	nervous	0	
+場面	試行中・作業中	首をひねる	puzzled downward eyes, one brow dipping, pointed lips, head tilted	head_tilt,confused	0	
+場面	試行中・作業中	手こずる	narrowed eyes, strained knitted brows, clenched teeth, beading sweat	clenched_teeth,sweat	0	
+場面	試行中・作業中	しくじる	one eye squeezed shut, crooked brows, mouth yanked sideways with teeth showing	one_eye_closed,wavy_mouth	0	
+場面	試行中・作業中	お手上げ	eyes closed, brows sagging low, mouth open releasing a sigh	closed_eyes,sigh	0	
+場面	試行中・作業中	できたと喜ぶ	shining eyes, high arched brows, big open laughing mouth	:d,sparkling_eyes	0	
+場面	試行中・作業中	仕上がりに満足する	pleased narrowed eyes, loosened brows, small contented smile	light_smile	0	
+場面	試行中・作業中	細部を見直す	one eyebrow raised while squinting closely, searching eyes, lips pressed to one side	narrowed_eyes	0	
+場面	試行中・作業中	徹夜でやり抜く	bloodshot eyes with dark bags, stubborn low brows, haggard grin	bags_under_eyes,bloodshot_eyes	0	
+場面	体の力と具合	のどがつかえる	bulging watery eyes, high strained brows, cheeks full and mouth clamped	wide-eyed,tears	0	
+場面	体の力と具合	重い物を持ち上げる	eyes crushed shut, brows locked tight, teeth clenched, strain lines across the cheeks	clenched_teeth,closed_eyes	0	
+場面	体の力と具合	踏ん張る	slitted eyes, deep creases between brows, mouth stretched flat with teeth	clenched_teeth	0	
+場面	体の力と具合	全力で走る	eyes narrowed against the wind, forward-knit brows, mouth open gulping air	open_mouth,sweat	0	
+場面	体の力と具合	激痛に顔をゆがめる	one eye wrenched shut, uneven warped brows, lips peeled back over teeth	pain,one_eye_closed	0	
+場面	体の力と具合	痛みをこらえる	downcast tense eyes, tightly gathered brows, biting the lip, greasy sweat	pain,biting_own_lip	0	
+場面	体の力と具合	へとへとに疲れる	heavy half-shut eyes with dark bags, drooping brows, mouth hanging open	bags_under_eyes,open_mouth	0	
+場面	体の力と具合	熱でぼうっとする	watery half-lidded eyes, limp brows, open breathing mouth, feverish blush lines	blush	0	
+場面	体の力と具合	吐き気をこらえる	strained wide eyes, raised inner brows, bulging shut mouth, forehead shadow lines	turn_pale	0	
+場面	体の力と具合	寒さに震える	squinted eyes, lifted inner brows, chattering teeth, visible white breath	trembling,breath	0	
+場面	体の力と具合	暑さにうだる	sluggish half-closed eyes, sagging brows, mouth hanging slightly open, heavy sweat drops	sweat	0	
+場面	体の力と具合	眠気と戦う	one eye forced open, raised stretching brows, slack wobbly mouth	one_eye_closed,sleepy	0	
+場面	体の力と具合	息が苦しい	strained watering eyes, twisted brows, mouth gaping desperately for air	heavy_breathing	0	
+場面	体の力と具合	めまいがする	misaligned unfocused eyes, weakly raised brows, mouth slack and crooked		0	
+場面	会話	念を押す	fixed leaning-in eyes, one firm raised brow, mouth enunciating clearly	serious,open_mouth	0	
+場面	会話	問い詰める	eyes boring in close, low pressing brows, mouth wide open demanding	angry,open_mouth	0	
+場面	会話	説得する	earnest direct eyes, raised inner brows, mouth open speaking warmly	talking,open_mouth	0	
+場面	会話	言いよどむ/真実を告げるのをためらう	averted downturned eyes, lifted inner brows, lips parted and stopped	parted_lips,looking_to_the_side	0	
+場面	会話	言葉を失う	wide stricken eyes, high brows, mouth left open with no sound	wide-eyed	0	
+場面	会話	聞き流す	half-lidded eyes looking elsewhere, level brows, mouth closed	half-closed_eyes	0	
+場面	会話	相づちを打つ	attentive eyes on the speaker, lightly lifted brows, small closed smile	light_smile,looking_at_another	0	
+場面	会話	疑ってかかる	thin suspicious side eyes, one high brow, twisted mouth	narrowed_eyes,raised_eyebrow	0	
+場面	会話	しらを切る	irises turned up and away, innocently raised brows, lips puckered to whistle	looking_up	0	
+場面	会話	ため息をつく	closed eyes, fallen brows, mouth open letting out a long breath	sigh,closed_eyes	0	
+場面	会話	内緒話をする	sidelong checking eyes, raised brows, small puckered mouth whispering	whispering,sideways_glance	0	
+場面	会話	啖呵を切る	wide sharp eyes, brows raised at the outer ends, big mouth shouting	shouting,open_mouth	0	
+場面	会話	口ごもる	lowered fidgeting eyes, bunched brows, mumbling nearly closed lips	looking_down	0	
+場面	会話	からかう	teasing crescent eyes, one playful raised brow, grin with tongue tip showing	smirk,tongue_out	0	
+場面	日常・食事	熱いものをふうふう冷ます	lowered cautious eyes, raised brows, lips rounded and blowing	puckered_lips,looking_down	0	
+場面	日常・食事	おいしくて感激する	sparkling eyes, high lifted brows, cheeks bulging around a blissful closed mouth	sparkling_eyes,blush	0	
+場面	日常・食事	頬張る	happy narrowed eyes, relaxed brows, one cheek stuffed round, lips sealed	food_in_mouth	0	
+場面	日常・食事	まずくて顔をしかめる	eyes pinched shut, scrunched brows, tongue stuck out of a twisted mouth	tongue_out,closed_eyes	0	
+場面	日常・食事	辛くて悶える	teary bulging eyes, peaked brows, mouth wide open panting, pouring sweat	tears,sweat,open_mouth	0	
+場面	日常・食事	酸っぱい顔をする	eyes screwed tight, brows crammed together, mouth puckered into a tiny knot	closed_eyes	0	
+場面	日常・食事	寝ぼける	barely opened uneven eyes, mismatched brows, drool at the loose mouth corner	sleepy,drooling	0	
+場面	日常・食事	あくびをかみ殺す	narrow watery eyes, raised brows, lips closed and stretched long	tearing_up,closed_mouth	0	
+場面	日常・食事	くしゃみをこらえる	squeezed thin eyes, quivering knit brows, upper lip stretched long		0	
+場面	日常・食事	酔う/酔っ払う	glazed half-closed eyes, drooping brows, sloppy open smile, blush lines	drunk,blush	0	
+場面	日常・食事	くつろぐ	eyes almost shut, unknotted brows, faint comfortable smile	light_smile,half-closed_eyes	0	
+場面	日常・食事	うたた寝する	eyes closed with lashes resting, brows completely relaxed, mouth slightly open	sleeping,closed_eyes	0	
+場面	日常・食事	風に吹かれて気持ちいい	peacefully shut eyes, lifted smooth brows, gently smiling parted lips	closed_eyes,light_smile	0	
+場面	日常・食事	味見する	eyes turned upward judging, one brow raised, tongue touching the lips	looking_up	0	
+場面	恋愛・心が近づく	見とれる	wide shining eyes, raised brows, lips parted, blush lines on the cheeks	blush,parted_lips	0	
+場面	恋愛・心が近づく	胸が高鳴る	shimmering unsteady eyes, lifted inner brows, mouth pressed shut, blush lines	blush,closed_mouth	0	
+場面	恋愛・心が近づく	目が合ってうろたえる	small irises off center, raised crooked brows, wavy open mouth, hatched blush	blush,wavy_mouth	0	
+場面	恋愛・心が近づく	やきもちを焼く	glaring side eyes, knitted brows, lips pointed forward, one cheek puffed	jealous,pout	0	
+場面	恋愛・心が近づく	告白する	moist earnest eyes, raised inner brows, lips just opening, deep blush lines	blush,parted_lips	0	
+場面	恋愛・心が近づく	愛おしそうに見る	fondly narrowed eyes, brows eased downward, soft warm smile	smile,half-closed_eyes	0	
+場面	恋愛・心が近づく	失恋を隠して笑う/涙を隠して笑う	brimming eyes forced into curves, falling brows, trembling stretched smile	tearing_up,smile	0	
+場面	恋愛・心が近づく	すねてそっぽを向く	eyes turned far to the side, bunched brows, pointed lips, face turned aside	pout,looking_to_the_side	0	
+場面	恋愛・心が近づく	想いにふける	lashes lowered over soft eyes, gently raised brows, faint private smile	light_smile,looking_down	0	
+場面	恋愛・心が近づく	別れを惜しむ	clinging wet eyes, pleading brows raised at the inner ends, lips bitten to hold back words	tearing_up,biting_own_lip	0	
+場面	恐怖・驚き・危機	恐る恐る振り返る	eyes straining backward, trembling raised brows, mouth tight and crooked	looking_back,scared	0	
+場面	恐怖・驚き・危機	息をのむ	eyes suddenly widened, brows level and tense, lips parted just slightly	parted_lips,wide-eyed	0	
+場面	恐怖・驚き・危機	背筋が凍る	wide eyes with shrunken pupils, raised inner brows, rigid grimace, vertical shadow lines	constricted_pupils,shaded_face	0	
+場面	恐怖・驚き・危機	パニックになる	spinning unfocused eyes, crumpled brows, huge wavy mouth, sweat flying everywhere	flying_sweatdrops,wavy_mouth	0	
+場面	恐怖・驚き・危機	気配に気づく	irises at the far corner of the eyes, still level brows, mouth closed	sideways_glance,closed_mouth	0	
+場面	恐怖・驚き・危機	息を殺す	wide fixed eyes, lifted inner brows, lips folded inward and sealed tight	wide-eyed,closed_mouth	0	
+場面	恐怖・驚き・危機	命乞いをする	tearful pleading upward eyes, brows steeply raised at the inner ends, quivering open mouth	tears,looking_up	0	
+場面	恐怖・驚き・危機	呆然と立ち尽くす	lightless eyes, drained slack brows, mouth open	empty_eyes,open_mouth	0	
+場面	恐怖・驚き・危機	逃げ惑う	irises at the eye corners looking behind, high inner brows, open crying mouth, sweat	looking_back,sweat	0	
+場面	恐怖・驚き・危機	胸をなで下ろす	eyes shut, brows drooping with relief, smiling mouth breathing out	sigh,smile	0	
+場面	恐怖・驚き・危機	危険を察知する	sharply widened eyes with small pupils, brows drawn together, lips tightly shut	serious	0	
+場面	物語の山場	運命に抗う	fierce upward glare with tears, sharply lowered brows, mouth open in a defiant cry	tears,determined,open_mouth	0	
+場面	物語の山場	積年の想いを吐き出す	overflowing shut eyes, brows twisted upward, mouth wide pouring out words	tears,shouting	0	
+場面	物語の山場	仲間の死に慟哭する	streaming open eyes, tightly knotted brows, mouth wide open in a wailing cry	crying,streaming_tears,open_mouth	0	
+場面	物語の山場	怒りに我を忘れる	white nearly pupil-less eyes, brows flaring upward, huge lopsided mouth with grinding teeth, veins	blank_eyes,clenched_teeth,anger_vein	0	
+場面	物語の山場	絶望する	lightless hollow eyes, motionless brows, half-open mouth, face in shadow	empty_eyes,shaded_face	0	
+場面	物語の山場	憎しみを込めて見る	dark eyes glaring from below, heavily furrowed brows, clenched teeth	glaring,clenched_teeth	0	
+場面	物語の山場	裏切られる	wide quaking eyes, lifted inner brows, open mouth forming no words	wide-eyed	0	
+場面	物語の山場	涙をぬぐって前を向く	reddened puffy eyelids with firm eyes, gathered brows, lips tied tight	determined	0	
+場面	物語の山場	再会に泣き笑う	tear-filled narrowed eyes, falling brows, shaky open laugh	happy_tears	0	
+場面	物語の山場	本性を現す	unnaturally wide eyes, distorted brows, lopsided menacing grin	crazy_smile,wide-eyed	0	
+場面	物語の山場	悟ったように微笑む	eyes closing quietly, unburdened brows, faintest smile	closed_eyes,light_smile	0	
+場面	物語の山場	託して去る	lowered peaceful eyes, softened brows, small gentle closed smile	light_smile,looking_down	0	
+場面	物語の山場	死を悟る	clear calm upward eyes, smooth brows, lips parted in quiet acceptance	looking_up,parted_lips	0	
+場面	謎解き: 手がかりを追う	矛盾に気づく	sharp narrowed eyes looking aside, one brow raised high, lips slightly parted	narrowed_eyes,parted_lips	0	
+場面	謎解き: 手がかりを追う	違和感を覚える	eyes suddenly pausing, one brow lowering, mouth closed	raised_eyebrow,closed_mouth	0	
+場面	謎解き: 手がかりを追う	目を凝らして調べる	squinting up close, knitted brows, small puckered lips	narrowed_eyes	0	
+場面	謎解き: 手がかりを追う	手がかりを見つける	wide eyes fixed on one point, raised brows, mouth slightly open	wide-eyed,parted_lips	0	
+場面	謎解き: 手がかりを追う	証言を疑う	eyes narrowed in a hard sideways glance, one brow raised high and one pressed low, lips pushed to one side	raised_eyebrow,sideways_glance	0	
+場面	謎解き: 手がかりを追う	記憶をたどる	distant soft-focus eyes, lightly gathered brows, lips thinly parted	looking_afar,parted_lips	0	
+場面	謎解き: 手がかりを追う	仮説を組み立てる	lowered eyes with irises to one side, concentrated brows, lips parted murmuring	looking_down,thinking	0	
+場面	謎解き: 手がかりを追う	行き詰まる	eyes squeezed shut, deep brow furrows, biting the lower lip	closed_eyes,biting_own_lip	0	
+場面	謎解き: 手がかりを追う	聞き込みをする	observant steady eyes, politely raised brows, mild closed-mouth smile	light_smile	0	
+場面	謎解き: 核心に迫る	点と点がつながる	eyes flying open with shrunken pupils and a glint, raised brows, mouth stopped mid-word	constricted_pupils,parted_lips	0	
+場面	謎解き: 核心に迫る	まさかと疑う	shaking wide eyes, one brow pinching inward, mouth half open, one sweat drop	sweatdrop,wide-eyed	0	
+場面	謎解き: 核心に迫る	確信する	steady unwavering eyes, brows set low, mouth firmly shut	serious,closed_mouth	0	
+場面	謎解き: 核心に迫る	真相に気づいて戦慄する	staring eyes, raised inner brows, trembling lips, cold sweat and shadow	trembling,shaded_face	0	
+場面	謎解き: 核心に迫る	静かに核心を突く	unblinking direct eyes, level brows, lips barely opening	parted_lips,serious	0	
+場面	謎解き: 核心に迫る	犯人を指し示す	piercing eyes, brows slanting sharply up, mouth open wide in accusation	serious,open_mouth	0	
+場面	謎解き: 核心に迫る	すべてお見通しと笑う	half-lidded eyes looking down, raised brows, knowing closed smile	smug,closed_mouth	0	
+場面	謎解き: 追い詰められる側	平静を装う	eyes held deliberately still, brows slightly raised, stiff smile, one sweat drop	nervous_smile,sweatdrop	0	
+場面	謎解き: 追い詰められる側	目が泳ぐ	small pupils pushed into the eye corners, raised inner brows, mouth clamped	sweat,closed_mouth	0	
+場面	謎解き: 追い詰められる側	ぎくりとする/図星をさされる	wide eyes with pupils to one corner, brows raised high, jagged stiff mouth, sweat	surprised,wavy_mouth	0	
+場面	謎解き: 追い詰められる側	逆上する/頭に血が上る	bloodshot bulging eyes, brows raked upward, snarling bared teeth, veins	bloodshot_eyes,anger_vein,clenched_teeth	0	
+場面	謎解き: 追い詰められる側	言い逃れをする	evasive eyes, raised brows, mouth rattling open quickly, sweat	sweat,open_mouth	0	
+場面	謎解き: 追い詰められる側	観念する	eyes closing in surrender, brows losing all tension, mouth exhaling	closed_eyes,sigh	0	
+場面	謎解き: 追い詰められる側	開き直って高笑いする	glaring open eyes, warped brows, head thrown back with a cackling mouth	laughing,open_mouth	0	
+場面	謎解き: 追い詰められる側	罪を告白する	wet downcast eyes, raised inner brows, shaking lips forming words	tears,looking_down	0	
+場面	謎解き: 真相を知る周囲	名推理に舌を巻く	admiring widened eyes, lifted brows, mouth rounded in an impressed breath	:o	0	
+場面	謎解き: 真相を知る周囲	耳を疑う	wide eyes, brows crunched inward, mouth open asking again	wide-eyed,open_mouth	0	
+場面	謎解き: 真相を知る周囲	話に置いていかれる	round blinking eyes, one brow raised, mouth half open	confused,parted_lips	0	
+場面	謎解き: 真相を知る周囲	固唾をのんで見守る	watchful intent eyes, gathered brows, lips pressed hard together	closed_mouth,serious	0	
+場面	謎解き: 真相を知る周囲	信じたくないと首を振る	eyes squeezed shut, steep inner brows, lower lip bitten, face turned aside	closed_eyes,biting_own_lip	0	
+場面	謎解き: 真相を知る周囲	真相に納得する	eyes slowly narrowing, brows unwinding, lips faintly open	parted_lips	0	
+場面	ギャグ: 驚く・引く	目玉が飛び出す	eyeballs bursting out past the face with tiny pupils, mouth stretched long vertically	bulging_eyes,open_mouth	3	
+場面	ギャグ: 驚く・引く	顎が外れる	perfectly round eyes, very high brows, jaw dropped all the way down in a giant mouth	open_mouth	3	
+場面	ギャグ: 驚く・引く	白目をむいて固まる	pupil-less white eyes, stalled brows, half-open mouth, vertical gloom lines	blank_eyes,shaded_face	2	
+場面	ギャグ: 驚く・引く	石になる	blank white eyes, cracked stone texture across brows and skin, rigid frozen mouth	blank_eyes	2	
+場面	ギャグ: 驚く・引く	目が点になる	eyes shrunk to two tiny dots, brows vanished, very small simple mouth	solid_circle_eyes,dot_mouth	2	
+場面	ギャグ: 驚く・引く	ムンクのように叫ぶ	hollow round white eyes, melting sunken cheeks, mouth a tall elongated oval	blank_eyes,open_mouth	3	
+場面	ギャグ: 驚く・引く	ドン引きする	white slit eyes, drooping brows, stiff crooked mouth, heavy shadow over the eyes	shaded_face,wavy_mouth	1	
+場面	ギャグ: 驚く・引く	二度見する	eyes wide with irises to one side and ghost outlines, raised brows, mouth shut flat	afterimage	1	
+場面	ギャグ: 驚く・引く	目をむいて驚愕する	huge saucer eyes with dot pupils, brows off the forehead, square gaping mouth	wide-eyed,constricted_pupils,open_mouth	2	
+場面	ギャグ: 驚く・引く	心臓が飛び出るほど驚く	white round eyes, zigzag brows, mouth exploding into a jagged shout	o_o,open_mouth	2	
+場面	ギャグ: 怒る・ツッコむ	全力でツッコむ	sharply slanted white eyes, fierce brows, huge square mouth spraying spit	white_eyes,shouting,open_mouth	2	
+場面	ギャグ: 怒る・ツッコむ	牙をむいて怒鳴る	triangular upturned eyes, steep brows, jagged sawtooth mouth, popping vein	sharp_teeth,anger_vein	2	
+場面	ギャグ: 怒る・ツッコむ	頭から湯気を出す	upturned eyes, angry brows, puffed cheeks and tight mouth, steam from the head	steam,pout,blush	1	
+場面	ギャグ: 怒る・ツッコむ	顔だけ巨大化して怒る	giant swollen head filling the frame, blazing slanted eyes, enormous roaring mouth	angry,open_mouth	3	
+場面	ギャグ: 怒る・ツッコむ	静かにツッコむ	flat half-circle eyes, unmoving level brows, mouth a single dash	jitome,closed_mouth	1	
+場面	ギャグ: 怒る・ツッコむ	呆れて目が線になる	eyes reduced to flat lines, sagging brows, tiny mouth, sweat mark	=_=,sweatdrop	2	
+場面	ギャグ: 怒る・ツッコむ	こめかみをひくつかせて笑う	closed smiling eyes, crooked brow with a vein mark, one tense mouth corner	anger_vein,smile	1	
+場面	ギャグ: 怒る・ツッコむ	鬼の形相	demonic glowing white eyes, towering jagged brows, fanged mouth, dark face shadow	glowing_eyes,fangs,shaded_face	3	
+場面	ギャグ: 怒る・ツッコむ	青筋を立てて笑顔で圧をかける	arched shut eyes under a black shadow, smooth high brows, broad unmoving smile, vein	anger_vein,shaded_face,smile	1	
+場面	ギャグ: ボケる・とぼける	てへぺろ	one winking eye, cheerfully raised brows, tongue poking out at the mouth corner	one_eye_closed,tongue_out	1	
+場面	ギャグ: ボケる・とぼける	すっとぼける	dot eyes looking away, innocently high brows, round whistling mouth	solid_circle_eyes	2	
+場面	ギャグ: ボケる・とぼける	アホ面をさらす	eyes pointing different directions, droopy brows, gaping mouth, runny nose	snot,open_mouth	2	
+場面	ギャグ: ボケる・とぼける	何も考えていない顔	wide-apart dot eyes, no brows, small open mouth	solid_circle_eyes,no_eyebrows	2	
+場面	ギャグ: ボケる・とぼける	猫口でごまかす	round eyes, raised brows, cat-like curled w-shaped mouth	:3	2	
+場面	ギャグ: ボケる・とぼける	無駄にキメ顔をする	sultry sidelong eyes, thick lifted brows, smirk with a gleaming tooth and sparkles	sparkle,smirk	1	
+場面	ギャグ: ボケる・とぼける	急に劇画調になる	heavily shaded realistic eyes, thick rugged brows, grim lined mouth, deep creases		3	
+場面	ギャグ: ボケる・とぼける	白々しく驚く	exaggeratedly round eyes, theatrically high brows, mouth a neat circle	:o	1	
+場面	ギャグ: ボケる・とぼける	目をそらして口笛を吹く	eyes slid far to one side, brows arched high, puckered whistling lips, sweat drop	sweatdrop	1	
+場面	ギャグ: ボケる・とぼける	真顔でボケる	completely deadpan open eyes, flat brows, small serious mouth on an absurd moment	expressionless	0	
+場面	ギャグ: 泣く・落ち込む	滝のように泣く	wavy-line eyes, fallen brows, square bawling mouth, thick ribbons of tears	streaming_tears	2	
+場面	ギャグ: 泣く・落ち込む	噴水のように泣く	eyes crushed shut, giant open mouth, peaked brows, tears spraying both sides	crying,closed_eyes,open_mouth	2	
+場面	ギャグ: 泣く・落ち込む	口から魂が抜ける	white eyes, limp brows, a tiny ghost drifting out of the open mouth	giving_up_the_ghost	2	
+場面	ギャグ: 泣く・落ち込む	真っ白に燃え尽きる	faded white outline-only face, closed eyes, weightless brows, faint mouth	closed_eyes,monochrome	2	
+場面	ギャグ: 泣く・落ち込む	隅でいじける	shadowed downcast eyes, dejected brows, lips stuck out, dark gloom lines	gloom_(expression),pout	1	
+場面	ギャグ: 泣く・落ち込む	鼻水を垂らして泣く	big watery eyes, lifted brows, wavy bawling mouth, long dripping snot	snot,tears,wavy_mouth	2	
+場面	ギャグ: 泣く・落ち込む	うるうる目で頼み込む	oversized eyes full of highlights, raised inner brows, tiny wobbling mouth	sparkling_eyes,wavy_mouth	1	
+場面	ギャグ: 泣く・落ち込む	ガーンとショックを受ける	blank white eyes, sagging brows, open square mouth, falling vertical lines	blank_eyes,gloom_(expression),open_mouth	2	
+場面	ギャグ: 泣く・落ち込む	しくしく泣き真似をする	eyes squeezed into downward curves, pitiful brows, small mouth with a sly tongue	tongue_out	1	
+場面	ギャグ: 調子に乗る・企む	目がお金になる	money symbols as pupils, soaring brows, drooling greedy grin	symbol-shaped_pupils,drooling	2	
+場面	ギャグ: 調子に乗る・企む	鼻を高くして威張る	closed proud eyes, lofty brows, face tilted up with a long boastful grin	smug,doyagao	1	
+場面	ギャグ: 調子に乗る・企む	悪代官のように笑う	crescent scheming eyes, shadowed brows, low toothy chuckling mouth	evil_grin,shaded_face	1	
+場面	ギャグ: 調子に乗る・企む	鼻息を荒くする	wide fired-up eyes, raised brows, tight mouth, puffs of air from the nostrils	puff_of_air	1	
+場面	ギャグ: 調子に乗る・企む	鼻の下を伸ばす	mushy slanted eyes, drooping brows, stretched upper lip and loose mouth, blush lines	blush	1	
+場面	ギャグ: 調子に乗る・企む	目を輝かせて食いつく	star-shaped pupils, high brows, open drooling mouth	star-shaped_pupils,drooling	2	
+場面	ギャグ: 調子に乗る・企む	へらへら笑う	bow-shaped eyes, slack downward brows, loose wobbly grin	smile,wavy_mouth	1	
+場面	ギャグ: 調子に乗る・企む	ぐふふと笑う	narrow leering crescent eyes, bobbing brows, covert wide grin with a drool drop	grin,drooling	1	
+場面	ギャグ: 痛い目にあう	目がバツになる	X-shaped crossed eyes, twisted brows, open lopsided mouth	x_x	2	
+場面	ギャグ: 痛い目にあう	目を回す	spiral swirl eyes, loosened brows, rippling wavy mouth	@_@,wavy_mouth	2	
+場面	ギャグ: 痛い目にあう	たんこぶを作る	teary eyes, peaked brows, downturned mouth, big lump rising from the head	head_bump,tears	1	
+場面	ギャグ: 痛い目にあう	顔がへこむ	eyes nose and brows crushed into the caved-in center of the face, wavy mouth	wavy_mouth	3	
+場面	ギャグ: 痛い目にあう	顔が腫れ上がる	swollen lumpy cheeks, eyes puffed into slits, warped brows, fat lips, bandages	bruise_on_face,bandaid_on_face	3	
+場面	ギャグ: 痛い目にあう	黒焦げになる	soot-blackened face, white dot eyes, singed frizzled brows, smoke from the mouth	dirty_face,smoke	2	
+場面	ギャグ: 痛い目にあう	ずっこける	eyes turned to crosses, brows flung up, mouth open in a silly yelp	x_x,open_mouth	2	
+場面	ギャグ: 痛い目にあう	ぎゅっと目をつぶって耐える	eyes as greater-than and less-than signs, tense brows, wavy mouth, flying sweat	>_<,wavy_mouth,flying_sweatdrops	2	
+場面	ギャグ: 痛い目にあう	ぺしゃんこになる	face flattened wide like paper, dot eyes, flat brows, long squashed mouth	solid_circle_eyes,wavy_mouth	3	
+場面	ギャグ: ふにゃふにゃになる	おいしさで昇天する	closed bow-shaped eyes, melting brows, blissful open smile, small halo overhead	closed_eyes,halo	2	
+場面	ギャグ: ふにゃふにゃになる	湯につかってとろける	eyes as relaxed lines, drooping brows, loose wavy mouth, rising steam	=_=,wavy_mouth,steam	2	
+場面	ギャグ: ふにゃふにゃになる	骨抜きになる	dot eyes, vanished brows, sagging mouth, face outline melting and dripping	solid_circle_eyes	3	
+場面	ギャグ: ふにゃふにゃになる	笑いすぎて崩れる	eyes crushed into two tight arcs with streams of tears, brows knotted upward, mouth open at its widest with the tongue and upper teeth showing	laughing,closed_eyes,streaming_tears,tongue	2	
+場面	ギャグ: ふにゃふにゃになる	電池が切れる	light-less eyes, flat brows, half-open mouth, head lolling to one side	empty_eyes	1	
+場面	ギャグ: ふにゃふにゃになる	ほっぺが落ちそうになる	eyes melted into upward arcs, floating brows, stretched drooping cheeks, wavy smile	closed_eyes,wavy_mouth,blush	3	
+場面	魔法・異能	詠唱する/呪文を唱える	half-lowered focused eyes, calm level brows, lips parted in a quiet chant	half-closed_eyes,parted_lips	0	
+場面	魔法・異能	力が暴走する	blank glowing eyes, violently twisted brows, mouth wrenched open in a strained cry	glowing_eyes,open_mouth	1	
+場面	バトル共通	覚醒する	eyes opening with intense bright irises, brows drawn sharp, lips calmly parted	glowing_eyes,parted_lips	0	
+場面	魔法・異能	力を解き放つ	glowing wide eyes, brows slashed into a V, mouth stretched in a long shout	glowing_eyes,shouting	1	
+場面	魔法・異能	代償に蝕まれる	one eye dimmed and half shut, crumpled brows, clenched teeth, spreading dark lines	one_eye_closed,clenched_teeth	0	
+場面	魔法・異能	術にかかる/操られる	glassy eyes with ringed irises, limp brows, mouth slightly open	ringed_eyes,parted_lips	0	
+場面	魔法・異能	幻に惑わされる	mismatched unfocused pupils, raised uncertain brows, lips loosely apart	confused,parted_lips	0	
+場面	剣・刀	居合の一瞬	one keen eye visible under shadow, low still brows, lips sealed on a held breath	shaded_face,closed_mouth	0	
+場面	剣・刀	鍔迫り合い	eyes locked at close range, brows pressed hard down, gritted teeth and sweat	clenched_teeth,glaring,sweat	0	
+場面	剣・刀	斬られた瞬間	eyes wide with tiny pupils, brows lifted in disbelief, mouth open without a sound	constricted_pupils,open_mouth	0	
+場面	銃・弓	銃口の前で凍る	unblinking eyes fixed ahead, raised stiff brows, tight dry mouth, one sweat drop	wide-eyed,sweatdrop	0	
+場面	銃・弓	反動に耐える	one eye squeezed, brows bunched, jaw set with teeth showing	one_eye_closed,clenched_teeth	0	
+場面	怪物・巨大な敵	巨大な敵を見上げる	upturned huge eyes with small pupils, high raised brows, mouth fallen open	looking_up,constricted_pupils,open_mouth	0	
+場面	怪物・巨大な敵	獲物を見定める	low predatory eyes with slit pupils, heavy still brows, tongue resting on a fang	slit_pupils,fangs	0	
+場面	集団戦・指揮	号令をかける	commanding forward eyes, brows firm and angled, mouth open wide giving the order	shouting,serious	0	
+場面	怪物・巨大な敵	仲間を励ます	bright firm eyes, raised encouraging brows, open confident smile	smile,open_mouth	0	
+場面	バトル共通	気迫で圧倒する	fierce unblinking eyes under deep shadow, towering brows, mouth a hard downward line	shaded_face,glaring	0	
+場面	バトル共通	勝利をかみしめる	eyes closed tight with feeling, brows knit upward, lips pressed into a trembling smile	closed_eyes,smile	0	
+場面	バトル共通	敗北を噛みしめる	lowered eyes under hair shadow, brows drawn hard, lower lip bitten	biting_own_lip	0	
+場面	バトル共通	相手を認めて笑う	warm narrowed eyes, one brow lifted, frank lopsided grin	grin,narrowed_eyes	0	
+場面	銃・弓	冷酷に見下す	half-lidded eyes with tiny cold pupils looking down, smooth raised brows, faint cruel curl of the lips	half-closed_eyes,constricted_pupils	0	
+場面	悪役	優しい顔で脅す	softly smiling eyes left slightly open showing cold pupils, gentle brows, sweet thin smile, shadow	smile,shaded_face	0	
+場面	魔法・異能	正気を失う	wide ringed eyes staring at nothing, lopsided brows, drooling half smile	crazy_eyes,drooling	0	
+場面	スポーツ・勝負事	感極まる	brimming eyes squinting, brows raised and quivering, mouth clamped against a sob	tearing_up,closed_mouth	0	
+場面	集団戦・指揮	必死にすがる	wet desperate upward eyes, steep raised brows, mouth open calling out	tears,looking_up,open_mouth	0	
+場面	集団戦・指揮	心配させまいと笑う	sunken tired eyes forced into arcs, weak brows raised at the inner ends, strained small smile, sweat	smile,sweat	0	
+場面	バトル共通	意識が遠のく	nearly closed eyes with rolled-back irises, slack brows, lips barely open	half-closed_eyes,parted_lips	0	
+場面	バトル共通	断末魔の叫び	wide tearful eyes with tiny pupils, contorted brows, mouth wide open in a scream	screaming,tears,constricted_pupils	0	
+場面	体調・眠り	はっと飛び起きる	eyes wide and unfocused, brows jolted high, mouth open catching breath, cold sweat	wide-eyed,sweat	0	
+場面	銃・弓	耳をすます	eyes closed lightly in attention, one brow raised, mouth slightly open	closed_eyes,parted_lips	0	
+場面	潜入・追跡	盗み聞きする	irises strained to one side, curious raised brows, lips pressed in a sly line	sideways_glance,smirk	0	
+場面	家族・子ども	甘える	upturned soft eyes, raised relaxed brows, small pouting open mouth	looking_up,pout	0	
+場面	家族・子ども	駄々をこねる	eyes squeezed shut with big tears, furious slanted brows, huge wailing square mouth	crying,open_mouth,closed_eyes	1	
+場面	家族・子ども	叱りつける	stern wide eyes, one brow raised high over the other low one, mouth open lecturing	angry,open_mouth	0	
+場面	家族・子ども	あたたかく見守る	quiet crescent eyes, lifted gentle brows, lips closed in a mild curve	smile,closed_mouth	0	
+場面	恋愛	照れ隠しに怒る	eyes glaring off to the side, angry brows, shouting wavy mouth, heavy blush lines	blush,angry,wavy_mouth	1	
+場面	仕事	申し訳なさそうに謝る	eyes cast down, brows steeply raised at the inner ends, mouth small and tight	sad,looking_down	0	
+場面	仕事	平謝りする	eyes squeezed shut, panicked raised brows, mouth wide open apologizing, sweat	closed_eyes,open_mouth,flying_sweatdrops	1	
+場面	謎解き	熱弁をふるう	shining eager eyes, lively raised brows, wide open mouth mid-speech	open_mouth,talking	0	
+場面	スポーツ・勝負事	手の内を隠す	lowered unreadable eyes, motionless brows, thin closed line of a mouth with a faint lift	expressionless,closed_mouth	0	
+場面	スポーツ・勝負事	盤面を読み切る	wide eyes scanning downward with tiny pupils, gathered brows, lips silently parted	looking_down,constricted_pupils	0	
+場面	スポーツ・勝負事	スタート前の集中	eyes half shut looking straight ahead, relaxed brows, lips rounded exhaling slowly	half-closed_eyes,puckered_lips	0	
+場面	バトル共通	最後の力を振り絞る	eyes screwed nearly shut, brows crushed together, mouth open in a hoarse roar, sweat	shouting,sweat,closed_eyes	1	
+場面	食事	熱くてはふはふする	teary squinting eyes, lifted brows, round open mouth puffing steam	open_mouth,steam,tearing_up	0	
+場面	舞台・演奏	朗々と歌う	eyes closed with feeling, raised smooth brows, mouth wide open in a sustained note	singing,closed_eyes,open_mouth	0	
+場面	舞台・演奏	語りかけるように歌う	soft open eyes, gently lifted brows, lips shaping a tender lyric	singing,parted_lips	0	
+場面	舞台・演奏	鬼気迫る演技をする	wide tearful eyes, sharply furrowed brows, mouth open in an intense cry	tears,open_mouth	0	
+場面	スポーツ・勝負事	出番前に緊張する/緊張する	stiff wide eyes, raised tense brows, lips pressed into a wobbly line, sweat	nervous,sweat	0	
+場面	スポーツ・勝負事	高揚して笑う	sparkling dilated eyes, high arched brows, breathless open grin	sparkling_eyes,grin	0	
+場面	乗り物・レース	風圧に耐える	eyes narrowed to slits against the wind, brows pushed low, teeth clenched, hair blown back	narrowed_eyes,clenched_teeth	0	
+場面	乗り物・レース	衝突寸前で固まる	eyes wide with tiny pupils, brows shot high, mouth stretched into a stiff square	wide-eyed,constricted_pupils	1	
+場面	乗り物・レース	抜き去って笑う	sidelong proud eyes, one raised brow, toothy grin thrown to the side	grin,sideways_glance	0	
+場面	乗り物・レース	コーナーを攻める	keen eyes fixed far ahead, brows drawn tight, tongue touching the corner of the lips	serious,tongue_out	0	
+場面	乗り物・レース	乗り物酔いする	swimmy half-closed eyes, weak raised brows, puffed shut mouth, forehead shadow lines	turn_pale,half-closed_eyes	0	
+場面	乗り物・レース	アクセル全開で吠える	wide fierce eyes, brows angled sharply upward, mouth roaring with bared teeth	shouting,open_mouth	1	
+場面	動物・人外	耳を伏せてしょげる	flattened drooping animal ears, lowered wet eyes, sagging brows, small shut mouth	animal_ears,sad	0	
+場面	動物・人外	耳を立てて警戒する	animal ears standing straight up, sharp side-looking eyes, tense brows, lips pressed shut	animal_ears,sideways_glance	0	
+場面	動物・人外	耳を立てて喜ぶ	perked upright animal ears, sparkling eyes, lifted brows, wide open smile with a small fang	animal_ears,sparkling_eyes,fang	0	
+場面	動物・人外	牙をむいて威嚇する	slit pupils glaring from below, brows bunched over the nose, lips curled back showing long fangs	slit_pupils,fangs,glaring	0	
+場面	動物・人外	喉を鳴らしてなつく	contentedly closed eyes, soft raised brows, small cat-like curled mouth	closed_eyes,:3	0	
+場面	動物・人外	吸血衝動にかられる	glowing slit eyes half shut, strained brows, parted lips showing sharp fangs, heavy breath	glowing_eyes,fangs,heavy_breathing	0	
+場面	動物・人外	鬼が嗤う	wide glinting eyes, fierce slanted brows, huge grin with tusk-like fangs	fangs,evil_grin	1	
+場面	動物・人外	悪魔の誘い	half-lidded glowing eyes, one elegantly raised brow, thin knowing smile with a tiny fang	glowing_eyes,fang,smile	0	
+場面	動物・人外	機械の無機質な顔	perfectly symmetrical unblinking eyes without highlights, straight fixed brows, ruler-flat mouth	expressionless,empty_eyes	0	
+場面	動物・人外	壊れた人形の笑み	glassy mismatched eyes, stiff raised brows, fixed uneven smile, fine crack lines on the cheek	empty_eyes,smile	0	
+場面	動物・人外	神々しく見下ろす	serene downward eyes with radiant irises, smooth lifted brows, lips barely touching	glowing_eyes,closed_mouth	0	
+場面	動物・人外	超然と微笑む	calm distant half-closed eyes, weightless smooth brows, ageless faint smile	half-closed_eyes,light_smile	0	
+場面	動物・人外	瞳孔が縦に細くなる	pupils narrowed to vertical slits, lowered still brows, mouth slightly open	slit_pupils,parted_lips	0	
+場面	動物・人外	獣化しかける	wild slit eyes, fur creeping over the cheeks, ridged brows, jaw jutting forward into a fanged muzzle	slit_pupils,fangs	3	
+場面	時代劇	果たし合いに臨む	steady eyes staring through wind-blown bangs, low composed brows, mouth a firm line	serious,closed_mouth	0	
+場面	時代劇	見得を切る	crossed glaring eyes, brows raised in bold arcs, big downturned arch of a mouth	frown	2	
+場面	時代劇	名乗りを上げる	proud wide eyes, brows lifted boldly, mouth open wide in a ringing declaration	open_mouth,shouting	0	
+場面	時代劇	殿の威厳	heavy half-lidded eyes looking down the nose, thick still brows, mouth closed and turned down	half-closed_eyes,closed_mouth	0	
+場面	時代劇	平伏して恐れ入る	eyes screwed downward, raised quaking brows, mouth clamped tight, cold sweat	sweat,looking_down	0	
+場面	時代劇	越後屋の笑い	narrow crescent eyes, raised brows, wide ingratiating grin with teeth	grin	0	
+場面	時代劇	腹を決めて瞑目する	eyes closed in stillness, level unmoving brows, lips gently sealed	closed_eyes,closed_mouth	0	
+場面	時代劇	一喝する	eyes bulging with authority, brows bristling upward, mouth bellowing a single shout	shouting,angry	1	
+場面	時代劇	噂話に身を乗り出す	sidelong eager eyes, raised curious brows, lips pushed to one side whispering	whispering,sideways_glance	0	
+場面	時代劇	人情にほろりとする	moist softened eyes, brows gently raised at the inner ends, small wobbling smile	tearing_up,light_smile	0	
+感情	怒る	片眉がぴくりと動く	narrowed irritated eyes, one brow clearly raised and the other pressed low, mouth twisted to one side, small vein mark	raised_eyebrow,anger_vein	0	
+感情	怒る	眉をひそめる	slightly narrowed eyes, inner brows drawn together, lips resting closed	closed_mouth	0	
+感情	怒る	内心おもしろくない	eyes turned aside, brows level, one mouth corner pushed down	sideways_glance	0	
+感情	怒る	憮然とする	blank displeased eyes, stiff low brows, mouth slightly open with corners dragged down	frown	0	
+感情	怒る	目くじらを立てる	eyes with raised outer corners, pointed brows, sharp open mouth picking a fault	angry,open_mouth	0	
+感情	怒る	声を荒らげる	fierce upturned eyes, V-shaped brows, mouth wide open showing upper teeth	angry,shouting	0	
+感情	怒る	血相を変える	suddenly stern wide eyes, brows drawn up hard, mouth open baring clenched teeth, forehead shadow	angry,clenched_teeth,shaded_face	0	
+感情	怒る	はらわたが煮えくり返る	dark glaring eyes under a lowered face, tightly furrowed brows, teeth grinding, multiple veins	anger_vein,clenched_teeth,glaring	0	
+感情	怒る	怒髪天を衝く	huge glaring eyes with pinpoint pupils, brows soaring almost vertical, roaring fanged mouth, hair bristling upward	constricted_pupils,anger_vein,shouting	0	
+感情	怒る	理性が吹き飛ぶ	irises gone white, one brow high and one crushed low, mouth torn crooked with bared fangs	blank_eyes,fangs	1	
+感情	怒る	目を血走らせる	bloodshot wide eyes, heavy jagged brows, lips stretched sideways off the teeth	bloodshot_eyes,clenched_teeth	0	
+感情	怒る	咆哮して怒る	eyes squeezed into furious slits, brows bunched to a knot, mouth opened to its limit roaring	shouting,open_mouth	1	
+感情	怒る	怒りをこらえる	eyes forced shut, trembling knitted brows, lips pressed into a wavy line, vein	closed_eyes,closed_mouth,anger_vein	0	
+感情	怒る	歯噛みする	downcast fierce eyes, low pinched brows, one side of the teeth grinding	clenched_teeth,looking_down	0	
+感情	怒る	唇を噛んで怒りを飲み込む	averted wet-rimmed eyes, tense lowered brows, lower lip bitten deeply	biting_own_lip	0	
+感情	怒る	怒りに震える	wavering outlined pupils, quaking brows, clamped jaw with wavy trembling lines	trembling,clenched_teeth	0	
+感情	怒る	目が据わる	motionless heavy-lidded eyes with small dull pupils, low flat brows, mouth a silent line	half-closed_eyes,constricted_pupils,closed_mouth	0	
+感情	怒る	表情を消して怒る	wide open eyes without highlights, perfectly smooth brows, small sealed mouth, total shadow above	expressionless,empty_eyes,shaded_face	0	
+感情	怒る	低い声で凄む	narrow eyes glaring up close, one brow crushed down, mouth barely open showing lower teeth	glaring,parted_lips	0	
+感情	怒る	怒りのあまり笑う	wide unfocused eyes, lifted crooked brows, big dry laughing mouth, vein	anger_vein,laughing	0	
+感情	怒る	引きつった怒り笑い	wide glaring eyes, brows twitched unevenly, clenched teeth forced into a grin, vein	anger_vein,grin,clenched_teeth	0	
+感情	怒る	泣きながら怒る	glaring eyes spilling tears, steep angry brows, wide shouting mouth	crying,angry,shouting	0	
+感情	怒る	涙目で睨む	brimming eyes glaring upward, knitted brows, lips clamped and wobbling	tearing_up,glaring	0	
+感情	怒る	涙を溜めて抗議する	tear-filled eyes fixed straight, raised inner brows with angry tips, mouth open mid-protest	tearing_up,open_mouth	0	
+感情	怒る	悔し涙で怒鳴る	eyes crushed shut with flying tears, brows locked in a V, mouth yelling with teeth	tears,closed_eyes,shouting	0	
+感情	怒る	義憤に駆られる	clear steady glare, straight lowered brows, mouth open in a firm shout	serious,angry,open_mouth	0	
+感情	怒る	大切な人を傷つけられて怒る	shaded eyes with one bright iris, deeply furrowed brows, lips parted over clenched teeth	shaded_face,clenched_teeth	0	
+感情	怒る	許さないと誓う	cold fixed stare, low straight brows, lips slightly parted over clenched teeth	serious,parted_lips	0	
+感情	怒る	八つ当たりする	irritated eyes glancing aside, uneven angled brows, lopsided open mouth	annoyed,open_mouth	0	
+感情	怒る	開き直って怒る	defiant half-lidded eyes, one brow arched high, chin out with a loud sneering mouth	shouting,raised_eyebrow	0	
+感情	怒る	喚き散らす	eyes squeezed shut in fury, brows locked in a V, huge shouting mouth with spit	shouting,saliva	1	
+感情	怒る	呆れながら怒る	flat half-circle eyes, one brow angled down and one drooping, mouth open in a scolding sigh	jitome,sigh	0	
+感情	怒る	冷めた目で吐き捨てる	dead sidelong eyes, barely lowered brows, curled lip spitting a short word	jitome,sideways_glance	0	
+感情	怒る	根に持つ	shadowed upward glare from a lowered head, furrowed brows, small tightly pursed mouth	shaded_face,glaring	0	
+感情	怒る	復讐を誓う	one dark eye showing through bangs, low furrowed brows, lower lip bitten hard	hair_over_one_eye,biting_own_lip	0	
+感情	怒る	呪うように睨む	hollow ringed eyes wide open, thin knotted brows, mouth a crooked muttering slit	ringed_eyes,glaring	0	
+感情	怒る	逆恨みする	resentful narrowed eyes, sagging twisted brows, mouth warped to one side baring teeth	glaring,clenched_teeth	0	
+感情	笑う	口元がゆるむ/頬がゆるむ	bright soft open eyes, lightly lifted brows, closed lips curling up into a small happy smile, faint blush lines	light_smile,blush,closed_mouth	0	
+感情	笑う	笑いをこらえる	eyes watering and pinched, trembling raised brows, lips squeezed into a wavy line	wavy_mouth,closed_mouth	0	
+感情	笑う	目元が和らぐ	lower lids lifting softly, brows unknitting, mouth almost unchanged		0	
+感情	笑う	顔がほころぶ	eyes brightening into gentle curves, lifting brows, lips just parting in a small smile	light_smile,parted_lips	0	
+感情	笑う	にっこりする	eyes shut in neat arcs, level relaxed brows, tidy closed upward smile	closed_eyes,smile,closed_mouth	0	
+感情	笑う	声を立てて笑う	crescent eyes, lively raised brows, open mouth showing upper teeth mid-laugh	laughing,open_mouth	0	
+感情	笑う	腹の底から笑う/腹を抱えて笑う	eyes crushed into deep arcs, brows thrown high, chin up with a cavernous open mouth	laughing,closed_eyes,open_mouth	1	
+感情	笑う	げらげら笑う	teary squinting eyes, lopsided raised brows, wide square mouth with tongue visible	laughing,tears,tongue	1	
+感情	笑う	笑い死にしそう	tightly shut eyes with tears, weak knotted brows, mouth wide open and breathless	laughing,tears	2	
+感情	笑う	笑い転げる	head tilted sideways, eyes as upturned curves with flying tears, high brows, huge grin	laughing,tears,head_tilt	1	
+感情	笑う	ひいひい笑う	one eye shut and one teary, pained upward brows, wheezing uneven open mouth	laughing,one_eye_closed	1	
+感情	笑う	照れながら得意がる	eyes turned aside proudly, one raised brow, smug grin over blush lines	smug,blush,grin	0	
+感情	笑う	困り笑い	gently squinting eyes, brows steeply raised at the inner ends, small open smile bent at one corner	nervous_smile	0	
+感情	笑う	冷ややかに笑う	unsmiling narrow eyes, one thin brow lifted, faint tilted curl of the lips	expressionless,smirk	0	
+感情	笑う	うれし泣きしながら笑う	overflowing eyes curved upward, raised inner brows, wide trembling open smile	happy_tears,open_mouth,smile	0	
+感情	笑う	乾いた笑い	lifeless half-open eyes, flat drooping brows, mouth open in a hollow grin	empty_eyes,grin	0	
+感情	笑う	緊張がほどけて笑う	eyes softening with a small tear, brows falling loose, shaky open smile	smile,teardrop	0	
+感情	笑う	強がって笑う	eyes held wide and glossy, brows forced up, big stiff grin with clenched teeth	grin,clenched_teeth	0	
+感情	笑う	震えながら笑ってみせる	quivering wet eyes, trembling brows raised at the inner ends, crooked wavering smile	trembling,nervous_smile	0	
+感情	悲しむ	しんみりする	lonely eyes cast down to one side, clearly raised inner brows, closed mouth with both corners turned down, one tiny tear	sad,looking_down,closed_mouth	0	
+感情	悲しむ	寂しそう/寂しい	distant eyes looking far off, sagging outer brows, tiny pursed mouth	sad,looking_afar	0	
+感情	悲しむ	がっくりする	eyes clamped under a shadow, brows collapsed, mouth open in a long groan	gloom_(expression),closed_eyes,open_mouth	0	
+感情	悲しむ	目頭が熱くなる	eyes narrowing with moisture at the inner corners, knitted brows, lips tucked in	tearing_up,closed_mouth	0	
+感情	悲しむ	ぽろぽろ泣く	wide open eyes dropping big separate tear beads, lifted brows, small open mouth	crying_with_eyes_open,tears	0	
+感情	悲しむ	泣き叫ぶ	eyes shut tight with tears flying, twisted brows, mouth stretched to the limit wailing	crying,screaming,open_mouth	0	
+感情	悲しむ	悔し泣き	glaring wet eyes, brows locked downward, teeth grinding as tears spill	crying,clenched_teeth,tears	0	
+感情	悲しむ	もらい泣き	teary eyes turned toward another, gentle brows raised at the inner ends, wobbly closed smile	tearing_up,light_smile	0	
+感情	悲しむ	うれし泣き	shining overflowing eyes, high relaxed brows, open mouth trembling with joy	happy_tears,open_mouth	0	
+感情	悲しむ	唇を噛んで泣くまいとする	eyes held wide toward the sky, strained brows, lower lip bitten hard	biting_own_lip,looking_up,tearing_up	0	
+感情	悲しむ	ぐずる	sleepy teary eyes, cranky bunched brows, mouth squirming in a pout	tearing_up,pout	0	
+感情	悲しむ	しゃくりあげる	puffy squeezed eyes, raised inner brows, hiccuping small open mouth with tear tracks	crying,open_mouth	0	
+感情	驚く・怖がる	おや？と思う	eyes a touch wider and turned aside, one brow lifted, small closed mouth	closed_mouth,sideways_glance	0	
+感情	驚く・怖がる	目をぱちくりする	round eyes mid-blink with lash marks, evenly lifted brows, lips pressed in a tiny o	:o	0	
+感情	驚く・怖がる	思わず息が漏れる	eyes opening a little, brows rising gently, lips parted with a small puff of breath	parted_lips,breath	0	
+感情	驚く・怖がる	思わぬ喜びに目を見張る	huge glittering eyes, very high brows, open smiling mouth	sparkling_eyes,surprised,open_mouth	0	
+感情	驚く・怖がる	ぱっと顔を輝かせる	eyes full of star highlights, lifted smooth brows, broad open grin	sparkling_eyes,grin	0	
+感情	驚く・怖がる	息が止まるほど怯える	frozen wide eyes with pinprick pupils, raised crumpled brows, lips stiff and sealed	scared,constricted_pupils,closed_mouth	0	
+感情	驚く・怖がる	二の句が継げない	unmoving doubtful eyes, one brow stuck raised, mouth frozen open askew	raised_eyebrow,open_mouth	0	
+感情	驚く・怖がる	唖然とする	blank half-lidded eyes, limp high brows, mouth hanging in a wide rectangle	open_mouth	1	
+感情	驚く・怖がる	引き気味に驚く	eyes widened and leaning away, brows twisted unevenly, mouth pulled into a crooked grimace	wavy_mouth,sweatdrop	0	
+感情	驚く・怖がる	感心する	bright widened eyes, both brows raised, softly rounded open mouth	:o,surprised	0	
+感情	驚く・怖がる	見直す	reappraising sidelong eyes opening wider, one brow arched high, mouth shifting to a slight smile	light_smile,sideways_glance	0	
+感情	驚く・怖がる	目を見張る	intent wide eyes with sharp highlights, brows drawn up and in, lips firmly shut	wide-eyed,closed_mouth	0	
+場面	空腹・のど	小腹がすく	wistful upward eyes, lightly raised brows, mouth open a little as if imagining a snack	looking_up,parted_lips	0	
+場面	空腹・のど	腹ぺこ/お腹が減る/お腹がすく/お腹が空く/お腹減った	drooping pleading eyes, sagging brows raised at the inner ends, wavy open mouth	wavy_mouth	0	
+場面	空腹・のど	お腹が鳴って照れる	eyes turned aside in shame, pinched raised brows, small wavy mouth, blush lines	blush,wavy_mouth	0	
+場面	空腹・のど	口寂しい	idle half-lidded eyes, one lazy raised brow, lips puckered to one side	puckered_lips	0	
+場面	空腹・のど	よだれを垂らす	glazed dreamy eyes, floating brows, slack open mouth with a long drool strand	drooling,open_mouth	0	
+場面	空腹・のど	鼻をくんくんさせる	eyes closed in search, raised keen brows, small parted mouth, sniffing lines at the nose	closed_eyes,parted_lips	0	
+場面	空腹・のど	空腹で力が出ない	listless half-closed eyes, wilted brows, mouth hanging open with a tiny sigh puff	half-closed_eyes	0	
+場面	空腹・のど	飢える/飢えた顔	sunken hollow eyes, hollow cheeks under sharp cheekbones, ragged brows, cracked parted lips	empty_eyes,parted_lips	0	
+場面	空腹・のど	食べ物に釘付け	unblinking sparkling eyes locked downward, lifted brows, watering open mouth	sparkling_eyes,drooling,looking_down	0	
+場面	空腹・のど	ごくりと唾を飲む	fixed intent eyes, tense brows, tight mouth, a gulp line at the throat	saliva,closed_mouth	0	
+場面	空腹・のど	のどが渇く/喉がからから	dry squinting eyes, weary raised inner brows, cracked lips slightly parted	sweat	0	
+場面	空腹・のど	水を飲んで生き返る	eyes squeezed into blissful arcs, loosened brows, big refreshed open smile	closed_eyes,open_mouth,smile	0	
+場面	空腹・のど	満腹/おなかいっぱい	contented drowsy eyes, smooth relaxed brows, round cheeks around a satisfied closed smile	closed_eyes,smile	0	
+場面	空腹・のど	食べ過ぎて苦しい	swimmy half-shut eyes, strained raised brows, puffed cheeks and a wavy mouth	wavy_mouth,sweat	0	
+場面	負傷	かすり傷を負う	one eye narrowing briefly, one brow angled down, closed mouth, a tiny scratch on the cheek	narrowed_eyes,cuts	0	
+場面	負傷	ちくりと痛む	one eye squeezed shut in a wince, brows pinched together, teeth clenched on one side of the mouth	one_eye_closed,clenched_teeth	0	
+場面	負傷	顔をしかめる	squinted eyes, wrinkled brows and nose, mouth pulled down on one side	frown	0	
+場面	負傷	いてて	one teary eye open, apologetic brows raised at the inner ends, wry open mouth showing teeth	one_eye_closed,tearing_up	0	
+場面	負傷	頬を切られてにやりとする	keen sideways eyes, one brow raised, smirk beneath a thin cut on the cheek	smirk,cuts	0	
+場面	負傷	軽傷を負う	one eye shut, brows knitted, teeth set, a single thin line of blood from the forehead	one_eye_closed,blood_on_face	0	
+場面	負傷	打ち身がうずく	heavy wincing eyes, low uneven brows, lips pushed into a sour wave, bruise on the cheek	bruise_on_face,wavy_mouth	0	
+場面	負傷	深手を負って息が荒い	strained narrowed eyes, deeply creased brows, clenched teeth parting for ragged breath, sweat	heavy_breathing,clenched_teeth,sweat	0	
+場面	負傷	脂汗を流す	unsteady half-open eyes, tight raised inner brows, lips pressed thin, large sweat beads	sweat,closed_mouth	0	
+場面	負傷	重傷を負う	clouded half-shut eyes, brows weakly raised at the inner ends, pale face, thin blood at the mouth corner	half-closed_eyes,blood_from_mouth	0	
+場面	負傷	目がかすむ	blurred double-outlined irises, brows lifted with effort, lips loosely open	parted_lips	0	
+場面	負傷	うめき声を上げる	eyes squeezed shut, crumpled brows, mouth open low with teeth showing	closed_eyes,open_mouth,pain	0	
+場面	負傷	瀕死/虫の息	hollow unfocused eyes barely open, limp outer brows, dry open mouth, sunken cheeks, heavy vertical shadow lines, sweat	empty_eyes,half-closed_eyes,shaded_face,sweat	0	
+場面	負傷	息も絶え絶え	wet wavering half eyes, peaked brows, open gasping mouth with several short breath puffs	heavy_breathing,breath,open_mouth	0	
+場面	負傷	最後の言葉を遺す	dimming gentle eyes, softly raised brows, lips shaping a few last words with a faint smile	light_smile,half-closed_eyes,parted_lips	0	
+場面	負傷	気を失う/気絶する	closed eyes under uneven slack brows, mouth fallen wide open, sweat on the cheeks	unconscious,closed_eyes	0	
+場面	負傷	白目をむいて倒れる	rolled-back white eyes, loose brows, slack open mouth with tongue at the edge	rolling_eyes,open_mouth	1	
+場面	負傷	うわ言を言う	closed eyes with creased lids, troubled brows, lips mumbling, sweat	closed_eyes,sweat,parted_lips	0	
+場面	負傷	昏睡する	peacefully sealed eyes, motionless flat brows, lips still and closed, head bandage	closed_eyes,closed_mouth,bandages	0	
+場面	負傷	息を引き取る	peacefully closed eyes, fully relaxed brows, slightly parted dry lips, hollow shaded cheeks	closed_eyes,parted_lips	0	
+場面	負傷	安らかな死に顔	serenely closed eyes with resting lashes, calm arched brows, faint closed smile	closed_eyes,light_smile	0	
+場面	負傷	微笑んで逝く	eyes closing on a last tear, tender relaxed brows, soft open smile	closed_eyes,teardrop,smile	0	
+場面	負傷	目を開いたまま息絶える	half-open eyes without highlights, fallen brows, lips frozen apart	empty_eyes,half-closed_eyes,parted_lips	0	
+場面	負傷	無念の死に顔	eyes shut hard with a tear track, brows still knotted, teeth set behind parted lips	closed_eyes,clenched_teeth	0	
+場面	負傷	頭を打つ	eyes knocked into crosses, brows jammed together, open yelping mouth, impact star	x_x,open_mouth	2	
+場面	負傷	意識が朦朧とする	irises resting at different heights, weak lifted brows, crooked half-open mouth	half-closed_eyes,parted_lips	0	
+場面	負傷	毒が回る	outlined dilated pupils, pained knotted brows, pale lips gasping, dark shadow lines	heavy_breathing,shaded_face	0	
+場面	負傷	高熱にうなされる	damp squeezed eyes, raised suffering brows, open panting mouth, feverish blush lines	sick,blush,sweat	0	
+場面	負傷	咳き込む	watery eyes clenched, brows bunched high, mouth bursting open in a cough	open_mouth,closed_eyes	0	
+場面	負傷	傷を隠して強がる	eyes forced bright, one brow raised crookedly, broad grin with cold sweat	grin,sweat	0	
+場面	負傷	傷にしみる	eyes screwed shut with a tear bead, zigzag brows, teeth sucking in air	closed_eyes,clenched_teeth,tears	1	
+場面	負傷	涙目で手当てを我慢する	big brimming eyes, steeply raised inner brows, cheeks puffed over a clamped mouth	tearing_up,closed_mouth	0	
+場面	負傷	意識を取り戻す	heavy lids barely lifting, faintly raised brows, dry lips parting	waking_up,half-closed_eyes,parted_lips	0	
+感情	照れ・恥じらい	にやけるのをこらえる	eyes turned aside and crinkling, raised wobbling brows, lips pressed tight while one corner curls up	wavy_mouth,blush	0	
+感情	照れ・恥じらい	まんざらでもない	half-lidded eyes looking away, one brow raised, small pleased curl at the mouth corner	half-closed_eyes,light_smile,looking_to_the_side	0	
+感情	照れ・恥じらい	居たたまれない	eyes squeezed downward, brows steeply raised at the inner ends, lips tucked fully inward, hatched cheeks and sweat	embarrassed,closed_eyes,sweat	0	
+感情	不安・焦り	そわそわする	irises off to one side, restless uneven brows, mouth slightly open and crooked	nervous,parted_lips	0	
+感情	不安・焦り	気が気でない	unblinking eyes staring past, pinched high brows, lower lip chewed, sweat drop	worried,biting_own_lip,sweatdrop	0	
+感情	気まずさ・後ろめたさ	ばつが悪い	eyes peeking sideways from a lowered face, one brow raised apologetically, lopsided sheepish grin	nervous_smile,sideways_glance	0	
+感情	後悔・未練	名残惜しい	lingering wet eyes looking back, drooping outer brows, lips parted as if to call out	looking_back,parted_lips	0	
+感情	後悔・未練	後ろ髪を引かれる	eyes turned back over a lowered lid, knitted inner brows, mouth closed and pulled tight	looking_back,closed_mouth	0	
+感情	後悔・未練	悔やみきれない	eyes wide and fixed downward, crushed brows, teeth grinding behind parted lips	clenched_teeth,looking_down	0	
+感情	疑い・不満	不服そう	eyes glancing up from under flat lids, one brow lowered, lower lip pushed out	pout,half-closed_eyes	0	
+感情	疑い・不満	煮え切らない	eyes wandering to the corner, brows half raised and uneven, mouth twisted small and undecided	looking_to_the_side,wavy_mouth	0	
+感情	軽蔑・嫌悪	白ける	flat dead-center stare under level lids, motionless low brows, mouth a short downward dash	jitome,expressionless	0	
+感情	退屈・無関心	手持ち無沙汰	eyes idling upward, lazily raised brows, lips puckered off to one side	looking_up,puckered_lips	0	
+感情	憧れ・うっとり・感動	憧れのまなざし	upturned eyes full of highlights, brows lifted and smooth, mouth slightly open in a rapt smile	sparkling_eyes,looking_up,smile	0	
+感情	嫉妬・羨み	羨ましげに見る	longing sideways eyes, slanted inner brows, lips pushed forward with a tiny drool	looking_at_another,pout	0	
+感情	嫉妬・羨み	ねたましそう	narrowed eyes glaring from the corner, low twisted brows, one side of the teeth bared	narrowed_eyes,clenched_teeth,sideways_glance	0	
+感情	入り混じった気持ち	うれしいのに素っ気ない	eyes aimed coolly aside but shining, level brows, mouth corners fighting upward	looking_to_the_side,closed_mouth	0	
+感情	入り混じった気持ち	切なく微笑む	half-lowered moist eyes, raised inner brows, gentle closed-lip smile	light_smile,half-closed_eyes,sad	0	
+感情	入り混じった気持ち	薄目で覗き見る	one eye squeezed shut and one cracked open, curious raised brow, mouth wavering	one_eye_closed,wavy_mouth	0	
+感情	入り混じった気持ち	安心と寂しさが入り混じる	soft wet eyes gazing off, relaxed outer brows with lifted inner ends, lips parted in a faint smile	light_smile,looking_afar	0	
+感情	入り混じった気持ち	見送って微笑む	steady glistening eyes following far off, brows gently raised at the inner ends, calm closed smile	looking_afar,smile,tearing_up	0	
+感情	入り混じった気持ち	期待と不安が入り混じる	wide shimmering eyes, one brow raised and one knitted, smile with the lower lip bitten	biting_own_lip,light_smile	0	
+感情	入り混じった気持ち	言いかけて飲み込む	eyes dropping away, brows lifted then knotted, mouth half open with lips starting to close	looking_down,parted_lips	0	
+感情	入り混じった気持ち	いじらしく我慢する	brimming eyes looking up, small peaked brows, lips pressed into a tiny wobbling line	tearing_up,looking_up,closed_mouth	0	
+感情	入り混じった気持ち	腑に落ちたふりをする	vacant arched smiling eyes, brows raised too high, mouth open in an empty ah	closed_eyes,open_mouth	0	
+感情	入り混じった気持ち	しぶしぶうなずく	half-lidded eyes cast down, brows weighed flat, mouth pushed to a crooked frown, face tipped forward	half-closed_eyes,frown	0	
+感情	入り混じった気持ち	懐かしむ	far-off narrowed eyes, softly lifted brows, faint fond smile with parted lips	looking_afar,light_smile,parted_lips	0	
+感情	入り混じった気持ち	もやもやする	eyes fixed on a corner, brows bunched on one side only, mouth bent into a squiggle	wavy_mouth,furrowed_brow	0	
+感情	入り混じった気持ち	罪悪感にさいなまれる	hollow downward eyes with shadows beneath, anguished tight brows, lips trembling apart	looking_down,shaded_face	0	
+感情	入り混じった気持ち	ふてぶてしく開き直る	unashamed heavy-lidded stare, one brow hiked high, mouth slanted in a shameless grin	half-closed_eyes,raised_eyebrow,grin	0	
+感情	入り混じった気持ち	気後れする	eyes glancing up timidly, weak brows raised at the inner ends, small lips half open without a voice	shy,parted_lips	0	
+感情	入り混じった気持ち	遠慮がちに笑う/気を遣って笑う	softly narrowed eyes looking down, politely raised brows, modest small smile	light_smile,looking_down	0	
+感情	入り混じった気持ち	顔色をうかがう	upturned probing eyes from a lowered head, cautious raised brows, tentative stiff smile	looking_up,nervous_smile	0	

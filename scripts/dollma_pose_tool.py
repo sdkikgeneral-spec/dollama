@@ -8,6 +8,7 @@ import base64
 import io
 import json
 import os
+import re
 import subprocess
 import threading
 import time
@@ -21,6 +22,7 @@ import numpy as np
 
 import dollma_bakeoff as bakeoff
 import dollma_bakeoff_refs as refs
+import dollma_face as df
 import dollma_pose as dp
 import dollma_pose_extra as extra
 import dollma_prompt_compiler as pc
@@ -180,8 +182,14 @@ class Stage:
         return "縦" if r < 0.8 else "横" if r > 1.25 else "正方形"
 
 
-def build_prompt(s, caption, tags, shapes, facing):
-    """生成の文面。人数・写す範囲・画角・手の形を図と一致させる。"""
+def esc(text):
+    """丸括弧を文字のまま渡す (ComfyUI は強調の記号として読む)。"""
+    return re.sub(r"(?<!\\)([()])", r"\\\1", text)
+
+
+def build_prompt(s, caption, tags, shapes, facing, face=None):
+    """生成の文面。人数・写す範囲・画角・手の形を図と一致させる。face = dollma_face.describe の戻り値。"""
+    face = face or {"look": "", "tags": [], "expr": "", "hair": False}
     who = "1boy" if s.get("who") == "男性" else "1girl"
     word = "his" if who == "1boy" else "her"
     pitch = float(s.get("pitch", 0))
@@ -191,14 +199,15 @@ def build_prompt(s, caption, tags, shapes, facing):
     view += ["from above"] if pitch >= 20 else ["from below"] if pitch <= -10 else []
     drop = {"1girl", "1boy", "solo", "full_body", "upper_body", "from_behind", "from_side", "from_above", "from_below",
             "facing_viewer", "facing_away"}
-    tags = [t.replace("_", " ") for t in tags if t not in drop]
-    text = [caption.strip()]
+    tags = [esc(t if len(t) < 4 else t.replace("_", " ")) for t in dict.fromkeys([*face["tags"], *tags]) if t not in drop]
+    text = [x for x in (face["expr"], esc(caption.strip())) if x]
     for key, ja in (("hand_r", "right"), ("hand_l", "left")):
         if s.get(key):
             text.append(f"{word.capitalize()} {ja} hand: {shapes[s[key]]['en']}.")
     if HANDS.get(s.get("hand_look", ""), ""):
         text.append(f"{word.capitalize()} hands are {HANDS[s['hand_look']]}.")
     look = s.get("look", "").strip() or "short hair, white t-shirt, black pants"
+    look = ", ".join(x for x in (face["look"], df.drop_hair(look) if face["hair"] else look) if x)
     return ("masterpiece, best quality, score_7, safe, monochrome, greyscale, lineart, manga, "
             + ", ".join([who, "solo", look, "white background, simple background"] + view + tags) + ". " + " ".join(text))
 
@@ -300,7 +309,9 @@ class App:
     def __init__(self, host):
         self.stage, self.painter = Stage(), Painter(host)
         self.poses, self.vocab, self.known = load_poses(), pc.load_vocab(), pc.load_tags()
-        self.job = {"id": "", "images": [], "error": "", "done": True, "sec": 0}
+        self.faces, self.scenes = df.load(), df.load_scenes()
+        self.expr_tags = {t for e in self.faces if e["cat"] in df.EXPRS for t in e["tags"]}
+        self.job = {"id": "", "images": [], "faces": [], "n": 0, "error": "", "done": True, "sec": 0}
         self.gate = threading.Lock()  # 2 つの画面から同時に「描く」を押されても 1 件だけ通す
 
     def png(self, s, size, ss=2):
@@ -318,13 +329,39 @@ class App:
                         "image": base64.b64encode(self.png(s, (220, 220))).decode()})
         return {"candidates": out, "camera": cam}
 
-    def compile(self, text):
-        hits = pc.lookup(text, self.vocab)
+    def compile(self, text, own_expr=True):
+        """指示文 → (英文, タグ)。own_expr = 表情は dollma_face が別に入れるので、LLM が足した表情のタグを捨てる。"""
+        own = {id(e) for e in self.vocab}
+        hits = [e for e in pc.lookup(text, [*self.vocab, *self.faces]) if id(e) in own]
         raw = pc.ask(MODEL, pc.build_user(text, hits))[0]
         d = pc.parse_json(raw) or {"caption": " ".join(e["en"] + "." for e in hits), "tags": []}
-        return d["caption"], pc.merge_tags(d["tags"], hits, self.known)[0]
+        keep = {t for e in hits for t in e["tags"]}
+        return d["caption"], [t for t in pc.merge_tags(d["tags"], hits, self.known)[0]
+                              if t in keep or not own_expr or t not in self.expr_tags]
 
-    def paint(self, s, n=4):
+    def prompts(self, s, seed, n):
+        """n 枚分の [(文面, 顔立ちの名前)]。おまかせなら 1 枚ごとに違う顔にする。"""
+        text = s.get("text", "").strip()
+        hits, facing = df.find(text, self.faces, self.vocab), self.stage.facing(s)
+        own = bool(s.get("expr")) or any(e["cat"] in df.EXPRS for _, e, _ in df.spans(text, self.faces, self.vocab, True))
+        if s.get("expr"):
+            text = df.without_expr(text, self.faces, self.vocab)
+        caption, tags = self.compile(text, own) if text else ("", [])
+        autos = df.random_faces(seed, s.get("who", "女性")[:1], self.faces, n) if s.get("face_auto") else [None] * n
+        out = []
+        for auto in autos:
+            looks, exprs = df.resolve(s, hits, self.faces, auto)
+            out.append((build_prompt(s, caption, tags, self.stage.shapes, facing, df.describe(looks, exprs)),
+                        "、".join(e["ja"][0] for e in looks)))
+        return out
+
+    def paint(self, s):
+        n = int(s.get("n") or 4)
+        if not 1 <= n <= 4:
+            raise ValueError("枚数は 1〜4")
+        if s.get("expr") and not df.named(s["expr"], [e for e in self.faces if e["cat"] in df.EXPRS]):
+            raise ValueError("表情の一覧に無い: " + s["expr"])
+        df.check_field(s, self.faces)
         with self.gate:
             return self._paint(s, n)
 
@@ -335,7 +372,8 @@ class App:
             raise ValueError("研究機がまだ準備できていない: " + self.painter.state)
         size = SIZES[s["size"] if s.get("size") in SIZES else self.stage.auto_size(s)]
         ref = self.png(s, size)  # 角度の指定に誤りがあればここで止まる
-        self.job = {"id": time.strftime("%Y%m%d-%H%M%S"), "images": [], "error": "", "done": False, "sec": 0}
+        self.job = {"id": time.strftime("%Y%m%d-%H%M%S"), "images": [], "faces": [], "n": n, "error": "", "done": False,
+                    "sec": 0}
         threading.Thread(target=self._run, args=(dict(s), size, ref, n, self.job), daemon=True).start()
         return self.job
 
@@ -344,20 +382,22 @@ class App:
         try:
             folder = os.path.join(OUT, job["id"])
             os.makedirs(folder, exist_ok=True)
-            caption, tags = self.compile(s["text"]) if s.get("text", "").strip() else ("", [])
-            prompt = build_prompt(s, caption, tags, self.stage.shapes, self.stage.facing(s))
+            seed = int(s.get("seed") or 0) or int(time.time()) % 1_000_000
+            plan = self.prompts(s, seed, n)
             with open(os.path.join(folder, "ref.png"), "wb") as f:
                 f.write(ref)
             name = self.painter.upload(f"tool_{job['id']}.png", ref)
-            seed = int(s.get("seed") or 0) or int(time.time()) % 1_000_000
             with open(os.path.join(folder, "settings.json"), "w", encoding="utf-8") as f:
-                json.dump({**s, "prompt": prompt, "seed_first": seed, "size_px": size}, f, ensure_ascii=False, indent=1)
-            for k in range(n):
+                json.dump({**s, "prompt": plan[0][0], "prompts": [p for p, _ in plan], "faces": [x for _, x in plan],
+                           "seed_first": seed, "size_px": size}, f, ensure_ascii=False, indent=1)
+            for k, (prompt, face) in enumerate(plan):
                 png = self.painter.paint(dict(
                     name="tool", ref=name, lllite="anima_3dpose_6200.safetensors", strength=float(s.get("strength", 1.6)),
-                    prompt=prompt, negative=NEGATIVE, seed=seed + k, w=size[0], h=size[1]))
+                    prompt=prompt, negative=NEGATIVE,
+                    seed=seed if s.get("same_seed") else seed + k, w=size[0], h=size[1]))
                 with open(os.path.join(folder, f"{k + 1}.png"), "wb") as f:
                     f.write(png)
+                job["faces"].append(face)
                 job["images"].append(f"/out/{job['id']}/{k + 1}.png")
                 job["sec"] = round(time.time() - t0, 1)
         except Exception as e:
@@ -399,7 +439,10 @@ def handler(app):
                     return self.send(200, f.read(), "text/html; charset=utf-8")
             if p == "/api/info":
                 return self.send(200, {"poses": app.poses, "hands": list(app.stage.shapes), "frames": FRAMES,
-                                       "sizes": list(SIZES), "looks": list(HANDS)})
+                                       "sizes": list(SIZES), "looks": list(HANDS),
+                                       "faces": [{k: e[k] for k in ("cat", "group", "level")} | {"ja": e["ja"][0]}
+                                                 for e in app.faces], "scenes": [r | {"alt": "/".join(df.named(r["ja"], app.faces)["ja"])}
+                                                                   for r in app.scenes]})
             if p == "/api/status":
                 return self.send(200, {"painter": app.painter.state, "job": app.job})
             parts = p.split("/")
@@ -412,10 +455,11 @@ def handler(app):
             self.send(404, {"error": "無い"})
 
         def do_POST(self):
+            # 断るときも本文は読み切る (読まずに閉じると相手側で接続エラーになる)
+            raw = self.rfile.read(int(self.headers.get("Content-Length", 0)))
             if not self.local():
                 return
             # ほかのサイトのページから操作されないよう、JSON の要求だけを受ける
-            raw = self.rfile.read(int(self.headers.get("Content-Length", 0)))
             if self.headers.get("Content-Type", "").split(";")[0] != "application/json":
                 return self.send(415, {"error": "JSON だけを受け付ける"})
             s = json.loads(raw or b"{}")
@@ -434,7 +478,7 @@ def handler(app):
                     app.painter.stop()
                     return self.send(200, {"painter": app.painter.state})
                 self.send(404, {"error": "無い"})
-            except (ValueError, KeyError) as e:
+            except (ValueError, KeyError, TypeError) as e:
                 self.send(400, {"error": str(e)})
     return H
 

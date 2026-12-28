@@ -12,7 +12,7 @@ button.main{background:#1a4f8b;color:#fff;border-color:#1a4f8b;width:100%;margin
 #cands{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}#cands button{padding:2px}#cands img{width:100%;display:block}#cands .on{outline:3px solid #1a4f8b}
 #doll{width:100%;max-height:78vh;object-fit:contain;background:#000}
 #out{display:grid;grid-template-columns:1fr 1fr;gap:8px}#out img{width:100%;display:block;border:1px solid #bbb;background:#fff}
-#msg{color:#a11;min-height:1.4em;white-space:pre-wrap}.note{color:#555;font-size:13px}
+#msg{color:#a11;min-height:1.4em;white-space:pre-wrap}.note{color:#555;font-size:13px}figure{margin:0}figcaption{font-size:13px;margin:4px 0}figcaption button{padding:3px 8px}label.ck{display:flex;gap:6px;align-items:center}
 </style></head><body>
 <header><h1>下敷きメーカー</h1><span id="st" role="status"></span><button id="power">研究機を止める</button></header>
 <main>
@@ -38,6 +38,11 @@ button.main{background:#1a4f8b;color:#fff;border-color:#1a4f8b;width:100%;margin
 <h2>4. 描く</h2>
 <div class="row"><label>人物<select id="who"><option>女性</option><option>男性</option></select></label><label>手の雰囲気<select id="hand_look"></select></label></div>
 <label>髪・服 (英語)<input type="text" id="look" value="short hair, white t-shirt, black pants"></label>
+<div class="row"><label>場面<select id="head"></select></label><label>表情を絞り込む<input type="text" id="expr_q" placeholder="例: 魔法、にらむ"></label></div>
+<div class="row"><label>表情<select id="expr"></select></label><label>強さ<select id="expr_level"><option value="">ふつう</option><option>少し</option><option>かなり</option><option>ものすごく</option></select></label></div>
+<label>顔立ち<input type="text" id="face" placeholder="例: つり目、太い眉、丸顔"></label>
+<label>顔立ちの言葉を足す<select id="face_add"></select></label>
+<label class="ck"><input type="checkbox" id="face_auto">顔をおまかせ (4 枚とも別の顔。上に書いた顔立ちは守る)</label>
 <button class="main" id="paint">下敷きを 4 枚描く</button>
 <div id="msg" role="alert"></div><div id="prog"></div><div id="out"></div>
 </section>
@@ -46,7 +51,9 @@ button.main{background:#1a4f8b;color:#fff;border-color:#1a4f8b;width:100%;margin
 const $=i=>document.getElementById(i);let own=false,url=null,seq=0,timer=null,shown='';
 const post=(p,b)=>fetch(p,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(b||{})});
 function opts(id,list,first){$(id).replaceChildren(...(first?[new Option(first,'')]:[]),...list.map(x=>Array.isArray(x)?new Option(x[1],x[0]):new Option(x,x)));}
-function state(){const s={own_camera:own};for(const k of ['text','base','hand_r','hand_l','edits','yaw','pitch','frame','size','fov','who','hand_look','look'])s[k]=$(k).value;return s;}
+function state(){const s={own_camera:own};for(const k of ['text','base','hand_r','hand_l','edits','yaw','pitch','frame','size','fov','who','hand_look','look','expr','expr_level','face'])s[k]=$(k).value;s.face_auto=$('face_auto').checked;return s;}
+function groups(id,first,list){$(id).replaceChildren(new Option(first,''));const m=new Map();for(const e of list){if(!m.has(e.group)){const g=document.createElement('optgroup');g.label=e.group;m.set(e.group,g);$(id).append(g);}m.get(e.group).append(new Option(e.note?e.ja+' — '+e.note:e.ja,e.ja));}}
+function useFace(f){$('face').value=f;$('face_auto').checked=false;}
 async function doll(){const n=++seq;$('yv').textContent=$('yaw').value+'°';$('pv').textContent=$('pitch').value+'°';
  const r=await post('/api/doll',state());if(n!==seq)return;
  if(!r.ok){$('msg').textContent=(await r.json()).error;return;}
@@ -65,9 +72,14 @@ $('paint').onclick=async()=>{$('msg').textContent='';const r=await post('/api/pa
 let on=true;$('power').onclick=async()=>{$('power').disabled=true;await post(on?'/api/stop':'/api/start');$('power').disabled=false;poll();};
 async function poll(){try{const d=await(await fetch('/api/status')).json(),j=d.job;$('st').textContent='研究機: '+d.painter;
  on=['準備完了','起動中'].includes(d.painter);$('power').textContent=on?'研究機を止める':'研究機を動かす';$('paint').disabled=!j.done||d.painter!=='準備完了';
- $('prog').textContent=j.id?(j.done?(j.error?'失敗: '+j.error:'完了 '+j.sec+' 秒。画像を押すと原寸で開く。保存先 data/pose_out/'+j.id):'描いています… '+j.images.length+' / 4'):'';
- const k=j.id+j.images.length;if(k!==shown){shown=k;$('out').replaceChildren(...j.images.map((u,n)=>{const a=document.createElement('a'),i=new Image();a.href=u;a.target='_blank';i.src=u;i.alt='生成 '+(n+1);a.append(i);return a;}));}
+ $('prog').textContent=j.id?(j.done?(j.error?'失敗: '+j.error:'完了 '+j.sec+' 秒。画像を押すと原寸で開く。保存先 data/pose_out/'+j.id):'描いています… '+j.images.length+' / '+j.n):'';
+ const k=j.id+j.images.length;if(k!==shown){shown=k;$('out').replaceChildren(...j.images.map((u,n)=>{const a=document.createElement('a'),i=new Image();a.href=u;a.target='_blank';i.src=u;i.alt='生成 '+(n+1);a.append(i);const f=document.createElement('figure');f.append(a);if(j.faces[n]){const c=document.createElement('figcaption'),b=document.createElement('button');c.textContent=j.faces[n]+' ';b.textContent='この顔を使う';b.onclick=()=>useFace(j.faces[n]);c.append(b);f.append(c);}return f;}));}
  }catch{$('st').textContent='画面の裏のプログラムが止まっています';}}
 (async()=>{const d=await(await fetch('/api/info')).json();opts('base',d.poses);opts('hand_r',d.hands,'そのまま');opts('hand_l',d.hands,'そのまま');opts('frame',d.frames);opts('size',d.sizes,'自動');opts('hand_look',d.looks);
+opts('head',[...new Set(d.scenes.map(e=>e.head))],'すべての場面');
+const exprs=()=>{const h=$('head').value,q=$('expr_q').value.trim(),v=$('expr').value;const l=d.scenes.filter(e=>(!h||e.head===h)&&(!q||[e.head,e.group,e.alt,e.note].some(x=>(x||'').includes(q))));
+ groups('expr',l.length?'指示文にまかせる':'当てはまる表情が無い',l.map(e=>({group:h?e.group:e.head+' / '+e.group,ja:e.ja,note:e.note})));if(v&&!l.some(e=>e.ja===v))$('expr').append(new Option(v+' (選択中)',v));$('expr').value=v;};
+$('head').onchange=$('expr_q').oninput=exprs;exprs();groups('face_add','選ぶと上の欄に足す',d.faces.filter(e=>e.cat==='顔立ち'));
+$('face_add').onchange=()=>{const v=$('face_add').value;if(v)$('face').value=[$('face').value.trim(),v].filter(Boolean).join('、');$('face_add').value='';};
 $('base').value='callharvey3d_standingnatural';doll();poll();setInterval(poll,1500);})();
 </script></body></html>

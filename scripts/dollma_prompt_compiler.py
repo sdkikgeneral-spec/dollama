@@ -71,6 +71,14 @@ def variants(ja):
     一段と五段は字面で区別できないので「る」は両方作る。実在しない形は文に現れないだけで害は無い。
     """
     out = [ja]
+    if ja.endswith("する") and len(ja) > 3:
+        return out + [ja[:-2] + x for x in ("して", "した", "し、")]
+    if len(ja) == 2 and "一" <= ja[0] <= "鿿" and ja[-1] in GODAN:  # 怒る → 怒って・怒った・怒りながら (怒り だけでは別の語に当たる)
+        te = ja[0] + GODAN[ja[-1]][1]
+        stem = ja[0] + GODAN[ja[-1]][0]
+        return out + [stem + "ながら", stem + "、"] + ([te + "で", te + "だ"] if ja[-1] in "むぶぬぐ" else [te + "て", te + "た"])
+    if ja[-1] == "い" and len(ja) > 1:  # 悲しい → 悲しそう・悲しくて
+        return out + [ja[:-1] + "そう", ja[:-1] + "くて"]
     if len(ja) < 3 or ja[-1] not in GODAN:
         return out
     stem, (i, te) = ja[:-1], GODAN[ja[-1]]
@@ -81,8 +89,8 @@ def variants(ja):
     return out
 
 
-def lookup(text, vocab):
-    """指示に含まれる語を語彙集から引く。長い言い方を優先し、使った文字は再利用しない。出現順で返す。"""
+def lookup_at(text, vocab):
+    """指示に含まれる語を語彙集から引く。長い言い方を優先し、使った文字は再利用しない。[(位置, 項目, 終わり)] を出現順で返す。"""
     pairs = sorted(((v, e) for e in vocab for j in e["ja"] for v in variants(j)), key=lambda p: -len(p[0]))
     used = [False] * len(text)
     hits = []
@@ -95,9 +103,14 @@ def lookup(text, vocab):
             if not any(used[i:i + len(ja)]):
                 used[i:i + len(ja)] = [True] * len(ja)
                 if all(h[1] is not e for h in hits):
-                    hits.append((i, e))
+                    hits.append((i, e, i + len(ja)))
             start = i + 1
-    return [e for _, e in sorted(hits, key=lambda h: h[0])]
+    return sorted(hits, key=lambda h: h[0])
+
+
+def lookup(text, vocab):
+    """lookup_at の項目だけ。"""
+    return [e for _, e, _ in lookup_at(text, vocab)]
 
 
 def parse_json(text):

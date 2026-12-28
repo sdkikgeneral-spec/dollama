@@ -15,7 +15,7 @@ def names(text):
 
 
 def test_vocab_size_and_unique():
-    assert len(VOCAB) >= 400
+    assert len(VOCAB) >= 330  # 表情は face_vocab.tsv へ移した
     ja = [j for e in VOCAB for j in e["ja"]]
     assert len(ja) == len(set(ja)) and all(ja)
     assert all(e["en"] for e in VOCAB)
@@ -40,6 +40,11 @@ def test_lookup_conjugated():
     assert names("壁にもたれて腕を組み、横目で見る") == ["壁にもたれる", "腕を組む", "横目で見る"]
     assert names("片膝をついて") == ["片膝をつく"]
     assert names("机に突っ伏して寝ている") == ["机に突っ伏す", "眠る"]
+
+
+def test_variants_short_and_suru():
+    assert pc.variants("怒る") == ["怒る", "怒りながら", "怒り、", "怒って", "怒った"] and pc.variants("悩む")[3:] == ["悩んで", "悩んだ"]
+    assert "ぎくりとして" in pc.variants("ぎくりとする") and pc.variants("する") == ["する"]
 
 
 def test_lookup_none():
