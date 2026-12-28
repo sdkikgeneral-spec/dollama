@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8"><title>下敷きメーカー</title>
+<style>
+body{font-family:"Yu Gothic UI",Meiryo,sans-serif;margin:0;background:#f2f2f0;color:#1a1a1a;font-size:15px}
+header{background:#fff;border-bottom:1px solid #bbb;padding:8px 16px;display:flex;gap:16px;align-items:center}
+h1{font-size:18px;margin:0}h2{font-size:15px;margin:14px 0 6px}
+main{display:grid;grid-template-columns:330px minmax(300px,1fr) minmax(320px,1.2fr);gap:16px;padding:12px 16px}
+textarea,input[type=text],select{width:100%;box-sizing:border-box;font:inherit;padding:6px;border:1px solid #999;border-radius:4px;background:#fff}
+label{display:block;margin-top:8px}button{font:inherit;padding:7px 14px;border:1px solid #666;border-radius:4px;background:#fff;cursor:pointer}
+button.main{background:#1a4f8b;color:#fff;border-color:#1a4f8b;width:100%;margin-top:10px;font-weight:bold}button:disabled{opacity:.45;cursor:default}
+.row{display:flex;gap:8px}.row>*{flex:1}
+#cands{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}#cands button{padding:2px}#cands img{width:100%;display:block}#cands .on{outline:3px solid #1a4f8b}
+#doll{width:100%;max-height:78vh;object-fit:contain;background:#000}
+#out{display:grid;grid-template-columns:1fr 1fr;gap:8px}#out img{width:100%;display:block;border:1px solid #bbb;background:#fff}
+#msg{color:#a11;min-height:1.4em;white-space:pre-wrap}.note{color:#555;font-size:13px}
+</style></head><body>
+<header><h1>下敷きメーカー</h1><span id="st" role="status"></span><button id="power">研究機を止める</button></header>
+<main>
+<section>
+<h2>1. 指示</h2>
+<textarea id="text" rows="3" placeholder="例: しゃがんで花を見る、少し下から"></textarea>
+<button class="main" id="find">近いポーズを探す</button>
+<h2>2. ポーズを選ぶ</h2><div id="cands"></div>
+<label>一覧から選ぶ<select id="base"></select></label>
+<h2>3. 手と体を調整</h2>
+<div class="row"><label>右手<select id="hand_r"></select></label><label>左手<select id="hand_l"></select></label></div>
+<label>数値で動かす (1 行に 1 つ)<textarea id="edits" rows="4" placeholder="左肘を10°曲げる&#10;右腕を20°上げる&#10;頭を10°下げる"></textarea></label>
+<div class="note">使える部位: 肘・膝・腕・太もも・手首・頭・首・指。左右はキャラクターから見た向き。</div>
+</section>
+<section>
+<h2>人形</h2><img id="doll" alt="人形の図">
+<div class="row"><label>向き <span id="yv"></span><input type="range" id="yaw" min="-180" max="180" step="5" value="0" style="width:100%"></label>
+<label>高さ (＋ 上から / − 下から) <span id="pv"></span><input type="range" id="pitch" min="-85" max="85" step="5" value="0" style="width:100%"></label></div>
+<div class="row"><label>写す範囲<select id="frame"></select></label><label>紙の向き<select id="size"></select></label>
+<label>遠近<select id="fov"><option value="20">弱い</option><option value="35" selected>ふつう</option><option value="65">強い</option></select></label></div>
+</section>
+<section>
+<h2>4. 描く</h2>
+<div class="row"><label>人物<select id="who"><option>女性</option><option>男性</option></select></label><label>手の雰囲気<select id="hand_look"></select></label></div>
+<label>髪・服 (英語)<input type="text" id="look" value="short hair, white t-shirt, black pants"></label>
+<button class="main" id="paint">下敷きを 4 枚描く</button>
+<div id="msg" role="alert"></div><div id="prog"></div><div id="out"></div>
+</section>
+</main>
+<script>
+const $=i=>document.getElementById(i);let own=false,url=null,seq=0,timer=null,shown='';
+const post=(p,b)=>fetch(p,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(b||{})});
+function opts(id,list,first){$(id).replaceChildren(...(first?[new Option(first,'')]:[]),...list.map(x=>Array.isArray(x)?new Option(x[1],x[0]):new Option(x,x)));}
+function state(){const s={own_camera:own};for(const k of ['text','base','hand_r','hand_l','edits','yaw','pitch','frame','size','fov','who','hand_look','look'])s[k]=$(k).value;return s;}
+async function doll(){const n=++seq;$('yv').textContent=$('yaw').value+'°';$('pv').textContent=$('pitch').value+'°';
+ const r=await post('/api/doll',state());if(n!==seq)return;
+ if(!r.ok){$('msg').textContent=(await r.json()).error;return;}
+ $('msg').textContent='';if(url)URL.revokeObjectURL(url);url=URL.createObjectURL(await r.blob());$('doll').src=url;}
+function later(){clearTimeout(timer);timer=setTimeout(doll,250);}
+function pick(b,o){$('base').value=b;own=o;document.querySelectorAll('#cands button').forEach(x=>x.classList.toggle('on',x.dataset.b===b));doll();}
+$('find').onclick=async()=>{if(!$('text').value.trim())return;$('find').disabled=true;$('msg').textContent='';
+ try{const r=await post('/api/suggest',{text:$('text').value}),d=await r.json();if(!r.ok)throw Error(d.error);
+ $('yaw').value=d.camera.yaw??0;$('pitch').value=d.camera.pitch??0;$('frame').value=d.camera.frame??'全身';
+ $('cands').replaceChildren(...d.candidates.map(c=>{const b=document.createElement('button'),i=new Image();i.src='data:image/png;base64,'+c.image;i.alt=c.ja;b.title=c.ja;b.dataset.b=c.base;b.append(i);b.onclick=()=>pick(c.base,c.own_camera);return b;}));
+ pick(d.candidates[0].base,d.candidates[0].own_camera);}catch(e){$('msg').textContent='候補を出せなかった: '+e.message;}$('find').disabled=false;};
+for(const k of ['hand_r','hand_l','edits','size'])$(k).addEventListener('input',later);
+for(const k of ['yaw','pitch','frame','fov'])$(k).addEventListener('input',()=>{own=false;later();});
+$('base').onchange=()=>pick($('base').value,$('base').value.startsWith('ref'));
+$('paint').onclick=async()=>{$('msg').textContent='';const r=await post('/api/paint',state());if(!r.ok)$('msg').textContent=(await r.json()).error;poll();};
+let on=true;$('power').onclick=async()=>{$('power').disabled=true;await post(on?'/api/stop':'/api/start');$('power').disabled=false;poll();};
+async function poll(){try{const d=await(await fetch('/api/status')).json(),j=d.job;$('st').textContent='研究機: '+d.painter;
+ on=['準備完了','起動中'].includes(d.painter);$('power').textContent=on?'研究機を止める':'研究機を動かす';$('paint').disabled=!j.done||d.painter!=='準備完了';
+ $('prog').textContent=j.id?(j.done?(j.error?'失敗: '+j.error:'完了 '+j.sec+' 秒。画像を押すと原寸で開く。保存先 data/pose_out/'+j.id):'描いています… '+j.images.length+' / 4'):'';
+ const k=j.id+j.images.length;if(k!==shown){shown=k;$('out').replaceChildren(...j.images.map((u,n)=>{const a=document.createElement('a'),i=new Image();a.href=u;a.target='_blank';i.src=u;i.alt='生成 '+(n+1);a.append(i);return a;}));}
+ }catch{$('st').textContent='画面の裏のプログラムが止まっています';}}
+(async()=>{const d=await(await fetch('/api/info')).json();opts('base',d.poses);opts('hand_r',d.hands,'そのまま');opts('hand_l',d.hands,'そのまま');opts('frame',d.frames);opts('size',d.sizes,'自動');opts('hand_look',d.looks);
+$('base').value='callharvey3d_standingnatural';doll();poll();setInterval(poll,1500);})();
+</script></body></html>

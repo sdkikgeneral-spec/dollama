@@ -1,0 +1,408 @@
+分類	日本語	英文	タグ
+ポーズ	立つ/立っている/立ち姿	standing upright	standing
+ポーズ	直立/気をつけ	standing straight at attention, arms at the sides	standing,arms_at_sides
+ポーズ	片足立ち	balancing on one leg, the other foot lifted	standing_on_one_leg
+ポーズ	脚を開いて立つ/仁王立ち	standing firmly with feet planted wide apart	standing,legs_apart
+ポーズ	脚をそろえる	legs held together	legs_together
+ポーズ	脚を組む	legs crossed	crossed_legs
+ポーズ	足首を交差	ankles crossed	crossed_ankles
+ポーズ	内股	knees turned inward, pigeon-toed	pigeon-toed
+ポーズ	膝を閉じて足を開く	knees together with feet apart	knees_together_feet_apart
+ポーズ	つま先立ち/背伸び立ち	standing on tiptoes	tiptoes
+ポーズ	背伸び/伸びをする	stretching the whole body, arms reaching overhead	stretching,arms_up
+ポーズ	前かがみ/前に乗り出す	leaning forward from the waist	leaning_forward
+ポーズ	後ろにもたれる/のけぞる	leaning back	leaning_back
+ポーズ	横に傾く	leaning to one side	leaning_to_the_side
+ポーズ	壁にもたれる/壁に寄りかかる	leaning back against a wall, weight on the wall	leaning
+ポーズ	人に寄りかかる	leaning on another person	leaning_on_person
+ポーズ	腰を曲げる/体を折る	bent over at the waist	bent_over
+ポーズ	お辞儀/頭を下げる	bowing politely with the head lowered	bowing,head_down
+ポーズ	背中を反らす	back arched	arched_back
+ポーズ	体をひねる/腰をひねる	torso twisted, shoulders turned against the hips	twisted_torso
+ポーズ	振り返る/振り向く	turning around to look back over the shoulder	looking_back,turning_head
+ポーズ	背中合わせ	standing back-to-back	back-to-back
+ポーズ	座る/座っている	sitting	sitting
+ポーズ	椅子に座る	sitting on a chair, feet on the floor	sitting,on_chair
+ポーズ	床に座る/地べたに座る	sitting on the floor	sitting,on_floor
+ポーズ	正座	sitting formally on the heels, knees folded under	seiza,sitting
+ポーズ	あぐら	sitting cross-legged on the floor	indian_style,sitting
+ポーズ	体育座り/三角座り	sitting with both knees drawn to the chest, arms around the legs	hugging_own_legs,knees_up,sitting
+ポーズ	片膝を抱える	sitting with one knee drawn up and held by both arms, the other leg extended	knee_up,sitting
+ポーズ	片膝を立てて座る/立て膝	sitting with one knee raised	knee_up,sitting
+ポーズ	女の子座り/ぺたん座り	sitting with thighs together and lower legs splayed to each side	wariza,sitting
+ポーズ	横座り	sitting with both legs folded to one side	yokozuwari,sitting
+ポーズ	足を投げ出して座る	sitting with both legs stretched out in front	sitting
+ポーズ	机に座る	sitting on top of a desk	sitting_on_desk,sitting
+ポーズ	テーブルに座る	sitting on top of a table	sitting_on_table,sitting
+ポーズ	階段に座る	sitting on stairs	sitting_on_stairs,sitting
+ポーズ	ベッドに座る	sitting on the edge of a bed	sitting,on_bed
+ポーズ	ベンチに座る	sitting on a bench	sitting,on_bench
+ポーズ	岩に座る	sitting on a rock	sitting_on_rock,sitting
+ポーズ	後ろ向きに椅子に座る/椅子にまたがる	straddling a chair backwards, arms on the backrest	sitting_backwards,sitting
+ポーズ	膝の上に座る	sitting on another person's lap	sitting_on_lap
+ポーズ	木の上に座る	sitting on a tree branch	sitting_in_tree
+ポーズ	足をぶらぶらさせる	sitting high with the feet dangling	sitting,feet_up
+ポーズ	しゃがむ/しゃがんで/かがみ込む	squatting low with knees fully bent	squatting
+ポーズ	ヤンキー座り	squatting flat-footed with knees wide apart, forearms on the knees	squatting,spread_legs
+ポーズ	膝をつく/両膝をつく	kneeling on both knees	kneeling
+ポーズ	片膝をつく/ひざまずく	kneeling on one knee, the other foot flat on the ground	on_one_knee,kneeling
+ポーズ	四つん這い	on all fours, hands and knees on the ground	all_fours
+ポーズ	土下座	prostrating on the ground, forehead touching the floor	dogeza
+ポーズ	へたり込む/崩れ落ちる	slumped down on the ground, strength gone	sitting,on_ground
+ポーズ	仰向け/あお向け	lying on the back, face up	on_back,lying
+ポーズ	うつ伏せ	lying on the stomach, face down	on_stomach,lying
+ポーズ	横向きに寝る/横になる	lying on one side	on_side,lying
+ポーズ	丸まって寝る/胎児のように丸まる	curled up on one side in a fetal position	fetal_position,lying
+ポーズ	大の字	lying on the back with arms and legs spread wide	on_back,spread_legs,spread_arms
+ポーズ	眠る/寝ている	sleeping peacefully, eyes closed	sleeping
+ポーズ	座ったまま眠る/居眠り	dozing off while sitting upright	sleeping_upright
+ポーズ	頬杖をつく	resting the cheek on one hand, elbow propped	head_rest,hand_on_own_cheek
+ポーズ	机に突っ伏す	slumped over a desk, head resting on folded arms	sleeping,crossed_arms
+ポーズ	肘をつく	elbows resting on the table	elbows_on_table
+ポーズ	歩く/歩いている	walking with a natural stride	walking
+ポーズ	大股で歩く	striding forward with long steps	walking
+ポーズ	走る/走っている/駆ける	running, one leg driving forward, arms pumping	running
+ポーズ	全力疾走/ダッシュ	sprinting at full speed, body leaning far forward	running,leaning_forward
+ポーズ	走りながら振り返る	running while looking back over the shoulder	running,looking_back
+ポーズ	跳ぶ/ジャンプ	jumping in mid-air, both feet off the ground	jumping,midair
+ポーズ	飛び降りる	leaping down from above, clothes blown upward	jumping,midair
+ポーズ	空中に浮く/浮かぶ	floating in the air	floating
+ポーズ	空を飛ぶ	flying through the air	flying
+ポーズ	落ちる/落下	falling through the air, limbs flung upward	falling
+ポーズ	転ぶ/つまずく	tripping and falling forward, arms thrown out	tripping
+ポーズ	尻もちをつく	fallen backwards onto the buttocks, hands braced behind	fallen_down
+ポーズ	倒れている/倒れる	collapsed on the ground	fallen_down,lying
+ポーズ	這う/ほふく前進	crawling forward along the ground	crawling
+ポーズ	登る/よじ登る	climbing, hands and feet gripping holds	climbing
+ポーズ	ぶら下がる	hanging by both hands	hanging
+ポーズ	泳ぐ	swimming	swimming
+ポーズ	踊る	dancing, body in rhythmic motion	dancing
+ポーズ	逆立ち	doing a handstand	handstand
+ポーズ	宙返り/バク転	flipping upside down in mid-air	upside-down,midair
+ポーズ	I字バランス/片足を高く上げる	standing split, one leg raised vertically	standing_split
+ポーズ	開脚	doing the splits	split
+ポーズ	ストレッチ	doing stretching exercises	stretching
+ポーズ	バランスをとる	balancing with arms held out	balancing
+ポーズ	両腕を広げる/両手を広げる	both arms spread wide open	spread_arms,outstretched_arms
+ポーズ	両手を上げる/万歳	both arms raised overhead	arms_up
+ポーズ	片手を上げる/挙手	one arm raised straight up	arm_up
+ポーズ	腕を前に伸ばす	one arm extended straight forward	outstretched_arm
+ポーズ	腕を組む/腕組み	arms crossed over the chest	crossed_arms
+ポーズ	腰に手を当てる	one hand on the hip	hand_on_own_hip
+ポーズ	両手を腰に当てる	both hands on the hips	hands_on_own_hips
+ポーズ	後ろで手を組む	hands clasped behind the back	arms_behind_back
+ポーズ	頭の後ろで手を組む	both hands behind the head, elbows out	arms_behind_head
+ポーズ	自分を抱きしめる/体を縮める	hugging oneself, shoulders hunched	self_hug
+ポーズ	膝に手をつく	bent forward with both hands on the knees	hands_on_own_knees
+ポーズ	ポケットに手を入れる	hands in the pockets	hands_in_pockets
+ポーズ	片手をポケットに	one hand in a pocket	hand_in_pocket
+ポーズ	敬礼	saluting with one hand at the brow	salute
+ポーズ	構える/身構える/ファイティングポーズ	in a fighting stance, fists raised, weight low	fighting_stance
+ポーズ	剣を構える	holding a sword ready in both hands	holding_sword,fighting_stance
+ポーズ	銃を構える	aiming a gun with both hands	aiming,holding_gun
+ポーズ	弓を引く/弓を構える	drawing a bow, string pulled to the cheek	drawing_bow
+ポーズ	抜刀/刀を抜く	drawing a sword from its sheath	unsheathing
+ポーズ	居合の構え	crouched low, one hand on the sword hilt, about to draw	hand_on_hilt
+ポーズ	剣を肩に担ぐ	resting a sword over the shoulder	sword_over_shoulder
+ポーズ	祈る	praying with hands clasped and head bowed	praying
+ポーズ	抱きしめる/抱き合う/ハグ	embracing another person tightly	hug
+ポーズ	後ろから抱きしめる	hugging another person from behind	hug_from_behind
+ポーズ	お姫様抱っこ	carrying another person in both arms, bridal style	princess_carry
+ポーズ	おんぶ	carrying another person on the back	piggyback
+ポーズ	肩車	carrying a person seated on the shoulders	shoulder_carry
+ポーズ	肩に担ぐ	carrying something slung over one shoulder	carrying_over_shoulder
+ポーズ	膝枕	resting the head on another person's lap	lap_pillow
+ポーズ	肩を組む	one arm around another person's shoulders	arm_around_shoulder
+ポーズ	腕を組んで歩く	walking arm in arm	locked_arms,walking
+ポーズ	手をつなぐ	holding hands with another person	holding_hands
+ポーズ	壁ドン	pinning another person against a wall with one hand on the wall	kabedon
+ポーズ	馬乗り	straddling a person who lies on the ground	straddling
+ポーズ	馬に乗る	riding a horse	horseback_riding
+ポーズ	自転車に乗る	riding a bicycle	riding,bicycle
+ポーズ	バイクに乗る	sitting on a motorcycle, hands on the handlebars	on_motorcycle
+手	手のひらを見せる/手を開く/パー	open palm facing forward, all five fingers clearly visible	open_hand
+手	指を広げる	fingers spread wide apart	spread_fingers
+手	拳を握る/握りこぶし/グー	hand clenched into a tight fist	clenched_hand
+手	両拳を握る	both hands clenched into fists	clenched_hands
+手	拳を突き上げる/ガッツポーズ	fist raised triumphantly	raised_fist
+手	指をさす/指さす/指差す	pointing with the index finger extended, other fingers curled	pointing
+手	こちらを指さす/こちらへ指をさす	pointing directly at the viewer, the hand strongly foreshortened	pointing_at_viewer,foreshortening
+手	相手を指さす	pointing at another person	pointing_at_another
+手	自分を指さす	pointing at oneself	pointing_at_self
+手	上を指さす	pointing upward	pointing_up
+手	人差し指を立てる	index finger raised, other fingers curled	index_finger_raised
+手	小指を立てる	little finger extended	pinky_out
+手	中指を立てる	middle finger raised	middle_finger
+手	親指を立てる/サムズアップ/グッド	thumbs up, other fingers curled	thumbs_up
+手	親指を下に向ける	thumbs down	
+手	ピースサイン/ピース/Vサイン	making a V sign with index and middle fingers	v
+手	ダブルピース	making V signs with both hands	double_v
+手	目元でピース	making a V sign over one eye	v_over_eye
+手	OKサイン	making an OK sign, thumb and index finger forming a ring	ok_sign
+手	指でハート	crossing thumb and index finger into a small finger heart	finger_heart
+手	両手でハート	both hands together forming a heart shape	heart_hands
+手	指で銃の形	hand shaped like a gun, index finger out and thumb up	finger_gun
+手	指でフレームを作る	framing a view with thumbs and index fingers	finger_frame
+手	静かにのポーズ/しーっ/口に指を当てる	index finger held upright against the lips	finger_to_mouth,shushing
+手	キツネの手	fingers shaped into a fox head	fox_shadow_puppet
+手	猫の手	hands curled like cat paws	paw_pose
+手	爪を立てる手	fingers bent like claws	claw_pose
+手	手を振る	waving one hand	waving
+手	手招き	beckoning with the hand	beckoning
+手	手を伸ばす/手を差し伸べる	reaching out with one hand, fingers extended	reaching,outstretched_hand
+手	こちらへ手を伸ばす	reaching toward the viewer, the hand large and foreshortened	reaching_towards_viewer,foreshortening
+手	上に手を伸ばす	reaching upward with an open hand	reaching,arm_up
+手	合掌/手を合わせる	palms pressed together in front of the chest	own_hands_together
+手	指を組む	fingers interlocked	interlocked_fingers
+手	両手を握り合わせる	hands clasped together	own_hands_clasped
+手	指先を合わせる	fingertips of both hands pressed together	steepled_fingers
+手	人差し指同士をつんつん	tapping the tips of both index fingers together shyly	index_fingers_together
+手	両手ですくう	both hands cupped together	cupping_hands
+手	胸に手を当てる	one hand placed on the chest	hand_on_own_chest
+手	顎に手を当てる	one hand at the chin, thinking	hand_on_own_chin
+手	頬に手を当てる	one hand on the cheek	hand_on_own_cheek
+手	両手を頬に当てる	both hands on the cheeks	hands_on_own_cheeks
+手	顔に手を当てる	one hand over the face	hand_on_own_face
+手	両手で顔を覆う	covering the face with both hands	covering_face
+手	口を手で覆う/口元を隠す	covering the mouth with one hand	covering_own_mouth
+手	目を手で覆う	covering the eyes with the hands	covering_own_eyes
+手	片目を隠す	covering one eye with a hand	covering_one_eye
+手	耳をふさぐ	covering both ears with the hands	covering_own_ears
+手	頭を抱える	clutching the head with both hands	hands_on_own_head
+手	額に手を当てる	one hand on the forehead	hand_on_forehead
+手	頭をかく	scratching the back of the head	scratching_head
+手	髪をかき上げる	running a hand up through the hair	hand_in_own_hair
+手	髪を耳にかける	tucking hair behind the ear with the fingers	
+手	髪を結ぶ	tying up the hair with both hands	tying_hair
+手	首に手を当てる	one hand on the neck	hand_on_own_neck
+手	肩に手を置く	placing a hand on another person's shoulder	hand_on_another's_shoulder
+手	頭をなでる	patting another person's head	headpat
+手	頬に触れる	touching another person's cheek	hand_on_another's_cheek
+手	顎をつかむ/顎クイ	lifting another person's chin with the fingers	hand_on_another's_chin
+手	手首をつかむ/腕をつかむ	grabbing another person's arm by the wrist	arm_grab
+手	襟をつかむ/胸ぐらをつかむ	grabbing another person's collar	
+手	袖をつかむ	tugging at another person's sleeve	sleeve_grab
+手	裾を握る	gripping the hem of the clothes	clothes_grab
+手	シーツを握る	clutching the bed sheet	sheet_grab
+手	握手	shaking hands, both hands firmly clasped	handshake
+手	ハイタッチ	giving a high five, palms meeting	
+手	拳を合わせる	bumping fists together	fist_bump
+手	指切り	hooking little fingers together in a pinky promise	
+手	コップを持つ/カップを持つ/マグカップを持つ	holding a cup, fingers wrapped around it	holding_cup
+手	両手で持つ/両手で	gripping with both hands	holding
+手	本を持つ	holding a book	holding_book
+手	スマホを持つ/スマートフォンを持つ	holding a smartphone, thumb on the screen	holding_phone
+手	ペンを持つ	holding a pen between thumb, index and middle fingers	holding_pen
+手	箸を持つ	holding chopsticks correctly	holding_chopsticks
+手	剣を持つ/剣を握る	holding a sword, fingers closed around the hilt	holding_sword
+手	剣を両手で握る	gripping a sword hilt with both hands, one above the other	holding_sword,hands_on_hilt
+手	銃を持つ	holding a gun, index finger along the trigger guard	holding_gun
+手	ナイフを持つ	holding a knife	holding_knife
+手	傘を持つ/傘をさす	holding an umbrella overhead	holding_umbrella
+手	花束を持つ	holding a bouquet	holding_bouquet
+手	手袋をはめる	pulling a glove onto one hand	adjusting_gloves
+手	眼鏡を直す/眼鏡を押し上げる	pushing up the glasses with one finger	adjusting_eyewear
+画角	正面から	seen from the front, facing the viewer	facing_viewer
+画角	横から/真横から	seen from the side in profile	from_side
+画角	横顔	face in profile	profile
+画角	後ろから/背後から/後ろ姿	seen from behind	from_behind
+画角	斜め前から	three-quarter view	
+画角	上から/俯瞰/見下ろす構図	seen from above, high-angle shot	from_above
+画角	真上から	bird's-eye view directly overhead, looking straight down	from_above
+画角	下から/あおり/見上げる構図	seen from below, low-angle shot	from_below
+画角	少し下から/ややあおり	seen from slightly below	from_below
+画角	少し上から/やや俯瞰	seen from slightly above	from_above
+画角	地面すれすれから	worm's-eye view from ground level	from_below
+画角	屋外から/窓越し	seen from outside through a window	from_outside
+画角	斜めの構図/ダッチアングル	tilted camera, dutch angle	dutch_angle
+画角	強い遠近/遠近を強調/パースを効かせる	extreme foreshortening, near parts drawn much larger	foreshortening
+画角	魚眼	fisheye lens distortion	fisheye
+画角	消失点/一点透視	one-point perspective toward a clear vanishing point	vanishing_point,perspective
+画角	主観視点/一人称視点	first-person point of view	pov
+画角	自分の手が見える	first-person view with the viewer's own hands visible	pov_hands
+画角	全身/全身が入る	full body visible from head to toe	full_body
+画角	膝上/膝から上	framed from the knees up	cowboy_shot
+画角	腰から上/上半身	framed from the waist up	upper_body
+画角	下半身	framed on the lower body	lower_body
+画角	バストアップ/胸から上	framed from the chest up	portrait,upper_body
+画角	顔のアップ/顔アップ	close-up of the face	close-up
+画角	目のアップ	extreme close-up of the eyes	eye_focus,close-up
+画角	口元のアップ	extreme close-up of the mouth	close-up
+画角	手のアップ	close-up focused on the hand	hand_focus,close-up
+画角	足のアップ/足元	close-up focused on the feet	foot_focus
+画角	背中のアップ	focused on the back	back_focus
+画角	引きの構図/遠景/ロングショット	wide shot with a small figure	wide_shot
+画角	とても小さく/超ロング	very wide shot, the figure tiny in the frame	very_wide_shot
+画角	頭が見切れる	head cropped out of the frame	head_out_of_frame
+画角	足が見切れる	feet cropped out of the frame	feet_out_of_frame
+画角	足だけ	only the legs and feet are shown	lower_body
+画角	余白を広く/余白多め	large empty space around the figure	negative_space
+画角	右に寄せる	the figure placed on the right side of the frame	
+画角	左に寄せる	the figure placed on the left side of the frame	
+画角	中央に配置	the figure centered in the frame	
+画角	手前にぼかし	blurred object in the foreground	blurry_foreground
+画角	背景をぼかす	background out of focus	blurry_background,depth_of_field
+画角	逆光	strong backlighting	backlighting
+画角	シルエット	dark silhouette	silhouette
+画角	下からの光	face lit from below	
+画角	強い影	hard dramatic shadows	shadow
+画角	複数の角度	the same character shown from multiple views	multiple_views
+画角	三面図/設定画	character reference sheet with front, side and back views	reference_sheet,multiple_views
+画角	鏡越し	seen as a reflection in a mirror	mirror,reflection
+画角	股の間から	framed between another person's legs	between_legs
+画角	肩越し	over-the-shoulder shot	
+画角	手前の人物越し	seen past another figure in the foreground	
+画角	白い背景/背景なし	plain white background	white_background,simple_background
+表情	こちらを見る/カメラ目線	looking at the viewer	looking_at_viewer
+表情	目をそらす	looking away	
+表情	横を見る	looking to the side	looking_to_the_side
+表情	上を見る/見上げる	looking up	looking_up
+表情	下を見る/うつむく	looking down	looking_down
+表情	遠くを見る	gazing into the distance	looking_afar
+表情	前を見る	looking straight ahead	looking_ahead
+表情	相手を見る	looking at another person	looking_at_another
+表情	見つめ合う	making eye contact with each other	eye_contact
+表情	横目で見る	glancing sideways	sideways_glance
+表情	流し目	half-lidded sidelong glance	sideways_glance,half-closed_eyes
+表情	手元を見る	looking down at the object in the hands	looking_at_object
+表情	笑う/笑顔/微笑む	smiling	smile
+表情	かすかに笑う	faint smile	light_smile
+表情	歯を見せて笑う/にかっと笑う	broad grin showing teeth	grin
+表情	口を開けて笑う/大笑い	laughing with the mouth wide open	laughing,open_mouth
+表情	にやり/ニヤリ	smirking with one corner of the mouth	smirk
+表情	悪い顔/邪悪な笑み	evil smile	evil_smile
+表情	狂った笑い	crazed smile, eyes wide	crazy_smile
+表情	苦笑い/引きつった笑い	awkward nervous smile	nervous_smile
+表情	作り笑い	forced fake smile	false_smile
+表情	どや顔/得意げ	smug, self-satisfied look	smug
+表情	怒る/怒っている/怒り	angry, brows drawn together	angry
+表情	激怒/怒り狂う	furious, teeth bared and brows sharply knitted	angry,clenched_teeth
+表情	歯を食いしばる	clenching the teeth	clenched_teeth
+表情	睨む/にらむ	glaring fiercely	glaring
+表情	不機嫌/むっとする	displeased frown	frown
+表情	頬を膨らませる/ふくれっ面	pouting with puffed cheeks	pout
+表情	唇をとがらせる	lips pushed forward in a pout	pout
+表情	泣く/泣いている	crying, tears running down the cheeks	crying,tears
+表情	号泣	sobbing loudly with streaming tears	crying,streaming_tears,open_mouth
+表情	涙ぐむ/目に涙	tears welling in the eyes	teardrop,tears
+表情	泣き笑い	smiling through tears	happy_tears,smile
+表情	悲しい/悲しげ	sad, brows raised in the middle	sad
+表情	落ち込む	depressed and dejected, head hanging	depressed
+表情	驚く/びっくり	surprised, eyes wide and mouth open	surprised
+表情	目を見開く	eyes opened wide	wide-eyed
+表情	愕然/ショックを受ける	shocked, frozen expression	wide-eyed
+表情	怖がる/怯える	scared, trembling	scared
+表情	青ざめる	pale with fear, blue shadow over the face	turn_pale
+表情	震える	trembling	trembling
+表情	冷や汗	nervous drops of sweat	nervous_sweating,sweatdrop
+表情	汗をかく	sweating	sweat
+表情	照れる/赤面/頬を染める	blushing	blush
+表情	真っ赤になる	whole face flushed red	full-face_blush
+表情	恥ずかしがる	embarrassed, avoiding eye contact	embarrassed,blush
+表情	困る/困り顔	troubled expression with raised inner brows	worried
+表情	心配そう/不安そう	worried expression	worried
+表情	戸惑う/混乱	confused	confused
+表情	考え込む/考える	deep in thought	thinking
+表情	真剣/真顔	serious expression	serious
+表情	無表情	expressionless	expressionless
+表情	冷たい目/冷ややか	cold, emotionless eyes	expressionless
+表情	虚ろな目/目が死んでいる	empty lifeless eyes	empty_eyes
+表情	ジト目	unimpressed flat stare, eyes half closed	jitome
+表情	眠そう	sleepy, eyelids drooping	sleepy
+表情	あくび	yawning	yawning
+表情	疲れた/疲れ果てた	exhausted	
+表情	苦しむ/痛がる	grimacing in pain	pain
+表情	息を切らす	panting heavily	heavy_breathing
+表情	目を閉じる	eyes closed	closed_eyes
+表情	片目を閉じる/ウインク	winking with one eye closed	one_eye_closed
+表情	目を細める	narrowed eyes	narrowed_eyes
+表情	口を開ける	mouth open	open_mouth
+表情	口を閉じる	mouth closed	closed_mouth
+表情	舌を出す/あっかんべー	sticking the tongue out	tongue_out
+表情	唇を噛む	biting the lower lip	biting_own_lip
+表情	叫ぶ/怒鳴る/大声	shouting with the mouth wide open	shouting,open_mouth
+表情	悲鳴/絶叫	screaming	screaming,open_mouth
+表情	首をかしげる	head tilted to one side	head_tilt
+表情	決意の表情/覚悟	determined expression	determined
+表情	ほっとする/安心	relieved expression, shoulders relaxed	
+動作	殴る/パンチ	throwing a punch, fist driving forward	punching
+動作	殴りかかる	lunging in with a punch, the fist huge in the foreground	punching,foreshortening
+動作	アッパー	uppercut punch rising from below	punching
+動作	蹴る/キック	kicking	kicking
+動作	ハイキック/回し蹴り	high roundhouse kick, leg extended at head height	high_kick,kicking
+動作	飛び蹴り	flying kick in mid-air, one leg extended	flying_kick,kicking
+動作	剣を振る/斬る	slashing with a sword, blade mid-swing	slashing,holding_sword
+動作	剣を振りかぶる/振りかぶる	raising a sword overhead with both hands, about to strike down	holding_sword,arms_up
+動作	剣を振り下ろす	bringing a sword down in a powerful overhead cut	slashing,holding_sword
+動作	突き/突きを放つ	thrusting a blade straight forward	holding_sword,outstretched_arm
+動作	防ぐ/ガードする	blocking with crossed forearms	fighting_stance
+動作	よける/避ける	dodging, body twisting out of the way	
+動作	吹き飛ばされる	knocked back through the air	midair
+動作	殴られる	head snapping back from a punch	
+動作	戦う/戦っている	fighting	fighting
+動作	投げる	throwing, arm swung forward	throwing
+動作	受け止める/キャッチ	catching with both hands	
+動作	持ち上げる	lifting something heavy with bent knees	
+動作	押す	pushing hard with both hands	pushing
+動作	引っ張る/引く	pulling with the body leaning back	pulling
+動作	引きずる	dragging something along the ground	dragging
+動作	運ぶ/抱える	carrying in both arms	carrying
+動作	拾う	bending down to pick something up	bent_over,reaching
+動作	渡す/差し出す	handing something over with an outstretched hand	giving
+動作	受け取る	receiving something with both hands	
+動作	食べる	eating	eating
+動作	飲む	drinking	drinking
+動作	料理する	cooking	cooking
+動作	包丁で切る	chopping on a cutting board with a kitchen knife	cooking,holding_knife
+動作	読む/本を読む	reading a book	reading,holding_book
+動作	書く/字を書く	writing with a pen on paper	writing,holding_pen
+動作	絵を描く	drawing on paper	
+動作	電話する/電話で話す	talking on the phone held to the ear	talking_on_phone
+動作	スマホを見る	looking down at a smartphone	looking_at_phone,holding_phone
+動作	写真を撮る	taking a picture with a camera held to the eye	taking_picture,holding_camera
+動作	自撮り	taking a selfie, one arm extended	selfie
+動作	歌う	singing	singing
+動作	楽器を弾く/演奏する	playing a musical instrument	playing_instrument
+動作	ギターを弾く	playing the guitar, one hand on the frets	
+動作	ピアノを弾く	playing the piano, fingers on the keys	
+動作	靴ひもを結ぶ	tying a shoelace, both hands at the shoe	
+動作	靴を履く	putting on a shoe	
+動作	上着を着る	pulling on a jacket, one arm in the sleeve	dressing
+動作	ネクタイを締める	adjusting the necktie	adjusting_necktie
+動作	ドアを開ける	opening a door, hand on the doorknob	opening_door
+動作	掃除する	sweeping with a broom	cleaning,holding_broom
+動作	タバコを吸う	smoking a cigarette held between two fingers	smoking,holding_cigarette
+動作	涙をぬぐう/涙を拭く	wiping tears away with the back of the hand	wiping_tears
+動作	汗をぬぐう	wiping sweat from the forehead	wiping_sweat
+動作	耳打ちする/ささやく	whispering into another person's ear behind a hand	whispering
+動作	話しかける	talking to another person with a gesture	talking
+漫画表現	白黒/モノクロ	monochrome black and white	monochrome,greyscale
+漫画表現	線画	clean black line art without shading	lineart,monochrome
+漫画表現	グレースケール	greyscale shading	greyscale
+漫画表現	下描き/ラフ	rough pencil sketch	sketch
+漫画表現	スクリーントーン/トーン	manga screentone shading	screentones
+漫画表現	ハッチング/カケアミ	cross-hatching with fine ink lines	hatching_(texture)
+漫画表現	ベタ塗り/ベタ	solid black fills	high_contrast
+漫画表現	太い線	bold thick outlines	
+漫画表現	細い線	fine thin pen lines	
+漫画表現	強弱のある線	ink lines with varied line weight	
+漫画表現	墨絵風/筆の線	brush ink strokes	
+漫画表現	集中線	radial focus lines converging on the subject	emphasis_lines
+漫画表現	スピード線/流線	parallel speed lines	speed_lines
+漫画表現	動きの線/動線	motion lines trailing the movement	motion_lines
+漫画表現	残像	afterimages trailing the movement	afterimage
+漫画表現	ブレ/動きのぼかし	motion blur	motion_blur
+漫画表現	衝撃/インパクト	impact burst at the point of contact	
+漫画表現	土煙	cloud of dust kicked up	dust_cloud
+漫画表現	破片が飛ぶ	flying debris	debris
+漫画表現	怒りマーク	cross-shaped anger vein mark	anger_vein
+漫画表現	汗マーク	stylized sweatdrop	sweatdrop
+漫画表現	飛び散る汗	small sweat drops flying off	flying_sweatdrops
+漫画表現	キラキラ	sparkles	sparkle
+漫画表現	花を背負う	decorative flowers behind the character	floral_background
+漫画表現	影で目を隠す/目元に影	eyes hidden in shadow	shaded_face
+漫画表現	白目	blank white eyes	blank_eyes
+漫画表現	デフォルメ/ちびキャラ	super-deformed chibi proportions	chibi
+漫画表現	劇画調	gritty realistic manga style with heavy shadows	
+漫画表現	少年漫画風	dynamic shounen manga style	
+漫画表現	少女漫画風	delicate shoujo manga style with large eyes	

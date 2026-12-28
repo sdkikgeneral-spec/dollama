@@ -1,0 +1,200 @@
+[
+ {
+  "name": "e_00_1001",
+  "ref": "elbow00.png",
+  "lllite": "anima_3dpose_6200.safetensors",
+  "strength": 1.6,
+  "prompt": "masterpiece, best quality, score_7, safe, monochrome, greyscale, lineart, manga, 1girl, solo, short hair, white t-shirt, black pants, white background, simple background, upper body, looking at viewer, open hand, arm at side. A girl stands facing the viewer. Her left arm is held out to the side with the elbow bent and the hand open. Her right arm hangs down.",
+  "negative": "worst quality, low quality, score_1, score_2, score_3, blurry, jpeg artifacts, color, sepia, extra fingers, bad hands, text",
+  "seed": 1001,
+  "w": 1024,
+  "h": 1024
+ },
+ {
+  "name": "e_00_1002",
+  "ref": "elbow00.png",
+  "lllite": "anima_3dpose_6200.safetensors",
+  "strength": 1.6,
+  "prompt": "masterpiece, best quality, score_7, safe, monochrome, greyscale, lineart, manga, 1girl, solo, short hair, white t-shirt, black pants, white background, simple background, upper body, looking at viewer, open hand, arm at side. A girl stands facing the viewer. Her left arm is held out to the side with the elbow bent and the hand open. Her right arm hangs down.",
+  "negative": "worst quality, low quality, score_1, score_2, score_3, blurry, jpeg artifacts, color, sepia, extra fingers, bad hands, text",
+  "seed": 1002,
+  "w": 1024,
+  "h": 1024
+ },
+ {
+  "name": "e_00_1003",
+  "ref": "elbow00.png",
+  "lllite": "anima_3dpose_6200.safetensors",
+  "strength": 1.6,
+  "prompt": "masterpiece, best quality, score_7, safe, monochrome, greyscale, lineart, manga, 1girl, solo, short hair, white t-shirt, black pants, white background, simple background, upper body, looking at viewer, open hand, arm at side. A girl stands facing the viewer. Her left arm is held out to the side with the elbow bent and the hand open. Her right arm hangs down.",
+  "negative": "worst quality, low quality, score_1, score_2, score_3, blurry, jpeg artifacts, color, sepia, extra fingers, bad hands, text",
+  "seed": 1003,
+  "w": 1024,
+  "h": 1024
+ },
+ {
+  "name": "e_01_1001",
+  "ref": "elbow01.png",
+  "lllite": "anima_3dpose_6200.safetensors",
+  "strength": 1.6,
+  "prompt": "masterpiece, best quality, score_7, safe, monochrome, greyscale, lineart, manga, 1girl, solo, short hair, white t-shirt, black pants, white background, simple background, upper body, looking at viewer, open hand, arm at side. A girl stands facing the viewer. Her left arm is held out to the side with the elbow bent and the hand open. Her right arm hangs down.",
+  "negative": "worst quality, low quality, score_1, score_2, score_3, blurry, jpeg artifacts, color, sepia, extra fingers, bad hands, text",
+  "seed": 1001,
+  "w": 1024,
+  "h": 1024
+ },
+ {
+  "name": "e_01_1002",
+  "ref": "elbow01.png",
+  "lllite": "anima_3dpose_6200.safetensors",
+  "strength": 1.6,
+  "prompt": "masterpiece, best quality, score_7, safe, monochrome, greyscale, lineart, manga, 1girl, solo, short hair, white t-shirt, black pants, white background, simple background, upper body, looking at viewer, open hand, arm at side. A girl stands facing the viewer. Her left arm is held out to the side with the elbow bent and the hand open. Her right arm hangs down.",
+  "negative": "worst quality, low quality, score_1, score_2, score_3, blurry, jpeg artifacts, color, sepia, extra fingers, bad hands, text",
+  "seed": 1002,
+  "w": 1024,
+  "h": 1024
+ },
+ {
+  "name": "e_01_1003",
+  "ref": "elbow01.png",
+  "lllite": "anima_3dpose_6200.safetensors",
+  "strength": 1.6,
+  "prompt": "masterpiece, best quality, score_7, safe, monochrome, greyscale, lineart, manga, 1girl, solo, short hair, white t-shirt, black pants, white background, simple background, upper body, looking at viewer, open hand, arm at side. A girl stands facing the viewer. Her left arm is held out to the side with the elbow bent and the hand open. Her right arm hangs down.",
+  "negative": "worst quality, low quality, score_1, score_2, score_3, blurry, jpeg artifacts, color, sepia, extra fingers, bad hands, text",
+  "seed": 1003,
+  "w": 1024,
+  "h": 1024
+ },
+ {
+  "name": "e_02_1001",
+  "ref": "elbow02.png",
+  "lllite": "anima_3dpose_6200.safetensors",
+  "strength": 1.6,
+  "prompt": "masterpiece, best quality, score_7, safe, monochrome, greyscale, lineart, manga, 1girl, solo, short hair, white t-shirt, black pants, white background, simple background, upper body, looking at viewer, open hand, arm at side. A girl stands facing the viewer. Her left arm is held out to the side with the elbow bent and the hand open. Her right arm hangs down.",
+  "negative": "worst quality, low quality, score_1, score_2, score_3, blurry, jpeg artifacts, color, sepia, extra fingers, bad hands, text",
+  "seed": 1001,
+  "w": 1024,
+  "h": 1024
+ },
+ {
+  "name": "e_02_1002",
+  "ref": "elbow02.png",
+  "lllite": "anima_3dpose_6200.safetensors",
+  "strength": 1.6,
+  "prompt": "masterpiece, best quality, score_7, safe, monochrome, greyscale, lineart, manga, 1girl, solo, short hair, white t-shirt, black pants, white background, simple background, upper body, looking at viewer, open hand, arm at side. A girl stands facing the viewer. Her left arm is held out to the side with the elbow bent and the hand open. Her right arm hangs down.",
+  "negative": "worst quality, low quality, score_1, score_2, score_3, blurry, jpeg artifacts, color, sepia, extra fingers, bad hands, text",
+  "seed": 1002,
+  "w": 1024,
+  "h": 1024
+ },
+ {
+  "name": "e_02_1003",
+  "ref": "elbow02.png",
+  "lllite": "anima_3dpose_6200.safetensors",
+  "strength": 1.6,
+  "prompt": "masterpiece, best quality, score_7, safe, monochrome, greyscale, lineart, manga, 1girl, solo, short hair, white t-shirt, black pants, white background, simple background, upper body, looking at viewer, open hand, arm at side. A girl stands facing the viewer. Her left arm is held out to the side with the elbow bent and the hand open. Her right arm hangs down.",
+  "negative": "worst quality, low quality, score_1, score_2, score_3, blurry, jpeg artifacts, color, sepia, extra fingers, bad hands, text",
+  "seed": 1003,
+  "w": 1024,
+  "h": 1024
+ },
+ {
+  "name": "e_05_1001",
+  "ref": "elbow05.png",
+  "lllite": "anima_3dpose_6200.safetensors",
+  "strength": 1.6,
+  "prompt": "masterpiece, best quality, score_7, safe, monochrome, greyscale, lineart, manga, 1girl, solo, short hair, white t-shirt, black pants, white background, simple background, upper body, looking at viewer, open hand, arm at side. A girl stands facing the viewer. Her left arm is held out to the side with the elbow bent and the hand open. Her right arm hangs down.",
+  "negative": "worst quality, low quality, score_1, score_2, score_3, blurry, jpeg artifacts, color, sepia, extra fingers, bad hands, text",
+  "seed": 1001,
+  "w": 1024,
+  "h": 1024
+ },
+ {
+  "name": "e_05_1002",
+  "ref": "elbow05.png",
+  "lllite": "anima_3dpose_6200.safetensors",
+  "strength": 1.6,
+  "prompt": "masterpiece, best quality, score_7, safe, monochrome, greyscale, lineart, manga, 1girl, solo, short hair, white t-shirt, black pants, white background, simple background, upper body, looking at viewer, open hand, arm at side. A girl stands facing the viewer. Her left arm is held out to the side with the elbow bent and the hand open. Her right arm hangs down.",
+  "negative": "worst quality, low quality, score_1, score_2, score_3, blurry, jpeg artifacts, color, sepia, extra fingers, bad hands, text",
+  "seed": 1002,
+  "w": 1024,
+  "h": 1024
+ },
+ {
+  "name": "e_05_1003",
+  "ref": "elbow05.png",
+  "lllite": "anima_3dpose_6200.safetensors",
+  "strength": 1.6,
+  "prompt": "masterpiece, best quality, score_7, safe, monochrome, greyscale, lineart, manga, 1girl, solo, short hair, white t-shirt, black pants, white background, simple background, upper body, looking at viewer, open hand, arm at side. A girl stands facing the viewer. Her left arm is held out to the side with the elbow bent and the hand open. Her right arm hangs down.",
+  "negative": "worst quality, low quality, score_1, score_2, score_3, blurry, jpeg artifacts, color, sepia, extra fingers, bad hands, text",
+  "seed": 1003,
+  "w": 1024,
+  "h": 1024
+ },
+ {
+  "name": "e_10_1001",
+  "ref": "elbow10.png",
+  "lllite": "anima_3dpose_6200.safetensors",
+  "strength": 1.6,
+  "prompt": "masterpiece, best quality, score_7, safe, monochrome, greyscale, lineart, manga, 1girl, solo, short hair, white t-shirt, black pants, white background, simple background, upper body, looking at viewer, open hand, arm at side. A girl stands facing the viewer. Her left arm is held out to the side with the elbow bent and the hand open. Her right arm hangs down.",
+  "negative": "worst quality, low quality, score_1, score_2, score_3, blurry, jpeg artifacts, color, sepia, extra fingers, bad hands, text",
+  "seed": 1001,
+  "w": 1024,
+  "h": 1024
+ },
+ {
+  "name": "e_10_1002",
+  "ref": "elbow10.png",
+  "lllite": "anima_3dpose_6200.safetensors",
+  "strength": 1.6,
+  "prompt": "masterpiece, best quality, score_7, safe, monochrome, greyscale, lineart, manga, 1girl, solo, short hair, white t-shirt, black pants, white background, simple background, upper body, looking at viewer, open hand, arm at side. A girl stands facing the viewer. Her left arm is held out to the side with the elbow bent and the hand open. Her right arm hangs down.",
+  "negative": "worst quality, low quality, score_1, score_2, score_3, blurry, jpeg artifacts, color, sepia, extra fingers, bad hands, text",
+  "seed": 1002,
+  "w": 1024,
+  "h": 1024
+ },
+ {
+  "name": "e_10_1003",
+  "ref": "elbow10.png",
+  "lllite": "anima_3dpose_6200.safetensors",
+  "strength": 1.6,
+  "prompt": "masterpiece, best quality, score_7, safe, monochrome, greyscale, lineart, manga, 1girl, solo, short hair, white t-shirt, black pants, white background, simple background, upper body, looking at viewer, open hand, arm at side. A girl stands facing the viewer. Her left arm is held out to the side with the elbow bent and the hand open. Her right arm hangs down.",
+  "negative": "worst quality, low quality, score_1, score_2, score_3, blurry, jpeg artifacts, color, sepia, extra fingers, bad hands, text",
+  "seed": 1003,
+  "w": 1024,
+  "h": 1024
+ },
+ {
+  "name": "e_20_1001",
+  "ref": "elbow20.png",
+  "lllite": "anima_3dpose_6200.safetensors",
+  "strength": 1.6,
+  "prompt": "masterpiece, best quality, score_7, safe, monochrome, greyscale, lineart, manga, 1girl, solo, short hair, white t-shirt, black pants, white background, simple background, upper body, looking at viewer, open hand, arm at side. A girl stands facing the viewer. Her left arm is held out to the side with the elbow bent and the hand open. Her right arm hangs down.",
+  "negative": "worst quality, low quality, score_1, score_2, score_3, blurry, jpeg artifacts, color, sepia, extra fingers, bad hands, text",
+  "seed": 1001,
+  "w": 1024,
+  "h": 1024
+ },
+ {
+  "name": "e_20_1002",
+  "ref": "elbow20.png",
+  "lllite": "anima_3dpose_6200.safetensors",
+  "strength": 1.6,
+  "prompt": "masterpiece, best quality, score_7, safe, monochrome, greyscale, lineart, manga, 1girl, solo, short hair, white t-shirt, black pants, white background, simple background, upper body, looking at viewer, open hand, arm at side. A girl stands facing the viewer. Her left arm is held out to the side with the elbow bent and the hand open. Her right arm hangs down.",
+  "negative": "worst quality, low quality, score_1, score_2, score_3, blurry, jpeg artifacts, color, sepia, extra fingers, bad hands, text",
+  "seed": 1002,
+  "w": 1024,
+  "h": 1024
+ },
+ {
+  "name": "e_20_1003",
+  "ref": "elbow20.png",
+  "lllite": "anima_3dpose_6200.safetensors",
+  "strength": 1.6,
+  "prompt": "masterpiece, best quality, score_7, safe, monochrome, greyscale, lineart, manga, 1girl, solo, short hair, white t-shirt, black pants, white background, simple background, upper body, looking at viewer, open hand, arm at side. A girl stands facing the viewer. Her left arm is held out to the side with the elbow bent and the hand open. Her right arm hangs down.",
+  "negative": "worst quality, low quality, score_1, score_2, score_3, blurry, jpeg artifacts, color, sepia, extra fingers, bad hands, text",
+  "seed": 1003,
+  "w": 1024,
+  "h": 1024
+ }
+]

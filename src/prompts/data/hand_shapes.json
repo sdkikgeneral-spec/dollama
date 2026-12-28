@@ -1,0 +1,18 @@
+{
+ "開く": {"en": "open hand with all five fingers spread", "thumb": [-5, -5, 0], "index": [0, -5, 0], "middle": [0, -5, 0], "ring": [0, -5, 0], "little": [0, -5, 0], "spread": [4, 0, -4, -8]},
+ "そろえて伸ばす": {"en": "flat hand with fingers held together", "thumb": [10, 10, 0], "index": [0, 0, 0], "middle": [0, 0, 0], "ring": [0, 0, 0], "little": [0, 0, 0], "spread": [-7, 0, 6, 12]},
+ "力を抜く": {"en": "relaxed hand with loosely curled fingers", "thumb": [8, 10, 10], "index": [15, 22, 12], "middle": [22, 28, 15], "ring": [28, 32, 18], "little": [32, 34, 20], "spread": [-3, 0, 3, 6]},
+ "握る": {"en": "clenched fist", "thumb": [20, 30, 45], "oppose": 35, "index": [72, 95, 50], "middle": [74, 97, 52], "ring": [76, 97, 52], "little": [78, 95, 50], "spread": [-6, 0, 6, 11]},
+ "指さす": {"en": "pointing with the index finger, other fingers curled", "thumb": [35, 45, 50], "oppose": 20, "index": [0, 0, 0], "middle": [74, 97, 52], "ring": [76, 97, 52], "little": [78, 95, 50], "spread": [-3, 0, 6, 11]},
+ "親指を立てる": {"en": "thumbs up, other fingers curled into a fist", "thumb": [-30, -15, -10], "oppose": 15, "index": [74, 95, 50], "middle": [76, 97, 52], "ring": [77, 97, 52], "little": [78, 95, 50], "spread": [-6, 0, 6, 11]},
+ "ピース": {"en": "V sign with the index and middle fingers", "thumb": [25, 35, 45], "oppose": 40, "index": [0, 0, 0], "middle": [0, 0, 0], "ring": [76, 97, 52], "little": [78, 95, 50], "spread": [9, -7, 4, 9]},
+ "つまむ": {"en": "pinching with the thumb and index finger, other fingers loosely curled", "thumb": [3, 12, 15], "oppose": 40, "index": [43, 41, 37], "middle": [38, 42, 22], "ring": [32, 38, 20], "little": [26, 32, 18], "spread": [-3, 0, 3, 6]},
+ "OK の輪": {"en": "OK sign, thumb and index finger forming a ring", "thumb": [5, 17, 19], "oppose": 32, "index": [38, 50, 32], "middle": [14, 12, 8], "ring": [6, 8, 5], "little": [0, 5, 3], "spread": [-2, 0, -4, -8]},
+ "筒をつかむ": {"en": "gripping a cylindrical object such as a handle or a cup", "thumb": [15, 22, 25], "oppose": 50, "index": [48, 58, 32], "middle": [50, 60, 34], "ring": [52, 62, 34], "little": [54, 62, 34], "spread": [-5, 0, 5, 9]},
+ "かぎ爪": {"en": "claw hand with tense bent fingers", "thumb": [5, 25, 30], "oppose": 20, "index": [5, 58, 42], "middle": [5, 60, 44], "ring": [5, 60, 44], "little": [5, 58, 42], "spread": [5, 0, -5, -10]},
+ "頬に添える": {"en": "hand resting gently against the cheek, fingers slightly bent", "thumb": [5, 8, 5], "index": [12, 18, 8], "middle": [14, 20, 10], "ring": [18, 24, 12], "little": [22, 26, 14], "spread": [-5, 0, 5, 9]},
+ "床に手をつく": {"en": "palm planted flat, fingers spread to support weight", "thumb": [-8, 0, 0], "index": [-14, 8, 6], "middle": [-14, 8, 6], "ring": [-14, 8, 6], "little": [-14, 8, 6], "spread": [4, 0, -4, -9]},
+ "ペンを持つ": {"en": "holding a pen between the thumb, index and middle fingers", "thumb": [5, 16, 15], "oppose": 40, "index": [45, 35, 10], "middle": [52, 48, 22], "ring": [64, 74, 38], "little": [68, 78, 40], "spread": [-5, 0, 5, 9]},
+ "すくう": {"en": "cupped palm, fingers together and gently curved", "thumb": [10, 10, 10], "oppose": 25, "index": [28, 18, 10], "middle": [28, 18, 10], "ring": [28, 18, 10], "little": [28, 18, 10], "spread": [-7, 0, 6, 12]},
+ "手を差し出す": {"en": "hand reaching out, fingers softly extended", "thumb": [0, 5, 5], "index": [2, 6, 4], "middle": [12, 14, 8], "ring": [20, 20, 10], "little": [18, 18, 10], "spread": [1, 0, 0, -3]}
+}

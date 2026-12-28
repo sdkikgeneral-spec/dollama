@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="ja"><meta charset="utf-8"><title>ポーズ採点</title>
+<style>
+body{font-family:sans-serif;margin:0;background:#eee;color:#111}
+header{position:sticky;top:0;background:#fff;padding:8px 16px;border-bottom:1px solid #999}
+main{display:flex;gap:12px;padding:12px;justify-content:center}
+figure{margin:0;text-align:center}img{height:calc(100vh - 170px);max-width:48vw;object-fit:contain}
+button{font-size:18px;padding:6px 14px;margin:2px}button.on{background:#06c;color:#fff}
+</style>
+<header><b id="t"></b><br>
+ポーズ <button data-k="pose" data-v="1">OK (1)</button><button data-k="pose" data-v="0">NG (2)</button>
+手 <button data-k="hand" data-v="1">OK (3)</button><button data-k="hand" data-v="0">NG (4)</button>
+<button id="p">← 前</button><button id="n">次 →</button><button id="s">結果を保存</button> <span id="c"></span></header>
+<main><figure><img id="r"><figcaption>元図</figcaption></figure><figure><img id="g"><figcaption>生成した絵</figcaption></figure></main>
+<script>
+const items=[{"id": "001", "title": "手のひらを正面に開く", "ref": "pose1.png"}, {"id": "002", "title": "手のひらを正面に開く", "ref": "pose1.png"}, {"id": "003", "title": "手のひらを正面に開く", "ref": "pose1.png"}, {"id": "004", "title": "手のひらを正面に開く", "ref": "pose1.png"}, {"id": "005", "title": "手のひらを正面に開く", "ref": "pose1.png"}, {"id": "006", "title": "手のひらを正面に開く", "ref": "pose1.png"}, {"id": "007", "title": "手のひらを正面に開く", "ref": "pose1.png"}, {"id": "008", "title": "手のひらを正面に開く", "ref": "pose1.png"}, {"id": "009", "title": "こちらへ指をさす", "ref": "pose2.png"}, {"id": "010", "title": "こちらへ指をさす", "ref": "pose2.png"}, {"id": "011", "title": "こちらへ指をさす", "ref": "pose2.png"}, {"id": "012", "title": "こちらへ指をさす", "ref": "pose2.png"}, {"id": "013", "title": "こちらへ指をさす", "ref": "pose2.png"}, {"id": "014", "title": "こちらへ指をさす", "ref": "pose2.png"}, {"id": "015", "title": "こちらへ指をさす", "ref": "pose2.png"}, {"id": "016", "title": "こちらへ指をさす", "ref": "pose2.png"}, {"id": "017", "title": "剣を両手で握って振りかぶる", "ref": "pose3.png"}, {"id": "018", "title": "剣を両手で握って振りかぶる", "ref": "pose3.png"}, {"id": "019", "title": "剣を両手で握って振りかぶる", "ref": "pose3.png"}, {"id": "020", "title": "剣を両手で握って振りかぶる", "ref": "pose3.png"}, {"id": "021", "title": "剣を両手で握って振りかぶる", "ref": "pose3.png"}, {"id": "022", "title": "剣を両手で握って振りかぶる", "ref": "pose3.png"}, {"id": "023", "title": "剣を両手で握って振りかぶる", "ref": "pose3.png"}, {"id": "024", "title": "剣を両手で握って振りかぶる", "ref": "pose3.png"}, {"id": "025", "title": "しゃがんで靴ひもを結ぶ", "ref": "pose4.png"}, {"id": "026", "title": "しゃがんで靴ひもを結ぶ", "ref": "pose4.png"}, {"id": "027", "title": "しゃがんで靴ひもを結ぶ", "ref": "pose4.png"}, {"id": "028", "title": "しゃがんで靴ひもを結ぶ", "ref": "pose4.png"}, {"id": "029", "title": "しゃがんで靴ひもを結ぶ", "ref": "pose4.png"}, {"id": "030", "title": "しゃがんで靴ひもを結ぶ", "ref": "pose4.png"}, {"id": "031", "title": "しゃがんで靴ひもを結ぶ", "ref": "pose4.png"}, {"id": "032", "title": "しゃがんで靴ひもを結ぶ", "ref": "pose4.png"}, {"id": "033", "title": "走りながら振り返る", "ref": "pose5.png"}, {"id": "034", "title": "走りながら振り返る", "ref": "pose5.png"}, {"id": "035", "title": "走りながら振り返る", "ref": "pose5.png"}, {"id": "036", "title": "走りながら振り返る", "ref": "pose5.png"}, {"id": "037", "title": "走りながら振り返る", "ref": "pose5.png"}, {"id": "038", "title": "走りながら振り返る", "ref": "pose5.png"}, {"id": "039", "title": "走りながら振り返る", "ref": "pose5.png"}, {"id": "040", "title": "走りながら振り返る", "ref": "pose5.png"}, {"id": "041", "title": "床に座り、片膝を抱える", "ref": "pose6.png"}, {"id": "042", "title": "床に座り、片膝を抱える", "ref": "pose6.png"}, {"id": "043", "title": "床に座り、片膝を抱える", "ref": "pose6.png"}, {"id": "044", "title": "床に座り、片膝を抱える", "ref": "pose6.png"}, {"id": "045", "title": "床に座り、片膝を抱える", "ref": "pose6.png"}, {"id": "046", "title": "床に座り、片膝を抱える", "ref": "pose6.png"}, {"id": "047", "title": "床に座り、片膝を抱える", "ref": "pose6.png"}, {"id": "048", "title": "床に座り、片膝を抱える", "ref": "pose6.png"}, {"id": "049", "title": "真上から見た、仰向けで手を伸ばす", "ref": "pose7.png"}, {"id": "050", "title": "真上から見た、仰向けで手を伸ばす", "ref": "pose7.png"}, {"id": "051", "title": "真上から見た、仰向けで手を伸ばす", "ref": "pose7.png"}, {"id": "052", "title": "真上から見た、仰向けで手を伸ばす", "ref": "pose7.png"}, {"id": "053", "title": "真上から見た、仰向けで手を伸ばす", "ref": "pose7.png"}, {"id": "054", "title": "真上から見た、仰向けで手を伸ばす", "ref": "pose7.png"}, {"id": "055", "title": "真上から見た、仰向けで手を伸ばす", "ref": "pose7.png"}, {"id": "056", "title": "真上から見た、仰向けで手を伸ばす", "ref": "pose7.png"}, {"id": "057", "title": "下からあおりで殴りかかる", "ref": "pose8.png"}, {"id": "058", "title": "下からあおりで殴りかかる", "ref": "pose8.png"}, {"id": "059", "title": "下からあおりで殴りかかる", "ref": "pose8.png"}, {"id": "060", "title": "下からあおりで殴りかかる", "ref": "pose8.png"}, {"id": "061", "title": "下からあおりで殴りかかる", "ref": "pose8.png"}, {"id": "062", "title": "下からあおりで殴りかかる", "ref": "pose8.png"}, {"id": "063", "title": "下からあおりで殴りかかる", "ref": "pose8.png"}, {"id": "064", "title": "下からあおりで殴りかかる", "ref": "pose8.png"}],store='dollama-pose-01';let a=JSON.parse(localStorage.getItem(store)||'{}'),i=0;
+const $=x=>document.getElementById(x);
+function show(){const x=items[i],v=a[x.id]||{};$('t').textContent=(i+1)+' / '+items.length+'　'+x.title;
+$('r').src='refs/'+x.ref;$('g').src=x.id+'.png';
+document.querySelectorAll('[data-k]').forEach(b=>b.classList.toggle('on',v[b.dataset.k]===+b.dataset.v));
+$('c').textContent='採点済み '+items.filter(x=>a[x.id]&&'pose' in a[x.id]&&'hand' in a[x.id]).length;}
+function set(k,v){const id=items[i].id;a[id]={...a[id],[k]:v};localStorage.setItem(store,JSON.stringify(a));
+if('pose' in a[id]&&'hand' in a[id]&&i<items.length-1)i++;show();}
+function go(d){i=Math.min(items.length-1,Math.max(0,i+d));show();}
+document.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>set(b.dataset.k,+b.dataset.v));
+$('p').onclick=()=>go(-1);$('n').onclick=()=>go(1);
+$('s').onclick=()=>{const l=document.createElement('a');l.href=URL.createObjectURL(new Blob([JSON.stringify(a,null,1)]));l.download='answers.json';l.click();};
+onkeydown=e=>{({'1':()=>set('pose',1),'2':()=>set('pose',0),'3':()=>set('hand',1),'4':()=>set('hand',0),ArrowLeft:()=>go(-1),ArrowRight:()=>go(1)}[e.key]||(()=>{}))();};
+show();
+</script></html>

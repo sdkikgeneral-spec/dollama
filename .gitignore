@@ -129,3 +129,8 @@ data/bitnet/_g2a_eval/
 # 再検証 (F-0b Z-3 等) の scratch: 追跡済データの作業コピー + eval レポート / per-sample npz (再生成可)。
 # 数値の正本は各 docs/logs/<stage>/ の result JSON と docs/f0b-reverification-plan.md。
 docs/logs/*/_scratch_data/
+
+# ポーズ素材 (3D 人形・線画)。再配布しない・取得元は src/prompts/ を参照
+/data/pose_doll/
+/data/pose_lineart/
+/data/pose_out/
