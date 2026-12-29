@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8"><title>4 コマのネーム</title>
+<style>
+body{font-family:"Yu Gothic UI",Meiryo,sans-serif;margin:0;background:#f2f2f0;color:#1a1a1a;font-size:15px}
+header{background:#fff;border-bottom:1px solid #bbb;padding:8px 16px;display:flex;gap:16px;align-items:center}
+h1{font-size:18px;margin:0}h2{font-size:15px;margin:14px 0 6px}
+main{display:grid;grid-template-columns:320px minmax(380px,1.3fr) minmax(300px,1fr);gap:16px;padding:12px 16px}
+textarea,input,select{width:100%;box-sizing:border-box;font:inherit;padding:6px;border:1px solid #999;border-radius:4px;background:#fff}
+label{display:block;margin-top:8px}button{font:inherit;padding:5px 10px;border:1px solid #666;border-radius:4px;background:#fff;cursor:pointer}
+button.main{background:#1a4f8b;color:#fff;border-color:#1a4f8b;width:100%;margin-top:10px;font-weight:bold}button:disabled{opacity:.45;cursor:default}
+.row{display:flex;gap:6px;margin-top:4px;align-items:center}.row>*{flex:1}.row>.s{flex:0 0 auto;width:auto}
+.person,.panel{background:#fff;border:1px solid #bbb;border-radius:4px;padding:8px;margin-bottom:8px}
+.panel h2{margin:0;flex:1}.idea{display:block;width:100%;text-align:left;margin-top:6px}
+.bad{outline:2px solid #a11}.lock{border-color:#1a4f8b;border-width:2px}.warn{color:#a11;font-size:13px;margin:4px 0 0}
+#name{width:100%;border:1px solid #bbb;background:#fff}#msg{color:#a11;min-height:1.4em;white-space:pre-wrap}.note{color:#555;font-size:13px}
+</style></head><body>
+<header><h1>4 コマのネーム</h1><a href="/manga">漫画</a><a href="/">下敷きメーカー</a><span id="st" role="status"></span></header>
+<main>
+<section>
+<label>続きを開く<select id="saved"></select></label>
+<h2>1. ネタ</h2><textarea id="neta" rows="3" aria-label="ネタ" placeholder="例: 猫が会議に乱入する"></textarea>
+<h2>2. 登場人物 (1〜4 人)</h2><div id="cast"></div><button id="addc">人物を足す</button>
+<h2>3. オチ</h2><textarea id="ochi" rows="2" aria-label="オチ" placeholder="自分で書くか、下の案から選ぶ"></textarea>
+<button id="ideas">オチの案を出す</button><div id="list"></div>
+<button class="main" id="make">4 コマに割る</button>
+<div id="msg" role="alert"></div>
+</section>
+<section><h2>4. 直す</h2><p class="note">直した欄 (青い枠) は、作り直してもそのまま残る。赤い枠は決まりに外れた所。直すと自動で保存する。</p>
+<div id="edit"></div></section>
+<section><h2>ネーム</h2><img id="name" alt="4 コマのネーム" hidden><p class="note" id="where"></p></section>
+</main>
+<script>
+const $=i=>document.getElementById(i),KINDS=['女性','男性','動物'],SHOTS=['全身','上半身','顔'],VOICES=['セリフ','心の声'];
+let koma=null,busy=false,timer=0,rev=0,seed=0,dirty=false,chain=Promise.resolve();
+const el=(t,p={},...c)=>{const e=Object.assign(document.createElement(t),p);e.append(...c);return e;};
+const sel=(list,v)=>{const s=el('select');for(const x of list)s.append(new Option(x,x));s.value=v;return s;};
+async function post(p,b){const r=await fetch('/api/koma/'+p,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(b||{})});
+ const d=await r.json();if(!r.ok)throw Error(d.error);return d;}
+function lockUI(on,t=''){busy=on;if(!on&&koma)edit();$('st').textContent=t;for(const b of document.querySelectorAll('button,#edit input,#edit select,#saved'))b.disabled=on||b.dataset.off==='1';}
+async function work(t,f){if(busy)return;$('msg').textContent='';const t0=Date.now();lockUI(true,t);const iv=setInterval(()=>$('st').textContent=t+' '+Math.round((Date.now()-t0)/1000)+' 秒',1000);
+ try{await flush();await f();}catch(e){$('msg').textContent='できなかった: '+e.message;}clearInterval(iv);lockUI(false);}
+function person(c={name:'',kind:'女性',look:'',look_en:''}){const d=el('div',{className:'person'}),n=el('input',{value:c.name,placeholder:'名前',ariaLabel:'名前'}),k=sel(KINDS,c.kind),
+ l=el('input',{value:c.look,placeholder:'見た目 (例: 短い黒髪、学生服)',ariaLabel:'見た目'}),en=el('input',{value:c.look_en||'',placeholder:'見た目の英訳 (空なら自動)',ariaLabel:'見た目の英訳'});
+ k.ariaLabel='種類';const sync=()=>{const c=koma?.cast.find(c=>c.name===n.value);if(c){c.look=l.value;c.look_en=en.value;changed();}};l.oninput=()=>{en.value='';sync();};en.oninput=sync;const x=el('button',{textContent:'消す',className:'s'});x.onclick=()=>d.remove();
+ d.append(el('div',{className:'row'},n,k,x),el('div',{className:'row'},l),el('div',{className:'row'},en));d.get=()=>({name:n.value,kind:k.value,look:l.value,look_en:en.value});return d;}
+const cast=()=>[...$('cast').children].map(d=>d.get());
+$('addc').onclick=()=>{if($('cast').children.length<4)$('cast').append(person());};
+$('ideas').onclick=()=>work('オチを考えています',async()=>{const d=await post('ideas',{neta:$('neta').value,cast:cast(),seed:++seed});
+ $('list').replaceChildren(...d.ideas.map(x=>{const b=el('button',{className:'idea',textContent:x.kind+': '+x.punchline});b.onclick=()=>{$('ochi').value=x.punchline;};return b;}));});
+$('make').onclick=()=>work('4 コマに割っています',async()=>{show(await post('make',{neta:$('neta').value,cast:cast(),ochi:$('ochi').value,seed:++seed}),true);list();});
+function changed(){clearTimeout(timer);dirty=true;rev++;timer=setTimeout(()=>flush().catch(e=>{$('msg').textContent='保存できなかった: '+e.message;}),500);}
+// 待っている保存をすぐ行う。失敗したら次の機会にもう一度保存する
+function flush(){clearTimeout(timer);const r=chain.then(async()=>{if(!dirty)return;dirty=false;const n=rev;try{const d=await post('save',{koma});if(n===rev){koma.issues=d.issues;marks();pic();$('msg').textContent='';}}catch(e){dirty=true;throw e;}});chain=r.catch(()=>{});return r;}
+function pic(){$('name').hidden=false;$('name').src='/koma_out/'+koma.id+'/name.png?'+Date.now();$('where').textContent='保存先 data/koma_out/'+koma.id;}
+function show(d,cast2){koma=d;rev++;if(cast2){$('neta').value=d.neta;$('ochi').value=d.ochi;$('cast').replaceChildren(...d.cast.map(person));}edit();pic();}
+function field(i,path,e){const p=koma.panels[i],k=path.split('.');e.dataset.f=i+':'+path;if(p.locks.includes(path)||p.locks.includes(k[0]))e.classList.add('lock');
+ e.oninput=()=>{if(k.length>1)p[k[0]][k[1]][k[2]]=e.value;else p[k[0]]=e.value;if(!p.locks.includes(path))p.locks.push(path);e.classList.add('lock');changed();};return e;}
+function whole(p,k){p.locks=p.locks.filter(x=>x.split('.')[0]!==k);p.locks.push(k);edit();changed();}
+function edit(){const names=koma.cast.map(c=>c.name),t=el('input',{value:koma.title,ariaLabel:'題'});t.oninput=()=>{koma.title=t.value;changed();};
+ $('edit').replaceChildren(el('div',{className:'row'},el('span',{textContent:'題',className:'s'}),t),...koma.panels.map((p,i)=>{
+ const b=(s,f,off)=>{const x=el('button',{textContent:s,className:'s',disabled:!!off});if(off)x.dataset.off='1';x.onclick=f;return x;},swap=j=>{if(j<0||j>3)return;[koma.panels[i],koma.panels[j]]=[koma.panels[j],koma.panels[i]];edit();changed();},
+ inp=(path,v,h)=>field(i,path,el('input',{value:v,placeholder:h,ariaLabel:(i+1)+'コマ目 '+h})),pick=(path,l,v)=>{const s=field(i,path,sel(l,v));s.classList.add('s');return s;};
+ return el('div',{className:'panel'},el('div',{className:'row'},el('h2',{textContent:(i+1)+' コマ目'}),b('↑',()=>swap(i-1),!i),b('↓',()=>swap(i+1),i===3),
+  b('このコマだけ作り直す',()=>work('作り直しています',async()=>{koma.ochi=$('ochi').value.trim()||koma.ochi;show(await post('redo',{koma,panel:i,seed:++seed}));}))),
+  el('div',{className:'row'},inp('place',p.place,'場所'),pick('shot',SHOTS,p.shot)),
+  ...p.people.map((x,n)=>el('div',{className:'row'},pick(`people.${n}.who`,names,x.who),inp(`people.${n}.action`,x.action,'動作'),inp(`people.${n}.expression`,x.expression,'表情'),b('消す',()=>{p.people.splice(n,1);whole(p,'people');}))),
+  ...p.lines.map((x,n)=>el('div',{className:'row'},pick(`lines.${n}.who`,names,x.who),pick(`lines.${n}.kind`,VOICES,x.kind),inp(`lines.${n}.text`,x.text,'セリフ'),b('消す',()=>{p.lines.splice(n,1);whole(p,'lines');}))),
+  el('div',{className:'row'},b('人を足す',()=>{if(p.people.length>1)return;p.people.push({who:names.find(m=>!p.people.some(x=>x.who===m))||names[0],action:'立っている',expression:''});whole(p,'people');},p.people.length>1),
+   b('セリフを足す',()=>{if(p.lines.length>1)return;p.lines.push({who:p.people[0]?.who||names[0],kind:'セリフ',text:'…'});whole(p,'lines');},p.lines.length>1),
+   b('印を外す',()=>{p.locks=[];edit();changed();},!p.locks.length)),
+  el('div',{className:'warn',id:'w'+i}));}));marks();}
+function marks(){for(const e of document.querySelectorAll('[data-f]'))e.classList.toggle('bad',koma.issues.some(x=>{const f=x.panel+':'+x.field;return e.dataset.f===f||e.dataset.f.startsWith(f+'.');}));
+ koma.panels.forEach((p,i)=>$('w'+i).textContent=koma.issues.filter(x=>x.panel===i).map(x=>x.msg).join(' / '));}
+async function list(){try{const d=await post('list');$('saved').replaceChildren(new Option('(新しく作る)',''),...d.saved.map(x=>new Option(x.id+' '+x.title,x.id)));$('saved').value=koma?.id||'';}catch(e){$('msg').textContent=e.message;}}
+$('saved').onchange=()=>{const id=$('saved').value;if(!id){location.href='/koma';return;}work('開いています',async()=>{show(await post('load',{id}),true);$('list').replaceChildren();});};
+$('cast').append(person());list();
+</script></body></html>

@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>漫画作成の見本</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Zen+Kaku+Gothic+New:wght@400;500;700;900&family=Zen+Antique&family=Yomogi&display=swap">
+<style>
+*{box-sizing:border-box;min-width:0}html,body{height:100%;margin:0}button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;padding:0}img{display:block}
+body{font:16px/1.7 "Zen Kaku Gothic New","Yu Gothic UI",sans-serif;background:var(--bg);color:var(--ink);display:grid;grid-template-rows:auto 1fr;overflow:hidden}
+/* A 週刊誌 */ .a{--bg:#ffd400;--ink:#111;--panel:#fff;--hot:#e6251f;--c1:#ffd400;--c2:#19a7d8;--c3:#f0532d;--line:4px solid #111;--r:0;--t:"Dela Gothic One";--soft:#fff3b0;--desk:#ffd400;--sub:#4b4200}
+/* B 原稿机 */ .b{--bg:#f7f8f8;--ink:#16181a;--panel:#fff;--hot:#1b87c9;--c1:#dff0f8;--c2:#eceeee;--c3:#dbe7ea;--line:1.5px solid #16181a;--r:3px;--t:"Zen Antique";--soft:#eaf5fa;--desk:#dfe5e7;--sub:#59636a}
+/* C スタジオ */ .c{--bg:#1c1d21;--ink:#f1f0ee;--panel:#292a30;--hot:#ff5c7a;--c1:#ff5c7a;--c2:#59c9b9;--c3:#f3b64b;--line:1px solid #44464f;--r:10px;--t:"Zen Kaku Gothic New";--soft:#34353d;--desk:#131417;--sub:#a9abb5}
+header{display:flex;align-items:center;gap:28px;padding:0 28px;height:62px;background:var(--panel);border-bottom:var(--line);z-index:3}
+header b{font:400 22px var(--t)}.c header b{font-weight:900}.tabs{display:flex;gap:4px;height:100%}.tabs button{padding:0 18px;font-weight:700;border-bottom:5px solid transparent}.tabs .on{border-color:var(--hot)}
+.saved{margin-left:auto;color:var(--sub);font-size:14px}main{overflow:auto;position:relative}
+.go{background:var(--hot);color:#fff;font-weight:900;padding:10px 22px;border-radius:var(--r)}.c .go{color:#1c1d21}
+.ink{mix-blend-mode:multiply}
+/* 本棚 */
+.shelf{min-height:100%;background:var(--desk);padding:44px 5vw;display:flex;flex-wrap:wrap;gap:44px;align-content:flex-start;align-items:flex-end}
+.book{position:relative;width:250px;height:356px;background:var(--k);color:#111;overflow:hidden;box-shadow:10px 12px 0 #0003;text-align:left;transition:transform .15s;border:var(--line);border-radius:2px}.book:hover{transform:translateY(-10px)}
+.book:first-child{width:330px;height:470px}.book img{position:absolute;bottom:0;left:50%;width:112%;transform:translateX(-50%)}
+.book h2{position:absolute;right:12px;top:14px;margin:0;writing-mode:vertical-rl;font:400 38px/1.1 var(--t);z-index:1;background:#111;color:#fff;padding:12px 5px}.book:first-child h2{font-size:50px}.c .book h2{font-weight:900}
+.b .book h2{background:#fff;color:#111}.book span{position:absolute;left:0;bottom:0;background:#fff;padding:4px 12px;font-size:14px;font-weight:700}
+.new{width:250px;height:356px;border:3px dashed var(--sub);font-weight:700;color:var(--sub);font-size:18px}
+/* キャラ */
+.chara{display:grid;grid-template-columns:minmax(360px,44%) 1fr;height:100%}
+.hero{position:relative;background:var(--k);overflow:hidden;border-right:var(--line)}.hero>img{position:absolute;bottom:0;left:50%;height:86%;min-width:100%;object-fit:cover;object-position:top;transform:translateX(-50%)}
+.hero h1{position:absolute;left:20px;top:22px;margin:0;writing-mode:vertical-rl;font:400 clamp(52px,6vw,88px)/1 var(--t);color:#111;z-index:1;-webkit-text-stroke:12px #fff;paint-order:stroke fill}.c .hero h1{font-weight:900}
+.hero small{position:absolute;right:22px;top:22px;background:#111;color:#fff;padding:3px 12px;font-size:14px;font-weight:700}
+.a .hero{background:repeating-conic-gradient(from 0deg at 50% 62%,#fff 0 3deg,var(--k) 3deg 9deg)}
+.b .hero{background:linear-gradient(#8fcbe833 1px,#0000 1px) 0 0/100% 22px,linear-gradient(90deg,#8fcbe833 1px,#0000 1px) 0 0/22px,#fff}
+.rail{position:absolute;bottom:16px;left:16px;right:16px;display:flex;gap:8px;z-index:2}.rail button{width:62px;height:62px;background:#fff;border:3px solid #111;overflow:hidden;border-radius:var(--r)}.rail .on{border-color:var(--hot);box-shadow:0 0 0 3px var(--hot)}.rail img{width:100%}.rail .plus{font-size:28px;color:#111}
+.sheet{overflow:auto;padding:30px 36px 60px;background:var(--bg)}.a .sheet{background:#fff}
+.say{display:flex;flex-direction:column;gap:12px;align-items:flex-start;margin-bottom:26px}.say p{position:relative;margin:0;background:#fff;color:#111;border:var(--line);border-color:#111;border-radius:28px;padding:12px 26px;font-size:20px;font-weight:700}.say p:nth-child(2){margin-left:60px}
+.say p::before{content:"";position:absolute;left:-15px;top:20px;border:8px solid transparent;border-right-color:#111;border-left:0;border-right-width:15px}
+h3{font:700 15px "Zen Kaku Gothic New";margin:26px 0 8px;color:var(--sub)}.a h3{display:inline-block;background:#111;color:#fff;padding:1px 12px}
+[contenteditable]{border-radius:4px;outline:0}[contenteditable]:hover{background:var(--soft)}[contenteditable]:focus{background:var(--soft);box-shadow:0 0 0 2px var(--hot)}
+.big{font-size:19px;margin:0}.chips{display:flex;flex-wrap:wrap;gap:8px}.chips span,.chips button{background:var(--soft);padding:5px 14px;border-radius:99px;font-weight:500}.chips button{background:none;border:1.5px dashed var(--sub);color:var(--sub)}
+.faces{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}.faces div{background:#fff;color:#111;border:var(--line);border-color:#111;border-radius:var(--r);overflow:hidden;text-align:center;font-size:14px;font-weight:700}.faces img{width:100%}
+/* 話 */
+.story{display:grid;grid-template-columns:330px 1fr;height:100%}.plot{background:var(--panel);border-right:var(--line);padding:28px;overflow:auto}.plot h1{font:400 34px/1.25 var(--t);margin:0 0 6px}.c .plot h1{font-weight:900}
+.cast{display:flex;gap:6px;margin:16px 0}.cast div{width:52px;height:52px;border-radius:50%;overflow:hidden;background:#fff;border:2px solid var(--ink)}.cast img{width:100%}
+.desk{background:var(--desk);overflow:auto;padding:30px 34px 60px}.spread{display:flex;flex-direction:row-reverse;justify-content:center;filter:drop-shadow(0 8px 14px #0004);margin-bottom:26px}
+.page{position:relative;width:min(37%,390px);aspect-ratio:182/257;background:#fff;color:#111;padding:5% 4%;display:grid;gap:9px;direction:rtl;border:1px solid #0003}.page>*{direction:ltr}
+.k{position:relative;border:3px solid #111;overflow:hidden;background:#fff;display:flex;align-items:flex-end}.k img{position:absolute;bottom:0;width:100%;height:100%;object-fit:cover;object-position:50% 15%}
+.k p{position:absolute;margin:0;right:8px;top:8px;writing-mode:vertical-rl;background:#fff;border:2px solid #111;border-radius:22px;padding:10px 7px;font-size:14px;font-weight:700;line-height:1.35;max-height:92%}
+.k i{font:15px/1.4 Yomogi,sans-serif;color:#1b87c9;padding:8px}.no{position:absolute;bottom:4px;left:50%;font-size:12px}
+.turn{align-self:center;margin-right:14px;font-weight:700;color:var(--ink);writing-mode:vertical-rl}
+.strip{display:flex;flex-direction:row-reverse;gap:16px;justify-content:center;flex-wrap:wrap}.strip button{display:flex;flex-direction:row-reverse;background:#fff;color:#111;height:104px;border:3px solid transparent;box-shadow:0 3px 8px #0003}.strip .on{border-color:var(--hot)}.strip div{width:70px;border:1px solid #ccc;font:12px/1.35 Yomogi,sans-serif;padding:6px;color:#1b6d9f;text-align:left;overflow:hidden}
+#pick{position:fixed;right:18px;bottom:18px;z-index:9;background:#111;color:#fff;display:flex;gap:6px;padding:8px;border-radius:12px;box-shadow:0 4px 18px #0006}#pick button{padding:8px 16px;border-radius:7px;font-weight:700}#pick .on{background:#fff;color:#111}
+</style></head><body>
+<header><b id="work">放課後の用心棒</b><nav class="tabs" id="tabs"></nav><span class="saved">12:04 に保存した</span><button class="go" id="go"></button></header><main id="m"></main>
+<div id="pick" role="group" aria-label="見本を切り替える"></div>
+<script>{
+const $=i=>document.getElementById(i),C=[
+{n:'水瀬ミオ',i:'mio',k:'--c1',r:'主人公・17 歳',s:['あたし、けんかは嫌いなの','……でも、売られたら買うよ？'],p:'人なつっこくて、だれとでもすぐ友達になる。ただし友達を悪く言われると人が変わる。',w:['学校: セーラー服、赤いスカーフ','休日: パーカー、スニーカー'],h:['黒髪のボブ','大きい目','小柄'],x:'祖父は、町で一番強かった用心棒。'},
+{n:'鷹野レン',i:'ren',k:'--c2',r:'生徒会長・18 歳',s:['規則は、君を守るためにある','眼鏡に触るな'],p:'まじめで頑固。実はミオの祖父にあこがれている。',w:['学校: 詰め襟、腕章'],h:['七三分け','黒ぶち眼鏡','細身'],x:'けんかは、したことがない。'},
+{n:'轟ゴウ',i:'go',k:'--c3',r:'番長・19 歳',s:['おう、道を開けな','……母ちゃんには言うなよ'],p:'強面だが涙もろい。毎朝 1 時間かけて髪を整える。',w:['いつも: 長ラン'],h:['リーゼント','鋭い目','大柄'],x:'2 回留年している。'}];
+const F=[['e1','怒る'],['e2','泣く'],['e3','驚く'],['e4','喜ぶ'],['e5','むっとする']],P=['校門で番長が待っている','ミオ、気づかず素通り','生徒会長が止めに入る','会長、眼鏡を割られる','ミオの顔つきが変わる','一撃'];
+const T=[['shelf','本棚'],['chara','キャラ'],['story','話']],M=[['a','A 週刊誌'],['b','B 原稿机'],['c','C スタジオ']];
+let v='shelf',m='a',c=0,s=0;const img=(i,k='')=>`<img src="${i}.jpg" alt="" class="${k}">`,E='contenteditable="plaintext-only" spellcheck="false"';
+const page=(n,a)=>`<div class="page" style="grid-template:${a.g}">${a.k.map(([x,t,o=''])=>`<div class="k" style="${o}">${x?img(x):''}${t?(x?`<p>${t}</p>`:`<i>${t}</i>`):''}</div>`).join('')}<span class="no">${n}</span></div>`;
+const S=[[{g:'1.3fr 1fr 1fr/1fr 1fr',k:[['go','待ってたぜ、水瀬ミオ','grid-column:1/3'],['mio','おはよー'],['','すたすた歩いて<br>通りすぎる'],['','取り残される番長。風が吹く','grid-column:1/3']]},{g:'1fr 1.5fr/1.4fr 1fr',k:[['ren','そこまでだ'],['','全員ふり向く'],['run','会長ーっ！','grid-column:1/3']]}],
+[{g:'1fr 1fr 1fr/1fr',k:[['ren','暴力はいけない'],['','拳が顔に向かって飛ぶ'],['','眼鏡が地面に落ちる。ひびのアップ']]},{g:'1fr 2fr/1fr 1fr',k:[['','落ちた眼鏡を拾う手'],['e3','会長……？'],['e1','今、何した？','grid-column:1/3']]}],
+[{g:'1fr/1fr',k:[['','見開きの右。ミオが踏みこむ。背景は集中線']]},{g:'2fr 1fr/1fr',k:[['run',''],['','空を飛ぶ番長']]}]];
+const V={shelf:()=>`<div class="shelf">${[['放課後の用心棒','mio','--c1','第 1 話・6 ページ'],['会長は眠れない','ren','--c2','キャラ 4 人'],['銭湯の仙人','gen','--c3','4 コマ・12 本']].map(b=>`<button class="book" data-go="chara" style="--k:var(${b[2]})">${img(b[1],'ink')}<h2>${b[0]}</h2><span>${b[3]}</span></button>`).join('')}<button class="new">＋<br>新しい作品</button></div>`,
+chara:()=>{const x=C[c];return`<div class="chara"><section class="hero" style="--k:var(${x.k})"><h1>${x.n}</h1><small>${x.r}</small>${img(x.i,'ink')}<div class="rail">${C.map((y,i)=>`<button data-c="${i}" class="${i===c?'on':''}" aria-label="${y.n}">${img(y.i)}</button>`).join('')}<button class="plus" aria-label="キャラを足す">＋</button></div></section>
+<section class="sheet"><div class="say">${x.s.map(t=>`<p ${E}>${t}</p>`).join('')}</div><h3>どんな人</h3><p class="big" ${E}>${x.p}</p><h3>見た目</h3><div class="chips">${x.h.map(t=>`<span ${E}>${t}</span>`).join('')}<button>＋ 足す</button></div><h3>服</h3><div class="chips">${x.w.map(t=>`<span ${E}>${t}</span>`).join('')}<button>＋ 足す</button></div>
+${c?'':`<h3>表情</h3><div class="faces">${F.map(f=>`<div>${img(f[0])}${f[1]}</div>`).join('')}</div>`}<h3>秘密</h3><p class="big" ${E}>${x.x}</p><div class="chips" style="margin-top:26px"><button>＋ 生い立ち</button><button>＋ 口ぐせ</button><button>＋ 苦手なもの</button></div></section></div>`;},
+story:()=>`<div class="story"><section class="plot"><h1 ${E}>第 1 話<br>校門の男</h1><div class="cast">${C.map(y=>`<div>${img(y.i)}</div>`).join('')}</div><h3>今話のストーリー</h3><p ${E}>朝の校門で、番長のゴウがミオを待ちぶせしている。ミオは気づかずに通りすぎる。<br><br>止めに入った会長が、とばっちりで眼鏡を割られる。それを見たミオの顔つきが変わる。</p></section>
+<section class="desk"><div class="spread">${S[s].map((p,i)=>page(s*2+i+1,p)).join('')}<span class="turn">ここでめくる</span></div><div class="strip">${[0,1,2].map(i=>`<button data-s="${i}" class="${i===s?'on':''}"><div>${P[i*2]}</div><div>${P[i*2+1]}</div></button>`).join('')}</div></section></div>`};
+function draw(){document.body.className=m;$('m').innerHTML=V[v]();$('go').textContent=v==='story'?'コマ割りの案を出す':v==='chara'?'絵を描く':'続きを描く';$('tabs').innerHTML=T.map(t=>`<button data-go="${t[0]}" class="${t[0]===v?'on':''}">${t[1]}</button>`).join('');$('pick').innerHTML=M.map(t=>`<button data-m="${t[0]}" class="${t[0]===m?'on':''}">${t[1]}</button>`).join('');history.replaceState(null,'','#'+m+'/'+v);}
+document.addEventListener('click',e=>{const d=e.target.closest('button')?.dataset;if(!d)return;if(d.go)v=d.go;else if(d.m)m=d.m;else if(d.c)c=+d.c;else if(d.s)s=+d.s;else return;draw();});
+const h=location.hash.slice(1).split('/');if(M.some(x=>x[0]===h[0]))m=h[0];if(V[h[1]])v=h[1];draw();
+}</script></body></html>

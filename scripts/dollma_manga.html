@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>漫画作成</title>
+<style>
+@font-face{font-family:ZenA;src:url(/fonts/ZenAntique-Regular.ttf);font-display:swap}@font-face{font-family:Yomo;src:url(/fonts/Yomogi-Regular.ttf);font-display:swap}
+@font-face{font-family:ZenK;src:url(/fonts/ZenKakuGothicNew-Regular.ttf);font-display:swap}@font-face{font-family:ZenK;font-weight:500;src:url(/fonts/ZenKakuGothicNew-Medium.ttf);font-display:swap}@font-face{font-family:ZenK;font-weight:700;src:url(/fonts/ZenKakuGothicNew-Bold.ttf);font-display:swap}
+:root{--ink:#16181a;--blue:#1b7fb8;--line:#16181a;--sub:#59636a;--soft:#e6f3f9;--desk:#dfe5e7;--pale:#dff0f8;--t:ZenA,"Yu Mincho",serif;--grid:linear-gradient(#8fcbe833 1px,#0000 1px) 0 0/100% 22px,linear-gradient(90deg,#8fcbe833 1px,#0000 1px) 0 0/22px,#fff}
+*{box-sizing:border-box;min-width:0}html,body{height:100%;margin:0}
+body{font:16px/1.75 ZenK,"Yu Gothic UI",Meiryo,sans-serif;color:var(--ink);background:#f7f8f8;display:grid;grid-template-rows:62px minmax(0,1fr)}
+button{font:inherit;font-weight:500;color:inherit;cursor:pointer;background:#fff;border:1.5px solid var(--line);border-radius:3px;padding:5px 16px}button:hover{background:var(--soft)}button:disabled{opacity:.35;cursor:default}
+button.main{background:var(--blue);border-color:var(--blue);color:#fff;font-weight:700}button.main:hover{background:#12659a}
+button.add{border:1.5px dashed #8a979e;color:var(--sub);border-radius:99px;padding:3px 16px}button.quiet{border:0;background:none;color:var(--sub);padding:4px 10px}button.quiet:hover{background:var(--soft);color:var(--ink)}
+:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+header{display:flex;align-items:center;gap:22px;padding:0 26px;background:#fff;border-bottom:1.5px solid var(--line);white-space:nowrap}header>b{font:400 22px var(--t);max-width:300px;overflow:hidden;text-overflow:ellipsis}
+#nav{display:flex;height:100%}#nav button{border:0;border-bottom:4px solid transparent;border-radius:0;height:100%;padding:4px 16px 0;font-weight:700;background:none}#nav button.on{border-color:var(--blue)}#nav button.bad{color:#b3261e}
+#st{margin-left:auto;font-size:14px;color:var(--sub);overflow:hidden;text-overflow:ellipsis}#st.bad{color:#b3261e;font-weight:700}header a{color:var(--sub);font-size:14px}
+#app{overflow:auto;position:relative}#body{min-height:100%}
+#err:not(:empty),#msg:not(:empty),#clash>div{position:sticky;top:12px;z-index:9;margin:12px auto;max-width:760px;background:#fff;border:2px solid #b3261e;border-radius:4px;padding:12px 18px;white-space:pre-wrap;box-shadow:0 6px 20px #0003}#msg button,#clash button{margin:8px 8px 0 0}
+/* 文章: 欄の枠は見せず、触れたら薄い青になる */
+textarea,input,select{font:inherit;color:inherit;border:0;border-radius:4px;background:none;padding:3px 8px;margin:0 -8px;width:calc(100% + 16px)}
+textarea{resize:none;field-sizing:content;display:block}textarea:hover,input:hover,select:hover{background:var(--soft)}textarea:focus,input:focus,select:focus{background:var(--soft);outline:2px solid var(--blue)}::placeholder{color:#9aa5ab}
+label{display:block}label>span{display:block;font-size:14px;font-weight:700;color:var(--sub)}h2{font:400 32px/1.3 var(--t);margin:0 0 10px}h3{font-size:14px;color:var(--sub);margin:26px 0 4px}
+.bar{display:flex;gap:4px;flex-wrap:wrap;align-items:center}.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:24px}.note{color:var(--sub);font-size:14px}.wrap{max-width:900px;margin:0 auto;padding:40px 30px 90px}
+details{background:#fff;border:1.5px solid var(--line);border-radius:3px;padding:8px 16px;margin-top:10px}summary{cursor:pointer;font-weight:700}pre{white-space:pre-wrap;font:inherit;font-size:14px;max-height:320px;overflow:auto}
+.olds{display:flex;gap:8px;margin:6px 0}.olds img{height:110px;border:1px solid #cdd5d8}.ink{mix-blend-mode:multiply}
+/* 本棚 */
+.shelf{min-height:calc(100vh - 62px);background:var(--desk);padding:46px 5vw 70px}.books{display:flex;flex-wrap:wrap;gap:44px;align-items:flex-end}
+.book{width:236px}.book>button{display:block;position:relative;width:100%;aspect-ratio:7/10;padding:0;overflow:hidden;background:var(--pale);box-shadow:10px 12px 0 #0002;border-radius:2px;transition:transform .15s}.book>button:hover{transform:translateY(-8px)}
+.book:nth-child(even)>button{background:#eceeee}.book:first-child{width:320px}.book img{position:absolute;inset:auto 0 0;width:100%;height:84%;object-fit:cover;object-position:50% 0}.book h2{position:absolute;right:12px;top:14px;margin:0;max-height:88%;writing-mode:vertical-rl;background:#fff;padding:12px 5px;font-size:32px;line-height:1.1;overflow:hidden;z-index:1}.book:first-child h2{font-size:44px}
+.book .bar{justify-content:space-between;font-size:14px;margin-top:20px}.new{width:236px;aspect-ratio:7/10;border:3px dashed #8a979e;border-radius:3px;display:grid;align-content:center;gap:14px;padding:24px;text-align:center}.new textarea{font:400 26px/1.35 var(--t);text-align:center}
+/* キャラ */
+.chara{display:grid;grid-template-columns:minmax(340px,43%) 1fr;height:calc(100vh - 62px)}.hero{position:relative;overflow:hidden;background:var(--grid);border-right:1.5px solid var(--line)}.hero.drop{box-shadow:inset 0 0 0 6px var(--blue)}
+.pic>img{position:absolute;left:0;bottom:0;width:100%;height:88%;object-fit:cover;object-position:50% 0}.pic>img.full{object-fit:contain;object-position:50% 100%}
+.hero textarea.name{position:absolute;left:18px;top:20px;margin:0;z-index:2;writing-mode:vertical-rl;width:auto;height:auto;min-height:3em;max-height:78%;overflow:hidden;font:400 clamp(46px,5.6vw,84px)/1.1 var(--t);-webkit-text-stroke:12px #fff;paint-order:stroke fill;padding:4px 0}.hero textarea.name::placeholder{-webkit-text-stroke:0}
+.pic{display:contents}.empty{position:absolute;inset:26% 92px 24% 24%;border:2px dashed #8fcbe8;background:none;color:var(--blue);border-radius:3px;display:grid;place-content:center;text-align:center;line-height:1.8}
+.who{position:absolute;right:16px;top:18px;z-index:2;display:flex;background:var(--ink);color:#fff;font-size:14px;font-weight:700;border-radius:2px}.who>*{margin:0;width:auto;field-sizing:content;min-width:3.5em;border-radius:0}.who>*:hover,.who>*:focus{background:#3a4146}.who option{color:#111;background:#fff}
+.slots{position:absolute;right:16px;top:70px;z-index:2;display:grid;gap:8px}.slots button,.rail button{width:60px;height:60px;padding:0;overflow:hidden;font-size:14px;font-weight:700;border-width:2px;line-height:1.2}.slots img,.rail img{width:100%;height:100%;object-fit:cover;object-position:50% 0;display:block}.slots .on,.rail .on{border-color:var(--blue);box-shadow:0 0 0 2px var(--blue)}
+.artbar{display:flex;gap:6px;position:absolute;right:16px;bottom:92px;z-index:2}.rail{position:absolute;left:16px;right:16px;bottom:16px;display:flex;gap:8px;z-index:2;overflow-x:auto;padding:3px}.rail button{flex:none}.rail .plus{font-size:26px;font-weight:400}
+.sheet{overflow:auto;padding:22px 40px 80px}.lines{display:grid;gap:12px;justify-items:start;margin:22px 0 8px 14px}.lines .say{position:relative;background:#fff;border:1.5px solid var(--line);border-radius:28px;padding:9px 24px;max-width:94%}.lines .say:nth-child(even){margin-left:52px}.lines .say textarea{font-size:20px;font-weight:700;min-width:9em;width:auto;margin:0;max-width:100%}
+.say::before{content:"";position:absolute;left:-14px;top:20px;border:7px solid transparent;border-left:0;border-right:14px solid var(--line)}.big textarea,.big input{font-size:19px}.two{display:grid;grid-template-columns:1fr 1fr;gap:12px 34px;margin-top:16px}.f{margin-top:18px}
+.row{display:flex;gap:18px;align-items:baseline}.row>*{flex:1}.row>.s{flex:none}.wear input:first-child{flex:0 0 7em;font-weight:700}
+/* 話 */
+.story{display:grid;grid-template-columns:370px 1fr;height:calc(100vh - 62px)}.plot{background:#fff;border-right:1.5px solid var(--line);padding:22px 28px 60px;overflow:auto}.plot textarea.name{font:400 32px/1.3 var(--t)}
+.eps{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:16px}.eps button{padding:2px 12px;font-size:14px;max-width:150px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.eps .on{background:var(--ink);color:#fff}
+.cast{display:flex;flex-wrap:wrap;gap:10px}.ck{width:58px;text-align:center;font-size:13px;line-height:1.3;cursor:pointer;overflow-wrap:anywhere}.ck input{position:absolute;opacity:0;width:1px}.ck i{display:grid;place-content:center;width:52px;height:52px;margin:0 auto 4px;border-radius:50%;overflow:hidden;border:1.5px dashed #8a979e;background:#fff;font:400 22px var(--t);opacity:.5}.ck i img{width:52px;height:52px;object-fit:cover;object-position:50% 0}.ck :checked+i{border:3px solid var(--blue);opacity:1}.ck :focus-visible+i{outline:2px solid var(--blue);outline-offset:2px}
+.desk{background:var(--desk);overflow:auto;padding:26px 30px 80px}.tools{display:flex;gap:18px;align-items:center;justify-content:flex-end;font-size:15px;margin-bottom:18px}.tools label{display:flex;gap:8px;align-items:center;white-space:nowrap}.tools input,.tools select{width:auto;margin:0;background:#fff}
+.spreads{display:flex;flex-direction:row-reverse;flex-wrap:wrap;gap:34px 44px;justify-content:flex-start}.spread{display:flex;flex-direction:row-reverse;filter:drop-shadow(0 6px 10px #0003)}.page{position:relative;width:250px;aspect-ratio:182/257;background:#fff;border:1px solid #cdd5d8;padding:26px 22px 30px}.page::before{content:"";position:absolute;inset:16px 14px 24px;border:1px solid #8fcbe8;pointer-events:none}
+.page.four::before{background:linear-gradient(#8fcbe8,#8fcbe8) 0 25%/100% 1px no-repeat,linear-gradient(#8fcbe8,#8fcbe8) 0 50%/100% 1px no-repeat,linear-gradient(#8fcbe8,#8fcbe8) 0 75%/100% 1px no-repeat}
+.page textarea{position:relative;width:100%;height:100%;margin:0;field-sizing:fixed;font:18px/1.6 Yomo,"Yu Gothic UI",sans-serif;color:#17618c}.page .no{position:absolute;bottom:1px;left:0;right:0;text-align:center;font-size:13px}.turn{writing-mode:vertical-rl;align-self:center;font-size:14px;font-weight:700;margin-right:8px;color:var(--sub)}
+/* 相関図 */
+svg{width:100%;background:var(--grid);border:1.5px solid var(--line);display:block}svg text{paint-order:stroke;stroke:#fff;stroke-width:5px;text-anchor:middle;font-weight:500}svg .n{cursor:pointer}svg .dim{opacity:.12}
+table{width:100%;border-collapse:collapse;margin-top:26px}th{text-align:left;font-size:14px;color:var(--sub);padding:4px 8px}td{padding:4px 8px;border-top:1px solid #cdd5d8}td input,td select,td textarea{margin:0;width:100%}
+.card{display:flex;align-items:center;gap:16px;border-top:1px solid #cdd5d8;padding:10px 0}.card>:first-child{flex:1}
+@media(max-width:1000px){.chara,.story{grid-template-columns:1fr;height:auto}.hero{height:70vh}header a{display:none}.two{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style></head><body>
+<header><b id="work">漫画作成</b><nav id="nav" aria-label="画面"></nav><span id="st" role="status"></span><a href="/">下敷きメーカー</a><a href="/koma">4 コマ</a></header>
+<main id="app"><div id="clash" role="alert"></div><div id="err" role="alert"></div><div id="msg" role="alert"></div><div id="body"></div></main>
+<input type="file" id="file" accept="image/*" hidden>
+<script>
+const $=i=>document.getElementById(i),el=(t,p={},...c)=>{const e=Object.assign(document.createElement(t),p);e.append(...c.filter(x=>x!=null));return e;};
+const btn=(t,f,p={})=>el('button',{textContent:t,onclick:f,...p});
+const KINDS=['女性','男性','動物・その他'],NAMES={project:'プロジェクト',character:'キャラ',episode:'話'};
+let pid='',docs=new Map(),order={character:[],episode:[]},trash=[],broken=[],view='info',focus='';
+const key=(k,i)=>k+':'+i,get=(k,i)=>docs.get(key(k,i))?.doc,proj=()=>get('project',pid);
+const nameOf=id=>{const c=get('character',id);if(c)return c.name||'(名前なし)';const t=trash.find(x=>x.id===id);return id?'消したキャラ'+(t?.title?' ('+t.title+')':''):'';};
+const titleOf=(k,d)=>(k==='character'?d.name:d.title)||'(名前なし)';
+
+async function post(p,b,keep){let r;try{r=await fetch('/api/manga/'+p,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(b||{}),keepalive:!!keep});}
+ catch{throw Error('裏のプログラムにつながらない');}const d=await r.json();if(!r.ok)throw Error(plainPath(d.error));return d;}
+const plainPath=t=>String(t).replace(/: ([a-z_]+(?:\[\d+\])?(?:\.[a-z_]+(?:\[\d+\])?)*)$/,(_,p)=>': '+p.split('.').map(x=>{const m=/^(\w+?)(?:\[(\d+)\])?$/.exec(x);return(L[m[1]]||m[1])+(m[2]?` ${+m[2]+1} 番目`:'');}).join(' の '));
+const say=(t,...b)=>$('msg').replaceChildren(...(t?[t,el('div',{},...b)]:[]));
+const attempt=async f=>{try{say('');return await f();}catch(e){say('できなかった: '+e.message);}};
+
+// ---- 保存 ---- 1 つの文書につき同時に 1 件だけ送り、送っている間の直しは次に送る
+function hold(kind,doc){docs.set(key(kind,doc.id),{kind,doc,dirty:false,first:true,why:'',timer:0,busy:null,err:'',conflict:null,gone:''});}
+function touch(d,why=''){d.dirty=true;d.edits=(d.edits||0)+1;if(why)d.why=why;clearTimeout(d.timer);d.timer=setTimeout(()=>push(d),500);status();}
+function push(d){clearTimeout(d.timer);if(d.conflict||d.gone||!d.dirty)return d.busy||Promise.resolve();
+ return d.busy??=(async()=>{while(d.dirty&&!d.conflict&&!d.gone){d.dirty=false;const why=d.why||(d.first?'first':''),mine=JSON.parse(JSON.stringify(d.doc)),home=d.pid||pid;status();
+  try{const r=await post('save',{project:home,kind:d.kind,doc:mine,why});if(r.conflict){d.conflict=r.current;d.dirty=true;}else if(r.gone){d.gone=r.gone;d.dirty=true;}else{d.doc.rev=r.rev;d.first=false;if(d.why===why)d.why='';d.err='';$('st').dataset.when=r.when;}}
+  catch(e){d.dirty=true;d.err=e.message;d.timer=setTimeout(()=>push(d),3000);break;}}
+  d.busy=null;status();})();}
+const all=()=>[...docs.values()];
+// 画面から捨てる前に、保存できていない内容を前の版へ残す。待つ間に書き足されたら、もう一度残す
+async function stash(l,home=pid){for(let again=true;again;){again=false;for(const d of l){if(d.dirty&&d.kept!==(d.edits||0)){const n=d.edits||0;await post('reject',{project:home,kind:d.kind,doc:d.doc});d.kept=n;again=true;}}}}
+async function flush(){await Promise.all(all().map(push));const b=all().find(d=>d.dirty);if(b)throw Error('まだ保存できていない直しがある: '+(b.conflict||b.gone?'上の知らせで、どうするか選んでください':b.err));}
+// 行やページを消す前に、今の内容を必ず保存しておく (前の版から戻せるように)
+const cutting=(d,f)=>attempt(async()=>{await flush();f();});
+function status(){const s=$('st'),e=all().find(d=>d.err&&(d.dirty||d.busy)),c=all().find(d=>d.conflict||d.gone);s.className=e||c?'bad':'';
+ const why=e&&!c?`「${titleOf(e.kind,e.doc)}」を保存できていない: ${e.err}`:'';if($('err').textContent!==why)$('err').textContent=why;
+ s.textContent=c?'保存できていない: '+(c.gone?'別の窓で消された':'別の窓でも直された'):e?'保存できていない':uploads?'絵を読み込んでいます…':all().some(d=>d.dirty||d.busy)?'保存しています…':s.dataset.when?s.dataset.when+' に保存した':'';clashes();}
+// 食い違いの知らせは、選ぶまで消さない
+let shown='';
+function clashes(){const l=all().filter(d=>d.conflict||d.gone),k=l.map(d=>d.doc.id+(d.gone||d.conflict.rev)).join();if(k===shown)return;shown=k;$('clash').replaceChildren(...l.map(d=>{const t=titleOf(d.kind,d.doc);
+ const keepMine=()=>stash([d]),clear=()=>Object.assign(d,{conflict:null,gone:'',err:''});
+ if(d.gone)return el('div',{},`「${t}」は別の窓で消されました。どうしますか？ (今の内容は、どちらでも残ります)`,el('div',{},
+  btn('ゴミ箱から戻して続ける',()=>attempt(async()=>{await keepMine();if(d.gone==='project'){await post('undelete',{project:pid,kind:'project',id:pid});for(const x of all())if(x.gone)Object.assign(x,{gone:'',err:''});}
+   else{const r=await post('undelete',{project:pid,kind:d.kind,id:d.doc.id});d.doc.rev=r.doc.rev;trash=r.trash;clear();d.why='conflict';}status();nav();await flush();})),
+  btn('消したままにする',()=>attempt(async()=>{if(d.gone==='project'){await home(true);return;}await keepMine();const o=await post('open',{project:pid});await keepMine();docs.delete(key(d.kind,d.doc.id));order[d.kind]=order[d.kind].filter(i=>i!==d.doc.id);trash=o.trash;status();go('info');}))));
+ return el('div',{},`「${t}」は別の窓でも直されていました。どちらを使いますか？ (使わなかった方も「前の版」に残ります)`,el('div',{},
+  btn('この窓の内容を使う',()=>attempt(async()=>{d.doc.rev=d.conflict.rev;clear();d.why='conflict';d.dirty=true;await push(d);})),
+  btn('別の窓の内容を使う',()=>attempt(async()=>{await keepMine();const c=d.conflict;clear();Object.assign(d,{doc:c,dirty:false,first:true,why:''});status();nav();show();}))));}));}
+addEventListener('beforeunload',e=>{if(uploads||all().some(d=>d.dirty||d.busy)){for(const d of all())push(d);e.preventDefault();}});
+document.addEventListener('visibilitychange',()=>{if(document.hidden)for(const d of all())push(d);});
+addEventListener('pagehide',()=>{for(const d of all())if(d.dirty)post(d.conflict||d.gone?'reject':'save',{project:pid,kind:d.kind,doc:d.doc,why:d.why},true).catch(()=>{});});
+
+// ---- 書く所 ----
+function field(d,o,k,label,rows=0,hint=''){const i=el(rows?'textarea':'input',{value:o[k],placeholder:hint});if(rows)i.rows=rows;i.dataset.k=k;if(!label)i.ariaLabel=L[k]||k;
+ const one=k==='name'||k==='title';if(one)i.onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing)e.preventDefault();};
+ i.oninput=()=>{if(one&&i.value.includes('\n')){const p=i.selectionStart;i.value=i.value.replaceAll('\n',' ');i.setSelectionRange(p,p);}o[k]=i.value;touch(d);if(one)nav();};return label?el('label',{className:'f'},el('span',{textContent:label}),i):i;}
+function choice(d,o,k,label,list,after){const s=el('select');for(const x of list)s.append(new Option(...(Array.isArray(x)?[x[1],x[0]]:[x,x])));s.value=o[k];s.dataset.k=k;s.ariaLabel=label||L[k];
+ s.onchange=()=>{o[k]=s.value;touch(d);after?.();};return label?el('label',{},el('span',{textContent:label}),s):s;}
+const box=(t,open,...c)=>{const e=el('details',{},el('summary',{textContent:t}),...c);e.open=open;return e;};
+const div=(c,...x)=>el('div',{className:c},...x),src=i=>`/manga_img/${pid}/${i}.png`,img=(i,c='')=>el('img',{src:src(i),alt:'',className:c});
+const faceOf=c=>c&&(c.art.face||c.art.front),initial=c=>[...(c?.name||'？')][0];
+// 空の欄は出さず、「＋」で足す
+const opened=new Set();
+function extras(d,list){const at=div('');const draw=()=>{const on=([o,k])=>o[k]||opened.has(d.doc.id+k);at.replaceChildren(...list.filter(on).map(([o,k,l,h])=>{const f=field(d,o,k,l,1,h);f.classList.add('big');return f;}),
+ div('chips',...list.filter(x=>!on(x)).map(([o,k,l])=>btn('＋ '+l,()=>{opened.add(d.doc.id+k);draw();at.querySelector(`[data-k=${k}]`).focus();},{className:'add'}))));};draw();return at;}
+
+// ---- 絵を貼る ----
+async function pickImage(f){if(!f)return'';if(!f.type.startsWith('image/'))throw Error('絵のファイルではない');if(f.size>40e6)throw Error('絵が大きすぎる (40MB まで)');
+ const data=await new Promise((ok,ng)=>{const r=new FileReader();r.onload=()=>ok(r.result.split(',')[1]);r.onerror=()=>ng(Error('ファイルを読めない'));r.readAsDataURL(f);});return(await post('image',{project:pid,data})).id;}
+function choose(use){$('file').value='';$('file').onchange=()=>use($('file').files[0]);$('file').click();}
+// k の文書に絵を入れる。待つ間に画面や中身が替わっていても、今の文書に入れる
+let uploads=0,redraw=null;
+const putImage=(k,f,set)=>attempt(async()=>{if(!f)return;uploads++;status();try{const x=await pickImage(f);await changeArt(k,doc=>set(doc,x));}finally{uploads--;status();}});
+async function changeArt(k,set){const d=docs.get(k);if(!d)throw Error('絵を入れる相手が見つからない (消された)');await push(d);if(d.dirty||docs.get(k)!==d)throw Error('先に、保存できていない直しを片付けてください');set(d.doc);touch(d,'pages');if(view===k||(k.startsWith('project:')&&view==='info'))redraw?.();}
+let pasteTo=null;addEventListener('paste',e=>{const f=[...e.clipboardData.files].find(f=>f.type.startsWith('image/'));if(f&&pasteTo&&!e.clipboardData.getData('text/plain')){e.preventDefault();pasteTo(f);}});
+for(const t of ['dragover','drop'])addEventListener(t,e=>{if(e.dataTransfer?.types.includes('Files'))e.preventDefault();});
+function dropOn(e,use){e.addEventListener('dragover',()=>e.classList.add('drop'));for(const t of ['dragleave','drop'])e.addEventListener(t,()=>e.classList.remove('drop'));e.addEventListener('drop',x=>use(x.dataTransfer.files[0]));}
+
+// ---- 上の見出し ----
+const add=(k,base)=>attempt(async()=>{if(base)await flush();const d=await post('add',{project:pid,kind:k,base});hold(k,d);order[k].push(d.id);go(key(k,d.id));if(!base)$('body').querySelector('.name')?.focus();});
+function nav(){$('work').textContent=pid?proj().title||'(題なし)':'漫画作成';document.title=pid?proj().title||'漫画作成':'漫画作成';if(!pid){$('nav').replaceChildren();return;}
+ const k=view.split(':')[0],b=(t,v,on,c='')=>btn(t,()=>go(v),{className:(on?'on ':'')+c});
+ $('nav').replaceChildren(btn('本棚',()=>home()),b('作品','info',k==='info'),b('キャラ',order.character.length?key('character',order.character[0]):'nochara',k==='character'||k==='nochara'),b('相関図','map',k==='map'),
+  b('話',order.episode.length?key('episode',order.episode[0]):'nostory',k==='episode'||k==='nostory'),b('ゴミ箱'+(trash.length?' '+trash.length:''),'trash',k==='trash'),...broken.map(x=>b('壊れた'+NAMES[x.kind],'broken:'+x.kind+':'+x.id,k==='broken','bad')));}
+function go(v){view=v;history.replaceState(null,'','#'+pid+'/'+v);nav();show();$('app').scrollTo(0,0);}
+function show(){pasteTo=redraw=null;const [k,i]=view.split(':'),d=docs.get(view),f={info,map,trash:bin,nochara:()=>nothing('character','最初のキャラを作りましょう'),nostory:()=>nothing('episode','最初の話を書きましょう')}[k];
+ $('body').replaceChildren(...(f?f():k==='broken'?history_(i,view.split(':')[2]):d?(k==='character'?chara(d):episode(d)):info()));}
+const nothing=(k,t)=>[div('wrap',el('h2',{textContent:t}),btn('＋ '+NAMES[k]+'を足す',()=>add(k),{className:'main'}))];
+
+// ---- 本棚 ----
+async function home(drop){await attempt(async()=>{if(uploads)throw Error('絵を送っている途中です。終わってからもう一度押してください');const was=pid,l=await post('list');if(pid!==was)return;if(pid)await(drop?stash(all()):flush());if(uploads)throw Error('絵を送っている途中です');pid='';docs=new Map();order={character:[],episode:[]};trash=[];broken=[];view='';history.replaceState(null,'','#');$('st').dataset.when='';status();nav();pasteTo=redraw=null;
+ const t=el('textarea',{rows:1,placeholder:'新しい作品の題',ariaLabel:'新しい作品の題',maxLength:100});
+ const make=()=>attempt(async()=>{const v=t.value.replace(/\s+/g,' ').trim();if(!v)throw Error('題を書いてください');const p=await post('new',{title:v});await open_(p.id);});t.onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();make();}};
+ $('body').replaceChildren(div('shelf',div('books',...l.projects.map(p=>{const c=btn('',()=>open_(p.id));c.ariaLabel='「'+p.title+'」を開く';c.append(el('h2',{textContent:p.title||'(題なし)'}));if(p.cover)c.append(el('img',{src:`/manga_img/${p.id}/${p.cover}.png`,alt:'',className:'ink'}));
+   return div('book',c,div('bar',el('span',{className:'note',textContent:`キャラ ${p.characters}・話 ${p.episodes}`}),el('span',{},btn('写し',()=>attempt(async()=>{await post('copy',{project:p.id});await home();}),{className:'quiet'}),
+    btn('消す',()=>attempt(async()=>{if(confirm(`「${p.title}」をゴミ箱へ移しますか？ (後で戻せます)`)){await post('delete',{project:p.id,kind:'project',id:p.id});await home();}}),{className:'quiet'}))));}),
+   div('new',t,btn('作る',make,{className:'main'}))),l.trash.length?box('ゴミ箱',false,...l.trash.map(p=>div('card',el('span',{textContent:p.title}),btn('戻す',()=>attempt(async()=>{await post('undelete',{project:p.id,kind:'project',id:p.id});await home();}))))):''));});}
+async function open_(id,v='info'){await attempt(async()=>{const o=await post('open',{project:id});if(pid)await stash(all());pid=id;docs=new Map();hold('project',o.project);
+ for(const [k,l] of [['character',o.characters],['episode',o.episodes]]){order[k]=l.map(d=>d.id);for(const d of l)hold(k,d);}trash=o.trash;broken=o.broken;
+ go(broken.some(b=>b.kind==='project')?'broken:project:'+id:docs.has(v)||['info','map','trash'].includes(v)?v:'info');status();if(o.notes.length)say(o.notes.join('\n'));});}
+
+// ---- 作品 ----
+function info(){const d=docs.get(key('project',pid)),p=d.doc,w=p.world,k=key('project',pid),pic=div('pic'),hero=el('section',{className:'hero'}),title=field(d,p,'title','',1,'作品の題');title.className='name';title.maxLength=100;
+ const use=f=>putImage(k,f,(o,x)=>o.cover=x);dropOn(hero,use);pasteTo=use;hero.append(title,pic);
+ redraw=()=>{const i=p.cover||order.character.map(c=>faceOf(get('character',c))).find(Boolean);pic.replaceChildren(i?img(i,'ink'):btn('表紙の絵を選ぶ\nここへ落とす・貼り付けるでもよい',()=>choose(use),{className:'empty',style:'white-space:pre-line'}));
+ if(i)pic.append(div('artbar',btn('表紙を替える',()=>choose(use)),p.cover?btn('外す',()=>attempt(()=>changeArt(k,o=>o.cover=''))):''));};redraw();
+ const g=field(d,p,'genre','ジャンル',1,'例: 学園コメディ'),e=field(d,w,'era','時代と場所',1,'例: 現代の日本、海沿いの小さな町'),v=field(d,w,'view','どんな世界',5,'この世界で当たり前のこと、特別なこと'),r=field(d,w,'rules','決まりごと',3,'例: 魔法は 1 日 3 回まで。大人には妖怪が見えない');for(const x of [g,e,v,r])x.classList.add('big');
+ return[div('chara',hero,el('section',{className:'sheet'},div('bar',past(d)),g,e,v,r))];}
+const past=d=>btn('前の版',()=>attempt(async()=>{await flush();pasteTo=redraw=null;$('body').replaceChildren(...history_(d.kind,d.doc.id));}),{className:'quiet'});
+function history_(kind,id){const list=div('','読み込んでいます…'),bad=broken.find(b=>b.id===id&&b.kind===kind);
+ post('versions',{project:pid,kind,id}).then(r=>list.replaceChildren(...(r.versions.length?r.versions.map(v=>box(`${v.when}　${v.why}`,false,el('pre',{textContent:plain(v.doc)}),div('olds',...[v.doc.cover,...Object.values(v.doc.art||{})].filter(Boolean).map(i=>img(i))),btn('この版に戻す',()=>attempt(async()=>{
+  if(!bad)await flush();const doc=await post('restore',{project:pid,kind,id,name:v.name});if(bad){await open_(pid,kind==='project'?'info':key(kind,id));return;}hold(kind,doc);nav();show();say('戻しました。戻す前の内容も「前の版」にあります');}),{className:'main'}))):['前の版はまだ無い']))).catch(e=>list.textContent=e.message);
+ return[div('wrap',el('h2',{textContent:bad?'壊れた'+NAMES[kind]:'前の版'}),bad?el('p',{textContent:bad.msg+'。下の版から戻せます。'}):btn('← 編集に戻る',show),
+  el('p',{className:'note',textContent:'直し始める前・10 分ごと・大きな操作の前の内容。理由ごとに、新しい 30 個まで残る。'}),list)];}
+function plain(x,n=0){return Object.entries(x).filter(([k,v])=>!['id','rev','made','format','panels','art','cover'].includes(k)&&v!==''&&!(Array.isArray(v)&&!v.length)).map(([k,v])=>'　'.repeat(n)+(L[k]||k)+': '+
+ (Array.isArray(v)?v.map(y=>typeof y==='string'?(get('episode',y)?.title||nameOf(y)):'\n'+plain(y,n+1)).join(typeof v[0]==='string'?'、':''):v&&typeof v==='object'?'\n'+plain(v,n+1):['from','to'].includes(k)?nameOf(v):v)).join('\n');}
+const L={art:'絵',cover:'表紙',title:'題',genre:'ジャンル',world:'背景',view:'世界観',era:'時代と場所',rules:'決まりごと',relations:'相関',from:'誰から',to:'誰へ',kind:'種類・関係',call:'呼び方',note:'メモ',characters:'キャラの並び',episodes:'話の並び',name:'名前',yomi:'読み',aliases:'別名',age:'年齢',design:'デザイン',hair:'髪',eyes:'目',face:'顔立ち',body:'体格',clothes:'服',when:'場面',what:'服装',items:'持ち物',en:'英訳',traits:'特徴',personality:'性格',good:'得意',bad:'苦手',habit:'癖',speech:'話し方',first:'一人称',ending:'語尾',phrase:'口ぐせ',examples:'セリフの例',story:'ストーリー',past:'生い立ち',goal:'目的',secret:'秘密',other:'その他',first_side:'最初のページの側',cast:'出る人',reveal:'明かす秘密',pages:'ページ',memo:'内容'};
+
+function tools(d){const k=d.kind,i=d.doc.id,l=order[k],n=l.indexOf(i),mv=s=>()=>{const n=l.indexOf(i);if(n+s<0||n+s>=l.length)return;[l[n],l[n+s]]=[l[n+s],l[n]];const p=docs.get(key('project',pid));p.doc[k+'s']=[...l];touch(p);nav();show();},q={className:'quiet'};
+ return div('bar',btn('← 前へ',mv(-1),{...q,disabled:!n}),btn('後ろへ →',mv(1),{...q,disabled:n===l.length-1}),btn('写しを作る',()=>add(k,i),q),past(d),btn('消す',()=>attempt(async()=>{
+  const used=k==='character'?[...proj().relations.filter(r=>r.from===i||r.to===i).map(r=>`相関: ${nameOf(r.from)} → ${nameOf(r.to)}`),...order.episode.map(e=>get('episode',e)).filter(e=>e.cast.includes(i)).map(e=>'話: '+titleOf('episode',e))]:[];
+  if(!confirm(`「${titleOf(k,d.doc)}」をゴミ箱へ移しますか？ (後で戻せます)`+(used.length?'\n\n使っている所:\n'+used.join('\n'):'')))return;
+  await flush();trash=(await post('delete',{project:pid,kind:k,id:i})).trash;docs.delete(key(k,i));l.splice(l.indexOf(i),1);go(l.length?key(k,l[0]):k==='character'?'nochara':'nostory');}),q));}
+
+// ---- キャラ ----
+let slot='face';const SLOTS=[['face','顔'],['front','前'],['side','横'],['back','後ろ']];
+function chara(d){const c=d.doc,g=c.design,t=c.traits,s=c.speech,y=c.story,a=c.art,hero=el('section',{className:'hero'}),name=field(d,c,'name','',1,'名前');name.className='name';name.maxLength=100;
+ const me=key('character',c.id),pic=div('pic'),use=(f,k=slot)=>putImage(me,f,(o,x)=>o.art[k]=x);dropOn(hero,f=>use(f));pasteTo=f=>use(f);
+ hero.append(name,div('who',choice(d,c,'kind','',KINDS),field(d,c,'age','',0,'年齢')),pic);
+ redraw=()=>pic.replaceChildren(a[slot]?img(a[slot],'ink'+(slot==='face'?'':' full')):btn(SLOTS.find(x=>x[0]===slot)[1]+'の絵を選ぶ\nここへ落とす・貼り付けるでもよい',()=>choose(f=>use(f)),{className:'empty',style:'white-space:pre-line'}),
+  div('slots',...SLOTS.map(([k,l])=>{const b=btn(a[k]?'':l,()=>{slot=k;redraw();},{className:k===slot?'on':'',title:l,ariaLabel:l+'の絵'});if(a[k])b.append(img(a[k]));return b;})),
+  a[slot]?div('artbar',btn('絵を替える',()=>choose(f=>use(f))),btn('外す',()=>{const k=slot;attempt(()=>changeArt(me,o=>o.art[k]=''));})):'',
+  div('rail',...order.character.map(i=>{const x=get('character',i),b=btn(faceOf(x)?'':[...titleOf('character',x)].slice(0,3).join(''),()=>go(key('character',i)),{className:i===c.id?'on':'',title:titleOf('character',x),ariaLabel:titleOf('character',x)});if(faceOf(x))b.append(img(faceOf(x)));return b;}),btn('＋',()=>add('character'),{className:'plus',ariaLabel:'キャラを足す',title:'キャラを足す'})));redraw();
+ // セリフ: 1 行 = 1 つの吹き出し。改行で分け、先頭の Backspace と末尾の Delete でつなぐ。分けた・つないだ直後は Ctrl+Z で戻る
+ const lines=div('lines'),undo=[],drawLines=(to,at=0)=>{const l=s.examples.split('\n'),set=(m,n,p,back)=>{s.examples=m.join('\n');if(back)undo.push([[...l],...back,s.examples]);touch(d);drawLines(n,p);};
+  lines.replaceChildren(...l.map((v,n)=>{const i=el('textarea',{value:v,rows:1,placeholder:n?'次のセリフ':'このキャラらしいセリフ',ariaLabel:'セリフの例'});i.dataset.k='examples';
+   i.oninput=()=>{const p=i.value.split('\n');if(p.length>1){const h=i.value.slice(0,i.selectionStart).split('\n');set([...l.slice(0,n),...p,...l.slice(n+1)],n+h.length-1,h.at(-1).length,[n,Math.min(h[0].length,l[n].length)]);}else{l[n]=i.value;s.examples=l.join('\n');touch(d);}};
+   i.onkeydown=e=>{if(e.isComposing)return;const p=i.selectionStart,flat=p===i.selectionEnd,join=k=>{e.preventDefault();set([...l.slice(0,k),l[k]+l[k+1],...l.slice(k+2)],k,l[k].length,[n,p]);};
+    if(e.key==='Backspace'&&flat&&!p&&n)join(n-1);else if(e.key==='Backspace'&&!i.value&&!n&&l.length>1)join(0);else if(e.key==='Delete'&&flat&&p===i.value.length&&n<l.length-1)join(n);
+    else if(e.key==='z'&&(e.ctrlKey||e.metaKey)&&!e.shiftKey&&undo.length){if(undo.at(-1)[3]!==s.examples)undo.length=0;else{e.preventDefault();const [m,k,q]=undo.pop();set(m,k,q);}}};return div('say',i);}),
+   btn('＋ セリフ',()=>set([...l,''],l.length,0),{className:'add'}));if(to!=null){const i=lines.querySelectorAll('textarea')[to];i.focus();i.setSelectionRange(at,at);}};drawLines();
+ const wear=div('wear'),drawWear=()=>wear.replaceChildren(...g.clothes.map(w=>div('row',field(d,w,'when','',0,'場面'),field(d,w,'what','',1,'例: 紺のブレザー、赤いネクタイ'),btn('消す',()=>cutting(d,()=>{const j=g.clothes.indexOf(w);if(j<0)return;g.clothes.splice(j,1);touch(d,'pages');drawWear();}),{className:'s quiet'}))),
+  btn('＋ 服を足す',()=>{g.clothes.push({id:newId(),when:'',what:''});touch(d);drawWear();[...wear.querySelectorAll('[data-k=when]')].at(-1).focus();},{className:'add'}));drawWear();
+ const p=field(d,t,'personality','どんな人',2,'性格、まわりからどう見られているか');p.classList.add('big');
+ return[div('chara',hero,el('section',{className:'sheet'},tools(d),lines,p,el('h3',{textContent:'見た目'}),div('two',field(d,g,'hair','髪',1,'例: 黒髪のボブ'),field(d,g,'eyes','目',1,'例: 大きなつり目'),field(d,g,'face','顔立ち',1,'例: 丸顔、太い眉'),field(d,g,'body','体格',1,'例: 小柄')),
+  el('h3',{textContent:'服'}),wear,extras(d,[[s,'first','一人称','例: 俺'],[s,'ending','語尾','例: 〜っす'],[s,'phrase','口ぐせ',''],[t,'good','得意',''],[t,'bad','苦手',''],[t,'habit','癖',''],[y,'past','生い立ち',''],[y,'goal','目的',''],[y,'secret','秘密','明かす話を決めるまで、話作りには使わない'],[g,'items','持ち物',''],[c,'yomi','名前の読み',''],[c,'aliases','別名・あだ名',''],[g,'en','絵に使う英語',''],[c,'other','メモ','']])))];}
+const newId=()=>Array.from(crypto.getRandomValues(new Uint8Array(8)),x=>(x%36).toString(36)).join('');
+
+// ---- 相関図 ----
+function map(){const d=docs.get(key('project',pid)),r=d.doc.relations,wrap=div(''),fig=div('');
+ const who=v=>[['','(選ぶ)'],...order.character.map(i=>[i,nameOf(i)]),...(v&&!order.character.includes(v)?[[v,nameOf(v)]]:[])];
+ const cell=(x,k,h)=>{const i=field(d,x,k,'',k==='note'?1:0,h);i.addEventListener('input',pic);return i;},pic=()=>fig.replaceChildren(graph(r));
+ const draw=()=>{wrap.replaceChildren(r.length?el('table',{},el('tr',{},...['誰から','誰へ','関係','呼び方','メモ',''].map(t=>el('th',{textContent:t}))),...r.map(x=>el('tr',{},...[choice(d,x,'from','',who(x.from),pic),choice(d,x,'to','',who(x.to),pic),cell(x,'kind','例: 片思い'),cell(x,'call','例: 先輩'),cell(x,'note','メモ'),
+   btn('消す',()=>cutting(d,()=>{const j=r.indexOf(x);if(j<0)return;r.splice(j,1);touch(d,'pages');draw();}),{className:'quiet'})].map(e=>el('td',{},e))))):'',div('chips',btn('＋ 関係を足す',()=>{r.push({id:newId(),from:'',to:'',kind:'',call:'',note:''});touch(d);draw();},{className:'add'}),el('span',{className:'note',textContent:'向きごとに 1 行。図の人を押すと、その人の線だけが濃くなる。'})));pic();};draw();
+ const w=div('wrap',fig,wrap);w.style.maxWidth='1120px';w.style.paddingTop='26px';return[w];}
+function graph(rel){const svg=(t,a={},...c)=>{const e=document.createElementNS('http://www.w3.org/2000/svg',t);for(const k in a)e.setAttribute(k,a[k]);e.append(...c);return e;};
+ const ids=[...new Set([...order.character,...rel.flatMap(r=>[r.from,r.to])])].filter(Boolean),n=ids.length,W=1060,H=Math.max(440,Math.min(800,330+n*52)),R=46,cut=(s,m)=>[...s].length>m?[...s].slice(0,m-1).join('')+'…':s;
+ const at=Object.fromEntries(ids.map((i,k)=>{const a=-Math.PI/2+2*Math.PI*k/n;return[i,[W/2+(n>1?(W/2-120)*Math.cos(a):0),H/2-8+(n>1?(H/2-76)*Math.sin(a):0)]];}));
+ const s=svg('svg',{viewBox:`0 0 ${W} ${H}`,role:'img','aria-label':'相関図'},svg('defs',{},svg('marker',{id:'ar',viewBox:'0 0 10 10',refX:9,refY:5,markerWidth:7,markerHeight:7,orient:'auto'},svg('path',{d:'M0 0 L10 5 L0 10z',fill:'#16181a'})),svg('clipPath',{id:'round',clipPathUnits:'objectBoundingBox'},svg('circle',{cx:.5,cy:.5,r:.5}))));
+ if(!n)s.append(svg('text',{x:W/2,y:H/2,'font-size':20},'キャラを作ると、ここに並びます'));
+ const seen={},labels=[],put=[];for(const r of rel){const a=at[r.from],b=at[r.to];if(!a||!b||r.from===r.to)continue;const k=r.from+r.to,m=seen[k]=(seen[k]||0)+1,dx=b[0]-a[0],dy=b[1]-a[1],l=Math.hypot(dx,dy),nx=-dy/l,ny=dx/l,o=34+46*(m-1);
+  const c=[(a[0]+b[0])/2+nx*o*2,(a[1]+b[1])/2+ny*o*2],toward=(p,q)=>{const z=Math.hypot(q[0]-p[0],q[1]-p[1]),d=(q[1]-p[1])/z>.72?R+32:R+5;return[p[0]+(q[0]-p[0])/z*d,p[1]+(q[1]-p[1])/z*d];},p=toward(a,c),q=toward(b,c),cls=focus&&at[focus]&&focus!==r.from&&focus!==r.to?'dim':'';
+  s.append(svg('path',{d:`M${p} Q${c} ${q}`,fill:'none',stroke:'#16181a','stroke-width':1.8,'marker-end':'url(#ar)',class:cls}));
+  const t=cut([r.kind,r.call&&'「'+r.call+'」'].filter(Boolean).join(' '),18);if(!t)continue;const w=[...t].length*15/2+4;let best=null;
+  for(const u of [.38,.5,.28,.62,.2,.72]){const v=1-u,x=v*v*p[0]+2*v*u*c[0]+u*u*q[0],y=v*v*p[1]+2*v*u*c[1]+u*u*q[1];const hit=put.filter(z=>Math.abs(z[0]-x)<z[2]+w&&Math.abs(z[1]-y)<20).length+ids.filter(i=>Math.abs(at[i][0]-x)<R+w&&at[i][1]-R-9<y&&y<at[i][1]+R+32).length;if(!best||hit<best[0])best=[hit,x,y];if(!hit)break;}
+  put.push([best[1],best[2],w]);labels.push(svg('text',{x:best[1],y:best[2]+5,'font-size':15,class:cls},t));}
+ for(const i of ids){const [x,y]=at[i],c=get('character',i),f=faceOf(c),g=svg('g',{class:'n'},svg('circle',{cx:x,cy:y,r:R,fill:i===focus?'#cfe8f5':'#fff',stroke:i===focus?'#1b7fb8':'#16181a','stroke-width':i===focus?4:2}));
+  if(f)g.append(svg('image',{href:src(f),x:x-R+2,y:y-R+2,width:2*R-4,height:2*R-4,preserveAspectRatio:'xMidYMin slice','clip-path':'url(#round)'}));else g.append(svg('text',{x,y:y+13,'font-size':36,style:'font-family:var(--t);font-weight:400'},c?initial(c):'？'));
+  g.append(svg('text',{x,y:y+R+21,'font-size':16,style:'font-weight:700'},cut(nameOf(i),10)));g.onclick=()=>{focus=focus===i?'':i;s.replaceWith(graph(rel));};s.append(g);}
+ s.append(...labels);return s;}
+
+// ---- 話 ----
+function episode(d){const e=d.doc,pages=div('spreads'),cast=div(''),num=el('input',{type:'number',min:0,max:200,value:e.pages.length}),manga=e.kind==='ページ漫画';
+ const page=(p,n)=>div('page'+(manga?'':' four'),field(d,p,'memo','',2,n?'':'このページで起きること'),el('span',{className:'no',textContent:manga?n+1:(n+1)+' 本目'}));
+ const drawPages=()=>{num.value=e.pages.length;const out=[],l=e.pages;for(let n=0;n<l.length;){const two=manga&&!(n===0&&e.first_side==='左')&&n+1<l.length,left=manga&&(two||(n===0&&e.first_side==='左'));
+   out.push(div('spread',...l.slice(n,n+(two?2:1)).map((p,k)=>page(p,n+k)),left&&n+(two?2:1)<l.length?el('span',{className:'turn',textContent:'ここでめくる'}):''));n+=two?2:1;}pages.replaceChildren(...out,btn(manga?'＋ ページ':'＋ 1 本',()=>{num.value=l.length+1;num.onchange();},{className:'add',style:'align-self:center'}));};
+ num.onchange=()=>{const n=Math.max(0,Math.min(200,Math.floor(+num.value)||0)),lost=e.pages.slice(n).filter(p=>p.memo.trim()||p.panels.length).length;
+  if(lost&&!confirm(`内容を書いた ${lost} ページが消えます。減らしますか？ (「前の版」から戻せます)`)){num.value=e.pages.length;return;}if(n===e.pages.length){num.value=n;return;}
+  if(n<e.pages.length){cutting(d,()=>{e.pages.length=n;touch(d,'pages');}).then(drawPages);return;}
+  while(e.pages.length<n)e.pages.push({id:newId(),memo:'',panels:[]});touch(d);drawPages();};
+ const ck=(list,i)=>{const c=get('character',i),x=el('input',{type:'checkbox',checked:list.includes(i)}),f=faceOf(c),m=el('i',{},f?img(f):initial(c));x.onchange=()=>{if(x.checked)list.push(i);else list.splice(list.indexOf(i),1);touch(d);};return el('label',{className:'ck'},x,m,nameOf(i));};
+ const ids=[...order.character,...e.cast.filter(i=>!order.character.includes(i))],sec=[...new Set([...order.character.filter(i=>get('character',i).story.secret.trim()),...e.reveal])];
+ cast.append(el('h3',{textContent:'出る人'}),div('cast',...(ids.length?ids.map(i=>ck(e.cast,i)):['キャラを作ると選べます'])),...(sec.length?[el('h3',{textContent:'この話で秘密を明かす人'}),div('cast',...sec.map(i=>ck(e.reveal,i)))]:[]));drawPages();
+ const title=field(d,e,'title','',1,'第 1 話の題');title.className='name';title.maxLength=100;title.addEventListener('input',()=>{const b=$('body').querySelector('.eps .on');if(b)b.textContent=titleOf('episode',e);});
+ return[div('story',el('section',{className:'plot'},div('eps',...order.episode.map(i=>btn(titleOf('episode',get('episode',i)),()=>go(key('episode',i)),{className:i===e.id?'on':''})),btn('＋ 話を足す',()=>add('episode'),{className:'add'})),title,tools(d),cast,field(d,e,'story','今話のストーリー',10,'この話で起きることを、最初から最後まで')),
+  el('section',{className:'desk'},div('tools',choice(d,e,'kind','形式',['ページ漫画','4 コマ'],show),el('label',{},el('span',{textContent:manga?'ページ数':'本数'}),num),manga?choice(d,e,'first_side','1 ページ目',['左','右'],drawPages):''),pages))];}
+
+function bin(){return[div('wrap',el('h2',{textContent:'ゴミ箱'}),...(trash.length?trash.map(t=>div('card',el('span',{textContent:NAMES[t.kind]+': '+(t.title||'(名前なし)')}),btn('戻す',()=>attempt(async()=>{const r=await post('undelete',{project:pid,kind:t.kind,id:t.id});hold(t.kind,r.doc);
+ const o=proj()[t.kind+'s'],k=order[t.kind];k.push(t.id);k.sort((a,b)=>(o.indexOf(a)+1||1e9)-(o.indexOf(b)+1||1e9));trash=r.trash;go(key(t.kind,t.id));})))):['空です']))];}
+
+const [h,...v]=location.hash.slice(1).split('/');if(/^[0-9a-z]{8}$/.test(h))open_(h,v.join('/')).then(()=>{if(!pid)home();});else home();
+</script></body></html>

@@ -26,12 +26,15 @@ import dollma_face as df
 import dollma_head as dh
 import dollma_pose as dp
 import dollma_pose_extra as extra
+import dollma_manga as manga
 import dollma_prompt_compiler as pc
+import dollma_yonkoma as koma
 
 ROOT = dp.ROOT
 POSES = os.path.join(ROOT, "src", "prompts", "data", "poses.tsv")
 OUT = os.path.join(ROOT, "data", "pose_out")
-PAGE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "dollma_pose_tool.html")
+PAGES = {p: os.path.join(os.path.dirname(os.path.abspath(__file__)), f) for p, f in (
+    ("/", "dollma_pose_tool.html"), ("/koma", "dollma_yonkoma.html"), ("/manga", "dollma_manga.html"))}
 MODEL = "qwen3:4b"
 SIZES = {"縦": (832, 1216), "正方形": (1024, 1024), "横": (1216, 832)}
 FRAMES = ("全身", "上半身", "顔", "右手", "左手")
@@ -467,8 +470,8 @@ def handler(app):
             if not self.local():
                 return
             p = urllib.parse.urlparse(self.path).path
-            if p == "/":
-                with open(PAGE, "rb") as f:
+            if p in PAGES:
+                with open(PAGES[p], "rb") as f:
                     return self.send(200, f.read(), "text/html; charset=utf-8")
             if p == "/api/info":
                 return self.send(200, {"poses": app.poses, "hands": list(app.stage.shapes), "frames": FRAMES,
@@ -479,6 +482,21 @@ def handler(app):
             if p == "/api/status":
                 return self.send(200, {"painter": app.painter.state, "job": app.job})
             parts = p.split("/")
+            if len(parts) == 4 and parts[1] == "manga_img" and manga.ID.fullmatch(parts[2]) and re.fullmatch(r"[0-9a-z]{8}\.png", parts[3]):
+                path = manga.image_path(parts[2], parts[3][:-4])
+                if os.path.exists(path):
+                    with open(path, "rb") as f:
+                        return self.send(200, f.read(), "image/png")
+            if len(parts) == 3 and parts[1] == "fonts" and re.fullmatch(r"[A-Za-z-]+\.ttf", parts[2]):
+                path = os.path.join(ROOT, "data", "fonts", parts[2])
+                if os.path.exists(path):
+                    with open(path, "rb") as f:
+                        return self.send(200, f.read(), "font/ttf")
+            if len(parts) == 4 and parts[1] == "koma_out" and koma.ID.fullmatch(parts[2]) and parts[3] == "name.png":
+                path = os.path.join(koma.OUT, parts[2], parts[3])
+                if os.path.exists(path):
+                    with open(path, "rb") as f:
+                        return self.send(200, f.read(), "image/png")
             if len(parts) == 4 and parts[1] == "out" and parts[2].replace("-", "").isdigit() and parts[3] in (
                     "1.png", "2.png", "3.png", "4.png", "ref.png"):
                 path = os.path.join(OUT, parts[2], parts[3])
@@ -497,6 +515,11 @@ def handler(app):
                 return self.send(415, {"error": "JSON だけを受け付ける"})
             s = json.loads(raw or b"{}")
             try:
+                for top, mod in (("/api/koma/", koma), ("/api/manga/", manga)):
+                    if not self.path.startswith(top):
+                        continue
+                    d = mod.api(self.path[len(top):], s)
+                    return self.send(200, d) if d is not None else self.send(404, {"error": "無い"})
                 if self.path == "/api/suggest":
                     return self.send(200, app.suggest(s["text"]))
                 if self.path == "/api/doll":
@@ -521,13 +544,15 @@ def main():
     ap.add_argument("--host", default="KIK-WIN-RTX58", help="研究機の名前")
     ap.add_argument("--port", type=int, default=8765)
     ap.add_argument("--no-browser", action="store_true")
+    ap.add_argument("--no-start", action="store_true", help="研究機を動かさない (4 コマのネームだけ作るとき)")
     a = ap.parse_args()
     app = App(a.host)
     srv = ThreadingHTTPServer(("127.0.0.1", a.port), handler(app))
-    app.painter.start()
+    if not a.no_start:
+        app.painter.start()
     print(f"http://127.0.0.1:{a.port}  (終わるときは Ctrl+C)", flush=True)
     if not a.no_browser:
-        webbrowser.open(f"http://127.0.0.1:{a.port}")
+        webbrowser.open(f"http://127.0.0.1:{a.port}" + ("/manga" if a.no_start else ""))
     try:
         srv.serve_forever()
     except KeyboardInterrupt:

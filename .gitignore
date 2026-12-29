@@ -134,3 +134,7 @@ docs/logs/*/_scratch_data/
 /data/pose_doll/
 /data/pose_lineart/
 /data/pose_out/
+
+/data/koma_out/
+/data/manga/
+/data/fonts/
